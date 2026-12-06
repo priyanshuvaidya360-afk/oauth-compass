@@ -2,6 +2,7 @@
 // Reliability rule: a failed or rate-limited call is retried once with FALLBACK_MODEL.
 // Every attempt counts toward the free daily limit, so every attempt is counted.
 import { z } from "zod";
+import { today } from "../slug";
 import { readPrompt } from "./prompts";
 
 const URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -49,7 +50,7 @@ function extractJson(message: { content?: string | null; tool_calls?: { function
 }
 
 async function callOnce<T>(model: string, role: Role, user: string, name: string, schema: z.ZodType<T>, signal?: AbortSignal) {
-  const system = await readPrompt("system", { role });
+  const system = await readPrompt("system", { role, today: today() });
   const parameters = z.toJSONSchema(schema, { io: "input" }) as Record<string, unknown>;
   delete parameters.$schema;
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
@@ -63,7 +64,10 @@ async function callOnce<T>(model: string, role: Role, user: string, name: string
     body: JSON.stringify({
       model,
       temperature: 0,
-      max_tokens: 12_000,
+      max_tokens: 16_000,
+      // Thinking models can spend the whole allowance thinking and never answer.
+      // The Researcher needs to reason over the pages; the Writer and Verifier mostly arrange and compare.
+      reasoning: { effort: role === "Researcher" ? "medium" : "low" },
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
@@ -78,11 +82,18 @@ async function callOnce<T>(model: string, role: Role, user: string, name: string
   const body = (await res.json().catch(() => ({}))) as {
     error?: { message?: string; metadata?: { raw?: unknown } };
     model?: string;
-    choices?: { message?: { content?: string | null; tool_calls?: { function?: { arguments?: string } }[] } }[];
+    choices?: { finish_reason?: string; message?: { content?: string | null; tool_calls?: { function?: { arguments?: string } }[] } }[];
   };
   if (!res.ok || body.error) throw new Error(reason(res.status, `${body.error?.message ?? ""} ${String(body.error?.metadata?.raw ?? "")}`.trim()));
   const message = body.choices?.[0]?.message;
   if (!message) throw new Error("the model returned no answer");
+  if (!message.tool_calls?.length && !message.content?.trim()) {
+    throw new Error(
+      body.choices?.[0]?.finish_reason === "length"
+        ? "the model used its whole allowance thinking and never wrote an answer"
+        : "the model returned an empty answer",
+    );
+  }
   if (process.env.AI_DEBUG) await debugDump(name, model, message);
   const parsed = schema.safeParse(extractJson(message));
   if (!parsed.success) throw new Error(`the answer didn't match the format (${parsed.error.issues[0]?.message})`);

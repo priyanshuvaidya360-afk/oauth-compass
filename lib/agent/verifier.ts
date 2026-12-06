@@ -43,12 +43,19 @@ export async function verify(s: AgentStateT): Promise<Update> {
   // Code check: a scope name must appear word for word in the docs read.
   const scopes = d.scopes.slice(0, 10);
   const blockers = d.blockers.slice(0, 8);
-  const claims: Claim[] = [
-    ...steps.map((x) => ({ text: `${x.title}: ${x.detail}`, facts: resolve(x.facts) })),
-    ...approval.map((x) => ({ text: `${x.name} — status "${x.status}": ${x.detail}`, facts: resolve(x.facts) })),
-    ...scopes.map((x) => ({ text: `Scope ${x.name}: ${x.purpose} (${x.sensitivity})`, facts: inDocs(x.name) ? resolve(x.facts) : [] })),
-    ...blockers.map((x) => ({ text: `${x.title}: ${x.fix}`, facts: resolve(x.facts) })),
-    { text: `Waiting on the provider: ${d.live.wait}. ${d.live.note}`, facts: resolve(d.live.facts) },
+  const startToday = d.startToday.slice(0, 6);
+  const scopeSensitivity = (x: (typeof scopes)[number]) =>
+    [x.sensitivity && x.sensitivity !== "not stated" ? x.sensitivity : "Not stated", x.triggersReview === "yes" ? "triggers review" : ""]
+      .filter(Boolean)
+      .join(" · ");
+  // `rank` orders the Verifier's pairs, most important first (a free model may stop early).
+  const claims: (Claim & { rank: number })[] = [
+    ...steps.map((x) => ({ rank: 5, text: `${x.title}: ${x.detail}`, facts: resolve(x.facts) })),
+    ...approval.map((x) => ({ rank: 1, text: `${x.name} — status "${x.status}": ${x.detail}`, facts: resolve(x.facts) })),
+    ...scopes.map((x) => ({ rank: 4, text: `Scope ${x.name}: ${x.purpose} (sensitivity: ${scopeSensitivity(x)})`, facts: inDocs(x.name) ? resolve(x.facts) : [] })),
+    ...blockers.map((x) => ({ rank: 6, text: `${x.title}: ${x.fix}`, facts: resolve(x.facts) })),
+    { rank: 2, text: `Waiting on the provider: ${d.live.wait}. ${d.live.note}`, facts: resolve(d.live.facts) },
+    ...startToday.map((x) => ({ rank: 3, text: `Start today: ${x.item}`, facts: resolve(x.facts) })),
   ];
 
   // Safe tests (no AI call): discovery document and authorize endpoint.
@@ -67,26 +74,37 @@ export async function verify(s: AgentStateT): Promise<Update> {
   if (!tests.length) log.push("No safe test was possible: no authorize endpoint found in the docs.");
 
   // AI call 4: an independent model judges each claim against its quote(s).
-  const judged = claims.map((c, i) => ({ n: i + 1, c })).filter((x) => x.c.facts.length);
-  const verdict = new Map<number, "yes" | "partly" | "no">();
+  const judged = claims
+    .map((c, i) => ({ i, c }))
+    .filter((x) => x.c.facts.length)
+    .sort((a, b) => a.c.rank - b.c.rank)
+    .map((x, j) => ({ ...x, id: j + 1 }));
+  const verdict = new Map<number, "yes" | "partly" | "no">(); // keyed by claim index
   let judgeLine = "";
   if (judged.length) {
     const prompt = await readPrompt("verifier-judge", {
       pairs: judged
-        .map((x) => `<pair n="${x.n}">\nCLAIM: ${safe(x.c.text)}\nQUOTE: ${x.c.facts.slice(0, 2).map((f) => safe(f.quote, 400)).join(" / ")}\n</pair>`)
+        .map((x) => `<pair id="${x.id}"><claim>${safe(x.c.text)}</claim><quote>${x.c.facts.slice(0, 3).map((f) => safe(f.quote, 400)).join(" … ")}</quote></pair>`)
         .join("\n"),
     });
     try {
       const { out } = await ask({ role: "Verifier", model: s.models.verifier, fallback: s.models.fallback, prompt, name: "verdicts", schema: JudgeOut, usage: s.usage });
-      for (const v of out.verdicts) verdict.set(v.n, v.verdict);
-      const weak = judged.filter((x) => verdict.get(x.n) !== "yes").length;
-      judgeLine = weak
-        ? `Verifier: ${plural(weak, "claim")} only partly or not supported by the quote; marked Unverified.`
+      const byId = new Map(out.verdicts.map((v) => [v.id, v]));
+      // A missing verdict counts as "partly": only an explicit "yes" makes a claim Sourced.
+      for (const x of judged) verdict.set(x.i, byId.get(x.id)?.verdict ?? "partly");
+      const weak = judged.filter((x) => verdict.get(x.i) !== "yes");
+      const missing = judged.filter((x) => !byId.has(x.id)).length;
+      judgeLine = weak.length
+        ? `Verifier: ${plural(weak.length, "claim")} only partly or not supported by the quote${missing ? ` (${missing} not judged)` : ""}; marked Unverified.`
         : "Verifier: every quoted claim is supported by its quote.";
+      for (const x of weak.slice(0, 5)) {
+        const r = byId.get(x.id)?.reason;
+        if (r) judgeLine += ` [${clip(x.c.text, 60)}: ${clip(r, 80)}]`;
+      }
     } catch (e) {
       if (!(e instanceof AiUnavailable)) throw e;
       // Quotes were still confirmed on their official pages by code, so they stay Sourced.
-      for (const x of judged) verdict.set(x.n, "yes");
+      for (const x of judged) verdict.set(x.i, "yes");
       judgeLine = "Verifier model unavailable: quotes were confirmed on their pages by code, but not judged by a second model.";
     }
   }
@@ -97,7 +115,7 @@ export async function verify(s: AgentStateT): Promise<Update> {
   const check = (): { evidence: Evidence; source?: string; quote?: string } => {
     const i = k++;
     const c = claims[i];
-    if (c.facts.length && verdict.get(i + 1) === "yes") {
+    if (c.facts.length && verdict.get(i) === "yes") {
       sourced++;
       const f = c.facts[0];
       cited.set(f.page.url, f.page);
@@ -110,10 +128,11 @@ export async function verify(s: AgentStateT): Promise<Update> {
   const gApproval = approval.map((x) => ({ name: clip(x.name, 160), status: x.status, detail: clip(x.detail), ...check() }));
   const gScopes = scopes.map((x) => {
     const c = check();
-    return { name: clip(x.name, 160), purpose: clip(x.purpose, 300), sensitivity: clip(x.sensitivity || "Not classified", 160), evidence: c.evidence, quote: c.quote, _src: c.source };
+    return { name: clip(x.name, 160), purpose: clip(x.purpose, 300), sensitivity: clip(scopeSensitivity(x), 160), evidence: c.evidence, quote: c.quote, _src: c.source };
   });
   const gBlockers = blockers.map((x) => ({ title: clip(x.title, 200), fix: clip(x.fix), ...check() }));
   const live = { effort: clip(d.live.effort, 80), wait: clip(d.live.wait, 120), note: clip(d.live.note), ...check() };
+  const gStartToday = startToday.map((x) => ({ item: clip(x.item, 300), owner: x.owner ? clip(x.owner, 40) : undefined, ...check() }));
 
   const counts = new Map<string, number>();
   for (const x of gScopes) if (x._src) counts.set(x._src, (counts.get(x._src) ?? 0) + 1);
@@ -140,7 +159,7 @@ export async function verify(s: AgentStateT): Promise<Update> {
     testing: { effort: clip(d.testing.effort, 80), note: clip(d.testing.note, 300) },
     live,
     startHere: clip(d.startHere),
-    startToday: d.startToday.slice(0, 6).map((x) => clip(x, 300)),
+    startToday: gStartToday,
     flow: clip(d.flow || "Authorization code", 120),
     // Only a positive discovery result counts as tested.
     pkce: disc.found?.pkceS256 ? "Supported (S256)" : clip(d.pkce || "Not stated", 80),
@@ -153,6 +172,8 @@ export async function verify(s: AgentStateT): Promise<Update> {
     tested: tests,
     sources: [...cited.values()].slice(0, 12).map((p) => ({ title: clip(p.title, 200), url: p.url })),
     uncertain: d.uncertain.slice(0, 10).map((u) => clip(u, 300)),
+    agentDrafts: d.agentDrafts.slice(0, 3).map((x) => ({ title: clip(x.title, 160), why: clip(x.why, 300) })),
+    handoffEmail: d.uncertain.length && d.handoffEmail.trim() ? clip(d.handoffEmail, 1200) : undefined,
     research: {
       model: clip(`Researcher ${s.models.researcher} · Writer ${s.models.writer} · Verifier ${s.models.verifier}`, 300),
       aiCalls: s.usage.calls,
@@ -202,7 +223,9 @@ export async function finish(s: AgentStateT): Promise<Update> {
       status: "unknown",
       reason:
         id?.status === "ok"
-          ? "No official OAuth documentation could be read for this app."
+          ? s.picked.length
+            ? "No official OAuth documentation could be read for this app."
+            : id.reason || "No official OAuth documentation was found for this app."
           : id?.reason || "Couldn’t identify the app.",
     };
   }

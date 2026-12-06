@@ -6,8 +6,8 @@
  */
 export const AGENT_MODELS = {
   RESEARCHER_MODEL: "nvidia/nemotron-3-ultra-550b-a55b:free",
-  WRITER_MODEL: "google/gemma-4-31b-it:free",
-  VERIFIER_MODEL: "baidu/ernie-5.5-flash-preview:free",
+  WRITER_MODEL: "nvidia/nemotron-3.5-super-vl:free",
+  VERIFIER_MODEL: "particle-ai/particle-1:free",
   FALLBACK_MODEL: "openrouter/free",
 } as const;
 

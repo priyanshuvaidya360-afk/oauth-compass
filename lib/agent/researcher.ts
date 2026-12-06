@@ -98,8 +98,8 @@ export async function pick(s: AgentStateT): Promise<Update> {
   const prompt = await readPrompt("researcher-pick", {
     name: safe(name, 80),
     website: safe(url, 120) || "(not given)",
-    results: s.hits.map((h, i) => `<result n="${i + 1}" url="${h.url}">${safe(h.title, 120)} — ${safe(h.content, 300)}</result>`).join("\n") || "(none)",
-    pages: s.candidates.map((c, i) => `[${i + 1}] ${c.url} — ${safe(c.title, 120)}`).join("\n") || "(none found)",
+    results: s.hits.map((h, i) => `<result id="S${i + 1}" url="${h.url}">${safe(h.title, 120)} — ${safe(h.content, 300)}</result>`).join("\n") || "(none)",
+    pages: s.candidates.map((c, i) => `[P${i + 1}] ${c.url} — ${safe(c.title, 120)}`).join("\n") || "(none found)",
   });
   let out: PickOut;
   try {
@@ -122,10 +122,12 @@ export async function pick(s: AgentStateT): Promise<Update> {
   if (website && !docsDomains.some((d) => baseDomain(d) === baseDomain(website))) docsDomains.push(website);
   const official = new Set(docsDomains.map(baseDomain));
 
-  const chosen = out.pick.map((n) => s.candidates[n - 1]?.url).filter((u): u is string => !!u);
-  const fallback = s.candidates.map((c) => c.url);
-  const picked = [...new Set([...chosen, ...fallback])]
-    .filter((u) => official.has(baseDomain(hostOf(u))))
+  // Only the pages the AI chose, and only on official domains. No topping up with pages it didn't pick:
+  // picking nothing is how it says the pages are about a different product.
+  const urlOf = (id: string) =>
+    id.startsWith("S") ? s.hits[Number(id.slice(1)) - 1]?.url : s.candidates[Number(id.replace(/^P/, "")) - 1]?.url;
+  const picked = [...new Set(out.status === "ok" ? out.pick.map(urlOf) : [])]
+    .filter((u): u is string => !!u && official.has(baseDomain(hostOf(u))))
     .slice(0, MAX_PAGES);
 
   const identity: PickOut = { ...out, website, docsDomains: docsDomains.slice(0, 4) };
@@ -189,7 +191,11 @@ export async function checklist(s: AgentStateT): Promise<Update> {
     const unknown = { value: "unknown" as const, page: "", quote: "" };
     out = {
       answers: [],
-      signals: { paid_or_partner: unknown, review_required: unknown, security_assessment: unknown, sensitive_scope_approval: unknown, org_admin_approval: unknown, wait: unknown },
+      signals: {
+        paid_or_partner: unknown, manual_registration: unknown, review_required: unknown, security_assessment: unknown,
+        sensitive_scope_approval: unknown, user_cap_before_approval: unknown, limits_depend_on_approval: unknown,
+        org_admin_approval: unknown, multi_region_or_instance: unknown, wait: unknown,
+      },
     };
     return {
       checklist: out,

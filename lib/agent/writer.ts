@@ -8,9 +8,10 @@ import type { AgentStateT } from "./state";
 type Update = Partial<AgentStateT>;
 const safe = (s: string, max = 600) => s.replace(/[<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 
+// Short labels for the 12 questions in prompts/researcher-checklist.md (same order).
 export const QUESTIONS = [
-  "Register", "Account needed", "Flow and endpoints", "Redirect URIs", "Scopes", "Testing mode",
-  "Distribution", "Review", "Review requirements", "Wait", "Tokens", "Limits and changes",
+  "Register", "Account needed", "Flow, endpoints and tokens", "Redirect URIs", "Scopes", "Testing mode",
+  "Distribution", "Review", "Review requirements", "Wait", "Regions and instances", "Limits and changes",
 ];
 
 export async function write(s: AgentStateT): Promise<Update> {
@@ -26,6 +27,9 @@ export async function write(s: AgentStateT): Promise<Update> {
       s.facts
         .map((f) => `<source id="${f.id}" question="${f.q}" url="${f.page.url}">${safe(f.fact, 400)}\nQuote: "${safe(f.quote, 400)}"</source>`)
         .join("\n") || "(no verified facts)",
+    signals: Object.entries(s.checklist?.signals ?? {})
+      .map(([k, v]) => `${k}: ${v.value}${v.quote ? ` (${v.page}: "${safe(v.quote, 300)}")` : ""}`)
+      .join("\n") || "(none)",
     answers: QUESTIONS.map((q, i) => `Q${i + 1} ${q}: ${safe(answers.get(i + 1) ?? "Unknown", 400)}`).join("\n"),
   });
 
@@ -74,6 +78,8 @@ function partialDraft(s: AgentStateT): WriterOut {
     approval: [],
     scopes: [],
     blockers: [],
+    agentDrafts: [],
+    handoffEmail: "",
     uncertain: QUESTIONS.filter((_, i) => !answered.has(i + 1)).map((q) => `${q}: not answered by the pages read.`),
   };
 }

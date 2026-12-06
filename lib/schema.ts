@@ -106,7 +106,21 @@ export const Guide = z.object({
 
   startHere: text(),
   /** Slow prerequisites (reviews, verification, policies) to start on day one. */
-  startToday: z.array(text(300)).max(6).default([]),
+  startToday: z
+    .array(
+      z.union([
+        z.object({
+          item: text(300),
+          owner: text(40).optional(),
+          evidence: Evidence.default("Uncertain"),
+          source: HttpsUrl.optional(),
+          quote: text(400).optional(),
+        }),
+        text(300).transform((item) => ({ item, owner: undefined, evidence: "Uncertain" as const, source: undefined, quote: undefined })),
+      ]),
+    )
+    .max(6)
+    .default([]),
   flow: text(120),
   pkce: text(80),
   pkceEvidence: Evidence.optional(),
@@ -121,6 +135,10 @@ export const Guide = z.object({
   tested: z.array(TestResult).default([]),
   sources: z.array(Source).max(12).default([]),
   uncertain: z.array(text(300)).max(10).default([]),
+  /** Things an AI coding agent can draft for the developer (agent-written guides). */
+  agentDrafts: z.array(z.object({ title: text(160), why: text(300) })).max(3).default([]),
+  /** A ready-to-send email asking the provider's support the open questions. */
+  handoffEmail: text(1200).optional(),
 
   /** How an agent-written guide was researched (shown as the research log). */
   research: z

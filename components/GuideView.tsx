@@ -108,7 +108,13 @@ export function GuideView({ g }: { g: Guide }) {
               <dt>Start today (these take time)</dt>
               <dd>
                 <ul className="gotchas" style={{ margin: "4px 0 0" }}>
-                  {g.startToday.map((x) => <li key={x}>{x}</li>)}
+                  {g.startToday.map((x) => (
+                    <li key={x.item}>
+                      {x.item}
+                      {x.owner && <span className="small mute"> · {x.owner}</span>}{" "}
+                      {g.generated && <EvidenceMark ev={x.evidence} src={x.source} />}
+                    </li>
+                  ))}
                 </ul>
               </dd>
             </div>
@@ -243,9 +249,25 @@ export function GuideView({ g }: { g: Guide }) {
             <EvidenceMark key="e" ev={s.evidence} src={s.source} />,
           ])}
         />
+        {g.agentDrafts.length > 0 && (
+          <>
+            <h3 className="sub3">Your agent can draft</h3>
+            <ul className="gotchas">
+              {g.agentDrafts.map((x) => (
+                <li key={x.title}><b>{x.title}.</b> {x.why}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
 
       <Sources g={g} />
+      {g.handoffEmail && (
+        <details className="q">
+          <summary>Email to ask {g.name} support the open questions</summary>
+          <pre className="small" style={{ whiteSpace: "pre-wrap" }}>{g.handoffEmail}</pre>
+        </details>
+      )}
     </>
   );
 }

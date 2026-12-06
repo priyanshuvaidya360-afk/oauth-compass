@@ -57,8 +57,8 @@ Evidence labels:
 |---|---|---|
 | `OPENROUTER_API_KEY` | Yes | All AI models, through OpenRouter's free models. |
 | `RESEARCHER_MODEL` | No | Researcher's model. Default `nvidia/nemotron-3-ultra-550b-a55b:free`. |
-| `WRITER_MODEL` | No | Writer's model. Default `google/gemma-4-31b-it:free`. |
-| `VERIFIER_MODEL` | No | Verifier's model; must be a different family from the Writer. Default `baidu/ernie-5.5-flash-preview:free`. |
+| `WRITER_MODEL` | No | Writer's model. Default `nvidia/nemotron-3.5-super-vl:free`. |
+| `VERIFIER_MODEL` | No | Verifier's model; must be a different family from the Writer. Default `particle-ai/particle-1:free`. |
 | `FALLBACK_MODEL` | No | Used once when a model fails. Default `openrouter/free` (OpenRouter picks a free model). |
 | `FIRECRAWL_API_KEY` | Yes | Search, Map and Scrape of the provider's official docs. |
 | `SUPABASE_URL` | No (yes when deployed) | Supabase project address, for storing guides online. |
@@ -164,46 +164,59 @@ stored in the guide's research log as `aiCalls`.
 `lib/schema.ts` (zod). A guide holds: id, name, website, category, icon, status
 (`ok | ambiguous | no_oauth | unknown`), generated, checkedAt, difficulty (+ note), summary,
 testing {effort, note}, live {effort, wait, note, evidence, source, quote}, startHere, flow,
-startToday[] (slow prerequisites), pkce (+ evidence), steps[], approval[], scopes[],
-blockers[] (each with evidence, source, quote), tested[], sources[], uncertain[], and for
-agent guides `research` {model, aiCalls, pagesRead, claimsTotal, claimsSourced, log}.
+startToday[] ({item, owner, evidence, source, quote}: slow prerequisites), pkce (+ evidence),
+steps[], approval[], scopes[] (sensitivity includes "triggers review"), blockers[] (each with
+evidence, source, quote), tested[], sources[], uncertain[], agentDrafts[] {title, why},
+handoffEmail (questions for the provider's support), and for agent guides `research`
+{model, aiCalls, pagesRead, claimsTotal, claimsSourced, log}.
 
 ## 7. Research checklist (12 questions)
 
-*Draft — to review.* The Researcher answers each question with a source URL and an exact
-quote, or marks it `uncertain`.
+The exact wording lives in `prompts/researcher-checklist.md`. The Researcher answers each
+question with page IDs and exact quotes, or "Unknown".
 
-1. **Register:** where does a developer create the OAuth app (console or page URL)?
-2. **Account:** what account, plan or role is needed to register (developer account, paid
-   plan, admin, partner program)?
-3. **Flow:** which OAuth flow, which authorize and token URLs, and is PKCE supported?
-4. **Redirect URIs:** what are the rules (HTTPS only, localhost allowed, exact match)?
-5. **Scopes:** which scopes does a typical agent need, and which are sensitive or restricted?
-6. **Testing mode:** can the developer use the app right away with their own account, and
-   with what limits (e.g. a cap on test users, unverified-app warning screen)?
-7. **Distribution:** what must change so other users or organizations can install it?
-8. **Review:** is a provider review or verification required before launch, and when?
-9. **Review requirements:** what does review ask for (privacy policy, demo video, domain
-   verification, security assessment)?
-10. **Wait:** how long does review take, according to official sources?
-11. **Tokens:** do access tokens expire, are refresh tokens issued, are they rotated?
-12. **Limits and changes:** rate limits or restrictions that commonly block agents, and
-    recent changes or deprecations (changelog).
+1. **Register:** where is the OAuth app created; self-serve or on request?
+2. **Account:** what account, plan or role is needed to register?
+3. **Technical:** flow and endpoints, PKCE, token expiry, refresh tokens and rotation.
+4. **Redirect URIs:** HTTPS only, localhost, exact match, how many.
+5. **Scopes:** which scopes read and write the main data; which are sensitive or restricted.
+6. **Testing mode:** usable right away with your own account; user cap or warning?
+7. **Distribution:** what changes so others can install it; must each customer's admin approve?
+8. **Review:** is a provider review required before other users can connect, and when?
+9. **Review requirements:** privacy policy, demo video, domain verification, security assessment.
+10. **Wait:** how long review takes, according to the pages.
+11. **Regions and instances:** separate data centres, regions or per-customer instances.
+12. **Limits and changes:** rate limits tied to approval, and recent changes or deprecations.
+
+It also returns ten signals, each `yes | no | unknown` with the quote that decides it:
+paid_or_partner, manual_registration, review_required, security_assessment,
+sensitive_scope_approval, user_cap_before_approval, limits_depend_on_approval,
+org_admin_approval, multi_region_or_instance, and wait
+(`none | under_1_day | 1_to_14_days | over_14_days | unknown`). A signal whose quote isn't on
+its page counts as unknown.
 
 ## 8. Difficulty rules
 
-*Draft — to review.* Code sets difficulty from the checklist answers, not the AI.
+Code sets difficulty from the signals (`lib/agent/rules.ts`), not the AI. Only things required
+for every app count.
 
-- **Hard** if any: a security assessment or audit is required to launch (Q9); the official
-  wait is over 2 weeks (Q10); a paid plan or partner program is needed to register (Q2).
-- **Moderate** if any: provider review is required to launch (Q8); sensitive scopes need
-  separate approval (Q5); the wait is 1 day to 2 weeks (Q10); each customer organization's
-  admin must approve the app (Q7).
-- **Easy** otherwise: self-serve registration and the app can go live the same day.
-- If a deciding answer is `uncertain`, difficulty goes up one level and the difficulty
-  note says which answer couldn't be confirmed.
+- **Hard** if any: paid plan or partner program to register; credentials only on request
+  (manual_registration); a security assessment to launch; or a wait over 2 weeks for a
+  required approval.
+- **Moderate** if any: a provider review before other users can connect; separate approval
+  for the scopes an agent needs; a user cap or unverified-app warning until approval; lower
+  rate limits or API access until approval; or a wait of 1 day to 2 weeks for a required
+  approval.
+- **Easy** otherwise.
+- A wait only counts when something must be approved (so an optional Marketplace review
+  doesn't make an app Hard).
+- Per-customer admin approval and regions don't change difficulty; they're mentioned in
+  the note ("Also: …").
+- An unconfirmed signal never raises difficulty. The note lists up to two, most telling
+  first: "Couldn't confirm whether it needs …".
 
-These rules must be checked against the five hand-checked guides in M3c before use.
+Checked offline against the five hand-checked guides: all five match. To be confirmed by
+the quality test with real AI.
 
 ## 9. Quality testing
 

@@ -17,7 +17,11 @@ export const PickOut = z.object({
     .describe("Only when status is 'ambiguous'"),
   altAuth: str().describe("Only when status is 'no_oauth': how users connect instead"),
   reason: str().describe("One sentence explaining the status"),
-  pick: z.array(z.coerce.number().int()).default([]).describe("Numbers of the 5–6 candidate pages to read"),
+  // IDs like "P3" (candidate page) or "S2" (search result). A bare number means a candidate page.
+  pick: z
+    .array(z.union([z.string(), z.number()]).transform((x) => (typeof x === "number" ? `P${x}` : x.trim().toUpperCase())))
+    .default([])
+    .describe('IDs of up to 6 pages to read, e.g. ["P1","P3","S2"]'),
 });
 export type PickOut = z.infer<typeof PickOut>;
 
@@ -27,11 +31,15 @@ const FactIn = z.object({
   quote: z.string().describe("ONE sentence copied word for word from that page"),
 });
 
-const Signal = z.object({
-  value: z.enum(["yes", "no", "unknown"]).catch("unknown"),
-  page: str(),
-  quote: str(),
-});
+const UNKNOWN = { value: "unknown" as const, page: "", quote: "" };
+const Signal = z
+  .object({
+    value: z.enum(["yes", "no", "unknown"]).catch("unknown"),
+    page: str(),
+    quote: str(),
+  })
+  .catch(UNKNOWN)
+  .default(UNKNOWN);
 
 export const WAIT = ["none", "under_1_day", "1_to_14_days", "over_14_days", "unknown"] as const;
 
@@ -46,14 +54,21 @@ export const ChecklistOut = z.object({
       }),
     )
     .describe("One entry per question, 1 to 12"),
-  signals: z.object({
-    paid_or_partner: Signal,
-    review_required: Signal,
-    security_assessment: Signal,
-    sensitive_scope_approval: Signal,
-    org_admin_approval: Signal,
-    wait: z.object({ value: z.enum(WAIT).catch("unknown"), page: str(), quote: str() }),
-  }),
+  // Names must match prompts/researcher-checklist.md and lib/agent/rules.ts.
+  signals: z
+    .object({
+      paid_or_partner: Signal,
+      manual_registration: Signal,
+      review_required: Signal,
+      security_assessment: Signal,
+      sensitive_scope_approval: Signal,
+      user_cap_before_approval: Signal,
+      limits_depend_on_approval: Signal,
+      org_admin_approval: Signal,
+      multi_region_or_instance: Signal,
+      wait: z.object({ value: z.enum(WAIT).catch("unknown"), page: str(), quote: str() }).catch(UNKNOWN).default(UNKNOWN),
+    })
+    .default({} as never),
 });
 export type ChecklistOut = z.infer<typeof ChecklistOut>;
 export type Signals = ChecklistOut["signals"];
@@ -64,7 +79,14 @@ const facts = z.array(z.string()).default([]).describe("IDs of the facts that su
 export const WriterOut = z.object({
   summary: z.string().describe("2 plain sentences: verdict first, then what dominates the timeline"),
   difficultyNote: str().describe("Optional short qualifier. '' if none."),
-  startToday: z.array(z.string()).default([]).describe("Slow prerequisites to start on day one"),
+  startToday: z
+    .array(
+      z
+        .union([z.object({ item: z.string(), owner: str(), facts }), z.string()])
+        .transform((x) => (typeof x === "string" ? { item: x, owner: "", facts: [] as string[] } : x)),
+    )
+    .default([])
+    .describe("Slow prerequisites to start on day one"),
   testing: z.object({ effort: z.string(), note: str() }),
   live: z.object({ effort: z.string(), wait: z.string(), note: str(), facts }),
   startHere: z.string(),
@@ -84,13 +106,26 @@ export const WriterOut = z.object({
       }),
     )
     .default([]),
-  scopes: z.array(z.object({ name: z.string(), purpose: str(), sensitivity: str(), facts })).default([]),
+  scopes: z
+    .array(z.object({ name: z.string(), purpose: str(), sensitivity: str(), triggersReview: str(), facts }))
+    .default([]),
   blockers: z.array(z.object({ title: z.string(), fix: str(), facts })).default([]),
+  agentDrafts: z.array(z.object({ title: z.string(), why: str() })).default([]),
   uncertain: z.array(z.string()).default([]),
+  handoffEmail: str(),
 });
 export type WriterOut = z.infer<typeof WriterOut>;
 
 /** AI call 4 — Verifier: does each quote support its claim? */
 export const JudgeOut = z.object({
-  verdicts: z.array(z.object({ n: z.coerce.number().int(), verdict: z.enum(["yes", "partly", "no"]).catch("no") })),
+  verdicts: z
+    .array(
+      z.object({
+        id: z.coerce.number().int().catch(0),
+        verdict: z.enum(["yes", "partly", "no"]).catch("partly"), // a missing or odd verdict counts as "partly"
+        reason: str(),
+        fix: str(),
+      }),
+    )
+    .default([]),
 });
