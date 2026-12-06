@@ -39,9 +39,13 @@ export default function MethodPage() {
 
       <h2 style={{ marginTop: 28 }}>Generated guides</h2>
       <p style={{ color: "var(--ink2)" }}>
-        Written by the research agent, which searches the provider’s official docs and drafts the guide. Every
-        generated guide is marked unverified, links are shown only if they’re https, and anything the agent
-        couldn’t confirm is listed under “Still unknown”.
+        Written by three agents. A <b>Researcher</b> reads only the provider’s official docs and answers a
+        12-question checklist, quoting the page for every fact; code throws out any quote that isn’t really on
+        the page. A <b>Writer</b> arranges those facts into the guide and can’t add new ones. A{" "}
+        <b>Verifier</b>, running on a different AI model, checks that each quote actually supports its claim, and
+        runs safe tests against the provider. Difficulty comes from fixed rules, not from an AI’s opinion. Every
+        generated guide is marked unverified, links are shown only if they’re https, and anything that couldn’t be
+        confirmed is listed under “Still unknown”.
       </p>
     </>
   );

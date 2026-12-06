@@ -218,3 +218,5 @@ code { background: var(--soft); border: 1px solid var(--rule); padding: 0 5px; b
 .genpick li { display: grid; gap: 4px; justify-items: start; }
 .genpick p { margin: 0; }
 .generr { margin: 0; padding: 12px 16px; border-left: 3px solid var(--red); background: var(--redbg); color: var(--ink); }
+.genf label.genchk { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+.genchk input { width: 20px; height: 20px; margin-top: 2px; flex: none; }

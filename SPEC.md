@@ -66,7 +66,6 @@ Evidence labels:
 | `LANGSMITH_API_KEY` | No | Records agent runs and quality-test experiments. |
 | `LANGSMITH_TRACING` | No | `true` to record every agent run. |
 | `LANGSMITH_PROJECT` | No | LangSmith project name. |
-| `GOOGLE_API_KEY`, `GEMINI_MODEL` | Until M3c | The current agent still runs on Gemini; removed when M3c switches to OpenRouter. |
 
 Keys live only in `.env.local` (git-ignored) and in Vercel's settings, and are only read on
 the server. `npm run check-keys` tests every key without printing it.
@@ -83,15 +82,15 @@ model is listed), so the default is Baidu ERNIE, a third model family.
   at most 4 AI calls (5–8 if fallbacks are needed), so about 10 guides a day.
 - **Firecrawl free plan:** 1,000 credits a month, 10 requests a minute per endpoint, 2 at a
   time. Search costs 2 credits per 10 results, Map 1 per call, Scrape 1 per page. A guide
-  uses about 9 (1 search + 1 map + up to 6 pages), so about 110 guides a month. Over the
+  uses about 11 (1 search + 3 maps + up to 6 pages), so about 90 guides a month. Over the
   limit: requests fail until the next month.
 
 ## 4. Tech stack
 
 - Next.js (App Router) + TypeScript + Tailwind CSS — website and server in one app.
 - LangGraph.js + LangChain.js — the research agent.
-- OpenRouter free models through its OpenAI-compatible API (from M3c; until then Google
-  Gemini via `@langchain/google-genai`). Firecrawl's API called directly (no SDK).
+- OpenRouter free models through its OpenAI-compatible API, called directly with function
+  calling for structured answers. Firecrawl's API called directly (no SDK).
 - zod — every guide is validated against one schema (`lib/schema.ts`).
 - LangSmith — tracing and the quality-test dataset (`oauth-compass-gold`).
 - Storage: JSON files in `data/guides/` locally; Supabase (free Postgres) when deployed (M5).
@@ -111,23 +110,30 @@ scrape → [AI 2 answer checklist]        (writer-skill.md)    [AI 4 judge] → 
 **1. Researcher** (model: `RESEARCHER_MODEL`)
 - Code: one Firecrawl **Search** for the app's developer docs. Only domains that appear in
   the results can count as official. (Ambiguous name, no OAuth or unknown app: stop early.)
-- Code: Firecrawl **Map** on the docs domain, then keep URLs whose address or title contains
-  a keyword (oauth, auth, authorization, scope, permission, verification, review,
-  marketplace, partner, rate limit, changelog); top 40 by keyword hits.
+- Code: Firecrawl **Map** on the docs domain (searching "oauth", then "app review
+  verification"; plus "oauth" on a second docs domain if there is one). A docs domain must
+  contain a word of the app's name or match the website given. Keep URLs whose address or
+  title contains a keyword (oauth, auth, authorization, scope, permission, verification,
+  review, marketplace, partner, rate limit, changelog); top 40 by keyword hits, with blog,
+  news and demo pages ranked down.
 - **AI call 1:** identify the app and pick the 5–6 most useful URLs from those 40.
 - Code: **Scrape** the picked pages one at a time (free plan: 10 requests a minute).
 - **AI call 2:** answer the 12-question checklist (section 7). Every answer needs a source
-  URL and an exact quote, or it is marked `uncertain`.
+  URL and an exact quote, or it is marked `uncertain`. Code keeps only facts whose quote is
+  really on the page, and sets difficulty from the difficulty signals by the fixed rules
+  (section 8) before the Writer starts, so the Writer's verdict matches.
 
 **2. Writer** (model: `WRITER_MODEL`)
-- **AI call 3:** turn the Researcher's answers into the guide JSON schema (section 6),
+- **AI call 3:** turn the Researcher's verified facts into the guide JSON schema (section 6),
+  citing fact IDs (F1, F2…) rather than writing its own quotes,
   following `prompts/writer-skill.md`: verdict first, plain English, sentences under 20
   words, "Agent can do this" / "You take over" on every step, slow prerequisites under
   "Start today", and never a fact the Researcher didn't provide.
 
 **3. Verifier** (model: `VERIFIER_MODEL`, a different family from the Writer)
-- Code checks: schema valid; each quote really appears on its source page; each source is
-  on an official domain; difficulty recomputed with the fixed rules (section 8).
+- Code checks: each claim cites facts that exist and come from an official domain (so each
+  quote is on its page); scope names appear word for word in the docs read; the finished
+  guide matches the schema or isn't saved.
 - Code: safe tests with no account (no AI calls): fetch the OpenID discovery document; call
   the authorize endpoint with a fake client ID (skipped if robots.txt disallows it). These
   produce the `Tested` label.
@@ -141,21 +147,26 @@ caller.
 - A failed or rate-limited model call is retried once with `FALLBACK_MODEL`. If that fails
   too, the guide is returned partly done, the missing parts marked `uncertain`, with a
   friendly message.
-- Every generated guide is cached and reused for 7 days unless someone presses "Re-check".
+- Every generated guide is cached and reused for 7 days unless someone presses "Re-check"
+  (a link on each guide, or "Research again" on the Generate page). Hand-checked guides are
+  always reused, and an agent guide never overwrites one: it is saved as `<id>-agent`.
+- If the Verifier model is unavailable, claims whose quote code confirmed on the page stay
+  `Sourced`, and the research log says they weren't judged by a second model.
 - AI calls are counted per guide and logged (the free tier is about 50 requests a day, and
   failed requests are assumed to count).
 
-*Status:* the code still runs the earlier Gemini pipeline (identify → research → write →
-probe → assemble). Milestone M3c switches it to this design.
+Prompts live in `prompts/` as readable files (section 12); code fills in their
+`{{placeholders}}`. Every attempt (including failed ones and fallbacks) is counted and
+stored in the guide's research log as `aiCalls`.
 
 ## 6. Data schema
 
 `lib/schema.ts` (zod). A guide holds: id, name, website, category, icon, status
 (`ok | ambiguous | no_oauth | unknown`), generated, checkedAt, difficulty (+ note), summary,
 testing {effort, note}, live {effort, wait, note, evidence, source, quote}, startHere, flow,
-pkce (+ evidence), steps[], approval[], scopes[], blockers[] (each with evidence, source,
-quote), tested[], sources[], uncertain[], and for agent guides `research` {model, pagesRead,
-claimsTotal, claimsSourced, log}.
+startToday[] (slow prerequisites), pkce (+ evidence), steps[], approval[], scopes[],
+blockers[] (each with evidence, source, quote), tested[], sources[], uncertain[], and for
+agent guides `research` {model, aiCalls, pagesRead, claimsTotal, claimsSourced, log}.
 
 ## 7. Research checklist (12 questions)
 
@@ -228,9 +239,12 @@ lib/
   schema.ts     guide schema          labels.ts  display labels
   guides.ts     cached reads          store.ts   saving
   env.ts        settings              slug.ts    ids and dates
-  agent/        graph, state, nodes, model, prompts, tools (search), probe (tests), sources (fact-check)
+  agent/        graph (wiring), researcher, writer, verifier, llm (OpenRouter), tools (Firecrawl),
+                schemas (AI answer formats), rules (difficulty), prompts (loader), probe (safe
+                tests), sources (quote check), state
 scripts/        generate.ts (npm run agent), eval.ts (npm run eval), check-keys.ts (npm run check-keys)
-prompts/        writer-skill.md (M3c) — the Writer's style rules
+prompts/        system.md (shared rules for every AI call), researcher-pick.md (AI 1),
+                researcher-checklist.md (AI 2), writer-skill.md (AI 3), verifier-judge.md (AI 4)
 data/guides/    one JSON file per guide
 evals/results/  latest quality-test answers and scores
 ```

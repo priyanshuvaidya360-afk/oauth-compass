@@ -4,7 +4,7 @@
 import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd(), true);
 
-import { agentModels } from "../lib/env";
+import { modelNames } from "../lib/env";
 
 const env = (k: string) => process.env[k]?.trim() ?? "";
 const secrets = ["OPENROUTER_API_KEY", "FIRECRAWL_API_KEY", "SUPABASE_SECRET_KEY"].map(env).filter(Boolean);
@@ -46,7 +46,7 @@ function openRouterWhy(status: number, message: string): string {
 async function checkOpenRouter() {
   console.log("\nAI models (OpenRouter)");
   const key = env("OPENROUTER_API_KEY");
-  const models = agentModels();
+  const models = modelNames();
   if (!key) {
     bad("OPENROUTER_API_KEY", "Not set in .env.local. No AI requests were made.");
     return;

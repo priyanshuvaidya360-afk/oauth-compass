@@ -1,7 +1,7 @@
 // Quality test: run the agent on the hand-checked guides and score it against them.
 //   npm run eval                 all hand-checked apps
 //   npm run eval -- github slack only these
-//   npm run eval -- --rescore     re-score the last saved answers (no Gemini/Firecrawl calls)
+//   npm run eval -- --rescore     re-score the last saved answers (no AI or Firecrawl calls)
 // With LANGSMITH_API_KEY set, results are recorded as an experiment on the
 // "oauth-compass-gold" dataset in LangSmith; otherwise they're only printed.
 import { loadEnvConfig } from "@next/env";
@@ -59,7 +59,7 @@ async function main() {
   }
   if (!gold.length) throw new Error("No hand-checked guides matched.");
   const { runAgent } = await import("../lib/agent/graph");
-  const model = process.env.GEMINI_MODEL?.trim() || (await import("../lib/env")).DEFAULT_MODEL;
+  const model = Object.values((await import("../lib/env")).modelNames()).join(", ");
   const modelsUsed = new Set<string>();
 
   const rows: { id: string; secs: number; s?: ReturnType<typeof score>; error?: string }[] = [];

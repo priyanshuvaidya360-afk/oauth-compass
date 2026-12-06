@@ -1,7 +1,7 @@
 "use client";
 // Generate page: ask for an app, stream the agent's progress, then open the saved guide.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 
 type Candidate = { name: string; website: string; description: string };
@@ -21,8 +21,10 @@ type Phase =
 
 export function GenerateForm() {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [url, setUrl] = useState("");
+  const params = useSearchParams(); // "Re-check" on a guide page links here pre-filled
+  const [name, setName] = useState(params.get("name")?.slice(0, 80) ?? "");
+  const [url, setUrl] = useState(params.get("url")?.slice(0, 200) ?? "");
+  const [recheck, setRecheck] = useState(params.get("recheck") === "1");
   const [log, setLog] = useState<string[]>([]);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const abort = useRef<AbortController | null>(null);
@@ -40,7 +42,7 @@ export function GenerateForm() {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: appName, url: website }),
+        body: JSON.stringify({ name: appName, url: website, recheck }),
         signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {
@@ -108,6 +110,10 @@ export function GenerateForm() {
             disabled={running}
           />
         </label>
+        <label className="genchk">
+          <input type="checkbox" checked={recheck} onChange={(e) => setRecheck(e.target.checked)} disabled={running} />
+          <span>Research again, even if a saved guide exists (saved guides are reused for 7 days)</span>
+        </label>
         <div className="genb">
           <button className="btn p" type="submit" disabled={running || !name.trim()}>
             {running ? "Researching…" : "Generate guide"}
@@ -118,7 +124,7 @@ export function GenerateForm() {
             </button>
           )}
         </div>
-        <p className="small mute">Takes about 30–90 seconds. The agent only reads the app’s official developer docs.</p>
+        <p className="small mute">Takes about 1–3 minutes. The agent only reads the app’s official developer docs, and uses up to 4 AI calls.</p>
       </form>
 
       {(running || log.length > 0) && (

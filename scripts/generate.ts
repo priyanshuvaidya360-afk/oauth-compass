@@ -34,7 +34,7 @@ async function main() {
   console.log(`  Scopes: ${g.scopes.map((s) => `${s.name}${s.evidence === "Sourced" ? "✓" : "?"}`).join(", ")}`);
   console.log(`  Tests: ${g.tested.map((t) => `${t.what} → ${t.result}`).join(" | ") || "none"}`);
   console.log(`  Sourced claims: ${g.research?.claimsSourced}/${g.research?.claimsTotal} · pages read: ${g.research?.pagesRead.length}`);
-  if (save) console.log(`  Saved: ${await saveGuide(g)}`);
+  if (save) console.log(`  Saved: ${(await saveGuide(g)).file}`);
 }
 main().catch((e) => {
   console.error("Agent failed:", e instanceof Error ? e.message : e);

@@ -105,6 +105,8 @@ export const Guide = z.object({
   }),
 
   startHere: text(),
+  /** Slow prerequisites (reviews, verification, policies) to start on day one. */
+  startToday: z.array(text(300)).max(6).default([]),
   flow: text(120),
   pkce: text(80),
   pkceEvidence: Evidence.optional(),
@@ -123,7 +125,9 @@ export const Guide = z.object({
   /** How an agent-written guide was researched (shown as the research log). */
   research: z
     .object({
-      model: text(60),
+      model: text(300),
+      /** AI calls made for this guide, including failed attempts (SPEC.md section 5). */
+      aiCalls: z.number().int().min(0).optional(),
       pagesRead: z.array(Source).max(20).default([]),
       claimsTotal: z.number().int().min(0),
       claimsSourced: z.number().int().min(0),

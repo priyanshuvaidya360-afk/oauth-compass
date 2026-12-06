@@ -3,9 +3,9 @@
 Guides for registering your own OAuth app with a provider (GitHub, Slack, Google
 Drive, …) and getting it ready for real users. See `SPEC.md` for the full plan.
 
-Stack: Next.js + TypeScript + Tailwind, LangGraph agents, OpenRouter free AI models,
-Firecrawl for research, Supabase when deployed (all free tiers). The agent currently runs
-on Google Gemini; milestone M3c moves it to OpenRouter (see `SPEC.md` section 5).
+Stack: Next.js + TypeScript + Tailwind, three LangGraph agents (Researcher, Writer,
+Verifier) on OpenRouter free AI models, Firecrawl for research, Supabase when deployed
+(all free tiers). See `SPEC.md` section 5. The agents' instructions are in `prompts/`.
 
 ## Run it locally
 
@@ -37,9 +37,9 @@ npm run eval                                  # quality test on the 5 hand-check
 npm run eval -- --rescore                     # re-score the last answers, no API calls
 ```
 
-Free-tier note: Gemini allows about 20 requests per model per day and a guide uses 3, so the
-agent tries several models in order (see `GEMINI_MODEL` in `.env.example`). A full quality
-test uses 15 requests.
+Free-tier note: OpenRouter allows 50 free AI requests a day and a guide uses at most 4
+(more only if a fallback is needed), so about 10 guides a day. A full quality test uses
+about 20. Firecrawl's 1,000 monthly credits cover about 90 guides.
 
 ## Folder map
 

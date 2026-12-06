@@ -1,42 +1,51 @@
-// LangGraph wiring (SPEC.md section 5):
-//   identify ─ok→ research ─pages→ write → probe → assemble
-//       └─other→ finish ←─no pages─┘
+// LangGraph wiring (SPEC.md section 5): three agents, at most 4 AI calls per guide.
+//   Researcher: discover → pick (AI 1) → read → answer the checklist (AI 2)
+//   Writer:     write (AI 3)
+//   Verifier:   verify (code checks, safe tests, AI 4)
+//   pick ─not ok→ finish;  read ─no pages→ finish
 import { END, START, StateGraph } from "@langchain/langgraph";
-import { agentEnv } from "../env";
-import { assemble, draft, finish, identify, probe, research } from "./nodes";
+import { agentModels } from "../env";
+import type { Usage } from "./llm";
+import { checklist, discover, pick, read } from "./researcher";
 import { AgentState, type AgentInput, type AgentResult } from "./state";
+import { finish, verify } from "./verifier";
+import { write } from "./writer";
 
 export const graph = new StateGraph(AgentState)
-  .addNode("identify", identify)
-  .addNode("research", research)
-  .addNode("write", draft)
-  .addNode("probe", probe)
-  .addNode("assemble", assemble)
+  .addNode("discover", discover)
+  .addNode("pick", pick)
+  .addNode("read", read)
+  .addNode("answer", checklist)
+  .addNode("write", write)
+  .addNode("verify", verify)
   .addNode("finish", finish)
-  .addEdge(START, "identify")
-  .addConditionalEdges("identify", (s) => (s.identity?.status === "ok" ? "research" : "finish"), ["research", "finish"])
-  .addConditionalEdges("research", (s) => (s.pages.length ? "write" : "finish"), ["write", "finish"])
-  .addEdge("write", "probe")
-  .addEdge("probe", "assemble")
-  .addEdge("assemble", END)
+  .addEdge(START, "discover")
+  .addEdge("discover", "pick")
+  .addConditionalEdges("pick", (s) => (s.identity?.status === "ok" && s.picked.length ? "read" : "finish"), ["read", "finish"])
+  .addConditionalEdges("read", (s) => (s.pages.length ? "answer" : "finish"), ["answer", "finish"])
+  .addEdge("answer", "write")
+  .addEdge("write", "verify")
+  .addEdge("verify", END)
   .addEdge("finish", END)
   .compile();
 
-/** Run the agent. `onLog` receives each progress line as it happens. */
+/** Run the agents. `onLog` receives each progress line as it happens. */
 export async function runAgent(
   input: AgentInput,
   opts: { onLog?: (line: string) => void; signal?: AbortSignal; tags?: string[] } = {},
 ): Promise<AgentResult> {
-  const { models } = agentEnv();
+  const m = agentModels();
+  const models = { researcher: m.RESEARCHER_MODEL, writer: m.WRITER_MODEL, verifier: m.VERIFIER_MODEL, fallback: m.FALLBACK_MODEL };
+  const usage: Usage = { calls: 0, models: [] };
   let result: AgentResult | null = null;
   const stream = await graph.stream(
-    { input: { name: input.name.trim(), url: input.url?.trim() ?? "" }, models },
+    { input: { name: input.name.trim(), url: input.url?.trim() ?? "" }, models, usage },
     {
       streamMode: "updates",
       signal: opts.signal,
       runName: `guide:${input.name}`,
       tags: opts.tags ?? ["generate"],
-      metadata: { app: input.name, url: input.url ?? "", models: models.join(",") },
+      metadata: { app: input.name, url: input.url ?? "", ...models },
     },
   );
   for await (const chunk of stream) {
@@ -45,6 +54,7 @@ export async function runAgent(
       if (update?.result) result = update.result;
     }
   }
+  console.log(`[agent] ${input.name}: ${usage.calls} AI calls (${usage.models.join(", ") || "none succeeded"})`);
   if (!result) throw new Error("The agent finished without a result.");
   return result;
 }

@@ -31,6 +31,7 @@ export function GuideView({ g }: { g: Guide }) {
               {g.website && <span className="mono">{g.website}</span>}
               <span>{g.category}</span>
               <span>{g.generated ? `Generated ${g.checkedAt} · unverified` : `Checked ${g.checkedAt}`}</span>
+              <a href={`/generate?${new URLSearchParams({ name: g.name, url: g.website, recheck: "1" })}`}>Re-check</a>
             </div>
           </div>
         </div>
@@ -39,7 +40,7 @@ export function GuideView({ g }: { g: Guide }) {
         <div className="gnote">
           Researched by an AI agent on {g.checkedAt}
           {g.research
-            ? ` from ${g.research.pagesRead.length} official pages. ${g.research.claimsSourced} of ${g.research.claimsTotal} claims are backed by a quote from the cited page; the rest are marked Unverified.`
+            ? ` from ${g.research.pagesRead.length} official pages. ${g.research.claimsSourced} of ${g.research.claimsTotal} claims are backed by a quote from the cited page${g.research.aiCalls ? ` and checked by a second AI model` : ""}; the rest are marked Unverified.`
             : "."}{" "}
           No person has reviewed it yet — check anything marked Unverified before relying on it.
         </div>
@@ -102,6 +103,16 @@ export function GuideView({ g }: { g: Guide }) {
             </dd>
           </div>
           <div className="wide"><dt>Start here</dt><dd>{g.startHere}</dd></div>
+          {g.startToday.length > 0 && (
+            <div className="wide">
+              <dt>Start today (these take time)</dt>
+              <dd>
+                <ul className="gotchas" style={{ margin: "4px 0 0" }}>
+                  {g.startToday.map((x) => <li key={x}>{x}</li>)}
+                </ul>
+              </dd>
+            </div>
+          )}
         </dl>
       </section>
 
@@ -227,7 +238,7 @@ export function GuideView({ g }: { g: Guide }) {
           rows={g.steps.map((s, i) => [
             <span key="n" className="mono mute">{i + 1}</span>,
             <><b>{s.title}</b><br /><span className="small" style={{ color: "var(--ink2)" }}>{s.detail}</span></>,
-            s.who === "agent" ? <Tag key="w" tone="blu">Agent can do</Tag> : <Tag key="w" tone="mute">You</Tag>,
+            s.who === "agent" ? <Tag key="w" tone="blu">Agent can do this</Tag> : <Tag key="w" tone="mute">You take over</Tag>,
             s.phase === "launch" ? "Launch" : "Build",
             <EvidenceMark key="e" ev={s.evidence} src={s.source} />,
           ])}

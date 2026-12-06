@@ -1,5 +1,6 @@
 // POST /api/generate — runs the research agent and streams its progress.
-// Body: { name: string, url?: string }
+// Body: { name: string, url?: string, recheck?: boolean }
+// A saved guide is reused for 7 days (hand-checked guides always) unless recheck is true.
 // Response: one JSON object per line (NDJSON):
 //   { type: "log", line }                         a progress line
 //   { type: "done", status: "ok" | "no_oauth", id, name }   guide saved
@@ -8,12 +9,30 @@
 //   { type: "error", message }                    something failed
 import { revalidateTag } from "next/cache";
 import { runAgent } from "@/lib/agent/graph";
+import { listGuides } from "@/lib/guides";
+import { slugify } from "@/lib/slug";
 import { saveGuide } from "@/lib/store";
 
 export const maxDuration = 300;
 
 const MAX_NAME = 80;
 const MAX_URL = 200;
+const REUSE_DAYS = 7;
+
+const host = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
+
+/** A saved guide for this app that is still fresh enough to reuse, if any. */
+async function reusable(name: string, url: string) {
+  const id = slugify(name);
+  const site = host(url);
+  const g = (await listGuides()).find(
+    (x) => (x.status === "ok" || x.status === "no_oauth") && (x.id === id || (site && host(x.website) === site)),
+  );
+  if (!g) return null;
+  if (!g.generated) return g; // hand-checked guides are always reused
+  const age = (Date.now() - new Date(g.checkedAt).getTime()) / 86_400_000;
+  return age >= 0 && age < REUSE_DAYS ? g : null;
+}
 
 type Event =
   | { type: "log"; line: string }
@@ -34,7 +53,8 @@ function friendly(err: unknown): string {
 }
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => null)) as { name?: unknown; url?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { name?: unknown; url?: unknown; recheck?: unknown } | null;
+  const recheck = body?.recheck === true;
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const url = typeof body?.url === "string" ? body.url.trim() : "";
   if (!name || name.length > MAX_NAME || url.length > MAX_URL) {
@@ -55,12 +75,24 @@ export async function POST(req: Request) {
         }
       };
       try {
+        const saved = recheck ? null : await reusable(name, url);
+        if (saved) {
+          send({
+            type: "log",
+            line: saved.generated
+              ? `Using the saved guide from ${saved.checkedAt} (guides are reused for ${REUSE_DAYS} days). Tick “Research again” to refresh it.`
+              : `Using the hand-checked guide from the library (checked ${saved.checkedAt}). Tick “Research again” to generate a new one.`,
+          });
+          send({ type: "done", status: saved.status === "no_oauth" ? "no_oauth" : "ok", id: saved.id, name: saved.name });
+          return;
+        }
         const result = await runAgent(
           { name, url },
           { onLog: (line) => send({ type: "log", line }), signal: req.signal, tags: ["generate", "web"] },
         );
         if ("guide" in result) {
-          await saveGuide(result.guide);
+          const saved = await saveGuide(result.guide);
+          result.guide.id = saved.id;
           revalidateTag("guides", { expire: 0 }); // the Library shows the new guide right away
           send({ type: "done", status: result.status, id: result.guide.id, name: result.guide.name });
         } else if (result.status === "ambiguous") {
