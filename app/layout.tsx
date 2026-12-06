@@ -28,7 +28,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {/* Brand logos (free, open-source icon font). */}
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simple-icons-font@16.38.0/font/simple-icons.min.css" />
       </head>
-      <body>
+      {/* Browser extensions (Grammarly, Dark Reader, password managers) add attributes to <body>
+          before React loads; ignore those instead of reporting a hydration mismatch. */}
+      <body suppressHydrationWarning>
         <AppShell guides={guides} ai={ai}>{children}</AppShell>
       </body>
     </html>
