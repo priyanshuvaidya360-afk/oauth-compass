@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "agent": "tsx scripts/generate.ts",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.ts",
+    "check-keys": "tsx scripts/check-keys.ts"
   },
   "dependencies": {
     "@langchain/core": "^1.5.2",

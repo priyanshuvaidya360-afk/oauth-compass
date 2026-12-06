@@ -3,8 +3,9 @@
 Guides for registering your own OAuth app with a provider (GitHub, Slack, Google
 Drive, …) and getting it ready for real users. See `SPEC.md` for the full plan.
 
-Stack: Next.js + TypeScript + Tailwind, a LangGraph/LangChain research agent,
-Google Gemini and Firecrawl (all free tiers).
+Stack: Next.js + TypeScript + Tailwind, LangGraph agents, OpenRouter free AI models,
+Firecrawl for research, Supabase when deployed (all free tiers). The agent currently runs
+on Google Gemini; milestone M3c moves it to OpenRouter (see `SPEC.md` section 5).
 
 ## Run it locally
 
@@ -21,7 +22,9 @@ Then open http://localhost:3000.
 
 1. Copy `.env.example` to `.env.local` (already done if you got this from Claude).
 2. Paste your free keys after the `=` signs. See the links in the file.
-3. Restart `npm run dev` after changing keys.
+3. Run `npm run check-keys` to test every key (prints OK or the problem in plain words,
+   never the key itself; uses about 4 of the 50 free AI requests a day).
+4. Restart `npm run dev` after changing keys.
 
 `.env.local` is ignored by git, so your keys are never committed.
 

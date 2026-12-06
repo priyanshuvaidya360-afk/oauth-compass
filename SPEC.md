@@ -3,6 +3,19 @@
 > Source of truth for the project. Built from the "APM Integrations" take-home brief
 > (section 1) and the OAuth Compass HTML prototype. Last updated 2026-12-06.
 
+## 0. Project context
+
+Take-home assignment for an APM Integrations role at Composio, a platform that connects AI
+agents to hundreds of apps. **Problem:** before a developer's users can "Connect your Gmail",
+the developer must create an OAuth app with the provider and often get it approved. The docs
+are scattered, and nobody can tell if it takes an hour or weeks. **Ask:** clear, actionable
+guidance (where to start, what next, time and effort including approval waits, what to do
+when blocked) as (1) a library of reviewed guides and (2) live generation for any app,
+which reviewers will try with an unfamiliar app during the interview. **Judged on:**
+understanding the developer's problem, useful guidance, sound judgment about evidence, and
+thoughtful use of agents. **Constraints:** 6–8 hours, free tiers only, no credentials in
+the repo. **Submission:** live link, source repo, short README.
+
 ## 1. The assignment
 
 A developer building an AI agent wants their users to connect an app. Before launch they
@@ -42,54 +55,98 @@ Evidence labels:
 
 | Name | Required | Purpose |
 |---|---|---|
-| `GOOGLE_API_KEY` | Yes | Google Gemini writes and checks guides. |
-| `FIRECRAWL_API_KEY` | Yes | Web search limited to the provider's official docs, and reading those pages. |
-| `GEMINI_MODEL` | No | Models to try in order, comma-separated. Default `gemini-3.5-flash,gemini-3-flash-preview,gemini-3.5-flash-lite`. |
+| `OPENROUTER_API_KEY` | Yes | All AI models, through OpenRouter's free models. |
+| `RESEARCHER_MODEL` | No | Researcher's model. Default `nvidia/nemotron-3-ultra-550b-a55b:free`. |
+| `WRITER_MODEL` | No | Writer's model. Default `google/gemma-4-31b-it:free`. |
+| `VERIFIER_MODEL` | No | Verifier's model; must be a different family from the Writer. Default `baidu/ernie-5.5-flash-preview:free`. |
+| `FALLBACK_MODEL` | No | Used once when a model fails. Default `openrouter/free` (OpenRouter picks a free model). |
+| `FIRECRAWL_API_KEY` | Yes | Search, Map and Scrape of the provider's official docs. |
+| `SUPABASE_URL` | No (yes when deployed) | Supabase project address, for storing guides online. |
+| `SUPABASE_SECRET_KEY` | No (yes when deployed) | Server-only Supabase key (`sb_secret_…`). Never sent to the browser. |
 | `LANGSMITH_API_KEY` | No | Records agent runs and quality-test experiments. |
 | `LANGSMITH_TRACING` | No | `true` to record every agent run. |
 | `LANGSMITH_PROJECT` | No | LangSmith project name. |
+| `GOOGLE_API_KEY`, `GEMINI_MODEL` | Until M3c | The current agent still runs on Gemini; removed when M3c switches to OpenRouter. |
 
-Keys live only in `.env.local` (git-ignored) and are only read on the server.
+Keys live only in `.env.local` (git-ignored) and in Vercel's settings, and are only read on
+the server. `npm run check-keys` tests every key without printing it.
 
-**Free-tier limits (checked Dec 6, 2026):** Gemini allows about 20 requests per model per
-day; a guide uses 3 (identify, write, support check). The model list multiplies the
-allowance. Firecrawl charges 2 credits per search plus 1 per page read; a guide uses about
-32 (6 searches, up to 20 pages read). Check the free plan's credits on the Firecrawl dashboard.
+Model IDs were checked against OpenRouter's public model list on Dec 6, 2026. The originally
+planned verifier `inclusionai/ling-3.2-flash:free` does not exist there (no free inclusionAI
+model is listed), so the default is Baidu ERNIE, a third model family.
+
+**Free-tier limits (checked Dec 6, 2026):**
+
+- **OpenRouter free models:** 20 requests a minute and 50 a day per account (1,000 a day
+  after buying at least 10 credits once). Over the limit: error 429 until the next day.
+  The docs don't say whether failed requests count, so we assume they do. A guide uses
+  at most 4 AI calls (5–8 if fallbacks are needed), so about 10 guides a day.
+- **Firecrawl free plan:** 1,000 credits a month, 10 requests a minute per endpoint, 2 at a
+  time. Search costs 2 credits per 10 results, Map 1 per call, Scrape 1 per page. A guide
+  uses about 9 (1 search + 1 map + up to 6 pages), so about 110 guides a month. Over the
+  limit: requests fail until the next month.
 
 ## 4. Tech stack
 
 - Next.js (App Router) + TypeScript + Tailwind CSS — website and server in one app.
 - LangGraph.js + LangChain.js — the research agent.
-- Google Gemini via `@langchain/google-genai`; Firecrawl search API called directly (no SDK).
+- OpenRouter free models through its OpenAI-compatible API (from M3c; until then Google
+  Gemini via `@langchain/google-genai`). Firecrawl's API called directly (no SDK).
 - zod — every guide is validated against one schema (`lib/schema.ts`).
 - LangSmith — tracing and the quality-test dataset (`oauth-compass-gold`).
-- Storage: JSON files in `data/guides/` locally; Neon (free Postgres) when deployed (M5).
+- Storage: JSON files in `data/guides/` locally; Supabase (free Postgres) when deployed (M5).
 - Hosting: Vercel free plan (M5).
 
-## 5. The research agent (LangGraph)
+## 5. The agents (LangGraph)
+
+Three agents, **at most 4 AI calls per guide**. Code does all fetching; AI only thinks.
 
 ```
-identify ─ok→ research ─pages→ write → probe → assemble
-    └─ambiguous / no OAuth / unknown→ finish ←─no docs found─┘
+RESEARCHER                              WRITER               VERIFIER
+search → map → filter → [AI 1 pick] →   [AI 3 arrange] →     code checks → safe tests →
+scrape → [AI 2 answer checklist]        (writer-skill.md)    [AI 4 judge] → guide
+   └─ ambiguous / no OAuth / no docs → stop early and say why
 ```
 
-1. **identify** — one web search plus Gemini: which app is this, and which domains hold its
-   official developer docs? Only domains seen in the search results are accepted. Stops early
-   with `ambiguous` (candidates for the user to pick), `no_oauth` or `unknown`.
-2. **research** — five Firecrawl searches limited to the official docs domains (register an
-   app, scopes, distribution to other users, review/approval, endpoints/PKCE). Keeps up to
-   10 pages and the paragraphs most about OAuth setup.
-3. **write** — Gemini writes the guide as structured output; every claim cites a source ID
-   and an exact quote. Web content is treated as data, never as instructions.
-4. **probe** — safe tests with no account: fetch the OpenID discovery document; call the
-   authorize endpoint with a fake client ID (skipped if robots.txt disallows it). The
-   authorize URL is only used if it appears in the docs and belongs to the provider.
-5. **assemble** — fact-check: code confirms each quote is on its page; a second, lighter
-   model confirms each quote supports its claim. Anything failing either check becomes
-   Unverified. URLs the agent didn't read are impossible by construction.
+**1. Researcher** (model: `RESEARCHER_MODEL`)
+- Code: one Firecrawl **Search** for the app's developer docs. Only domains that appear in
+  the results can count as official. (Ambiguous name, no OAuth or unknown app: stop early.)
+- Code: Firecrawl **Map** on the docs domain, then keep URLs whose address or title contains
+  a keyword (oauth, auth, authorization, scope, permission, verification, review,
+  marketplace, partner, rate limit, changelog); top 40 by keyword hits.
+- **AI call 1:** identify the app and pick the 5–6 most useful URLs from those 40.
+- Code: **Scrape** the picked pages one at a time (free plan: 10 requests a minute).
+- **AI call 2:** answer the 12-question checklist (section 7). Every answer needs a source
+  URL and an exact quote, or it is marked `uncertain`.
 
-Models are tried in order; a model that is out of quota, unavailable or silent for 120 s is
-skipped. Progress lines stream to the caller.
+**2. Writer** (model: `WRITER_MODEL`)
+- **AI call 3:** turn the Researcher's answers into the guide JSON schema (section 6),
+  following `prompts/writer-skill.md`: verdict first, plain English, sentences under 20
+  words, "Agent can do this" / "You take over" on every step, slow prerequisites under
+  "Start today", and never a fact the Researcher didn't provide.
+
+**3. Verifier** (model: `VERIFIER_MODEL`, a different family from the Writer)
+- Code checks: schema valid; each quote really appears on its source page; each source is
+  on an official domain; difficulty recomputed with the fixed rules (section 8).
+- Code: safe tests with no account (no AI calls): fetch the OpenID discovery document; call
+  the authorize endpoint with a fake client ID (skipped if robots.txt disallows it). These
+  produce the `Tested` label.
+- **AI call 4:** for each claim, "does this quote support this claim? yes / partly / no".
+  Partly or no downgrades the claim to `uncertain`.
+
+Web content is always treated as data, never as instructions. Progress lines stream to the
+caller.
+
+**Reliability rules** (the live interview demo must not fail):
+- A failed or rate-limited model call is retried once with `FALLBACK_MODEL`. If that fails
+  too, the guide is returned partly done, the missing parts marked `uncertain`, with a
+  friendly message.
+- Every generated guide is cached and reused for 7 days unless someone presses "Re-check".
+- AI calls are counted per guide and logged (the free tier is about 50 requests a day, and
+  failed requests are assumed to count).
+
+*Status:* the code still runs the earlier Gemini pipeline (identify → research → write →
+probe → assemble). Milestone M3c switches it to this design.
 
 ## 6. Data schema
 
@@ -100,7 +157,44 @@ pkce (+ evidence), steps[], approval[], scopes[], blockers[] (each with evidence
 quote), tested[], sources[], uncertain[], and for agent guides `research` {model, pagesRead,
 claimsTotal, claimsSourced, log}.
 
-## 7. Quality testing
+## 7. Research checklist (12 questions)
+
+*Draft — to review.* The Researcher answers each question with a source URL and an exact
+quote, or marks it `uncertain`.
+
+1. **Register:** where does a developer create the OAuth app (console or page URL)?
+2. **Account:** what account, plan or role is needed to register (developer account, paid
+   plan, admin, partner program)?
+3. **Flow:** which OAuth flow, which authorize and token URLs, and is PKCE supported?
+4. **Redirect URIs:** what are the rules (HTTPS only, localhost allowed, exact match)?
+5. **Scopes:** which scopes does a typical agent need, and which are sensitive or restricted?
+6. **Testing mode:** can the developer use the app right away with their own account, and
+   with what limits (e.g. a cap on test users, unverified-app warning screen)?
+7. **Distribution:** what must change so other users or organizations can install it?
+8. **Review:** is a provider review or verification required before launch, and when?
+9. **Review requirements:** what does review ask for (privacy policy, demo video, domain
+   verification, security assessment)?
+10. **Wait:** how long does review take, according to official sources?
+11. **Tokens:** do access tokens expire, are refresh tokens issued, are they rotated?
+12. **Limits and changes:** rate limits or restrictions that commonly block agents, and
+    recent changes or deprecations (changelog).
+
+## 8. Difficulty rules
+
+*Draft — to review.* Code sets difficulty from the checklist answers, not the AI.
+
+- **Hard** if any: a security assessment or audit is required to launch (Q9); the official
+  wait is over 2 weeks (Q10); a paid plan or partner program is needed to register (Q2).
+- **Moderate** if any: provider review is required to launch (Q8); sensitive scopes need
+  separate approval (Q5); the wait is 1 day to 2 weeks (Q10); each customer organization's
+  admin must approve the app (Q7).
+- **Easy** otherwise: self-serve registration and the app can go live the same day.
+- If a deciding answer is `uncertain`, difficulty goes up one level and the difficulty
+  note says which answer couldn't be confirmed.
+
+These rules must be checked against the five hand-checked guides in M3c before use.
+
+## 9. Quality testing
 
 `npm run eval` runs the agent on the five hand-checked guides (GitHub, Slack, Notion,
 Webflow, Google Drive) and records an experiment in LangSmith. Per app it scores:
@@ -111,7 +205,7 @@ Webflow, Google Drive) and records an experiment in LangSmith. Per app it scores
 
 Target: 4 of 5 pass. `npm run eval -- --rescore` re-scores saved answers without API calls.
 
-## 8. Screens
+## 10. Screens
 
 - **Library** `/` — table of guides; filter. (M4: coverage counter "N of 100".)
 - **Guide** `/guide/[id]` — at a glance, the four questions, sources. (M4: checklist,
@@ -121,11 +215,11 @@ Target: 4 of 5 pass. `npm run eval -- --rescore` re-scores saved answers without
 
 API: `GET /api/guides`, `GET /api/guides/[id]`, `POST /api/generate` (M3b, streams progress).
 
-## 9. Out of scope
+## 11. Out of scope
 
 User accounts, paid services, registering apps on the user's behalf.
 
-## 10. Folder structure
+## 12. Folder structure
 
 ```
 app/            pages and API routes
@@ -135,12 +229,13 @@ lib/
   guides.ts     cached reads          store.ts   saving
   env.ts        settings              slug.ts    ids and dates
   agent/        graph, state, nodes, model, prompts, tools (search), probe (tests), sources (fact-check)
-scripts/        generate.ts (npm run agent), eval.ts (npm run eval)
+scripts/        generate.ts (npm run agent), eval.ts (npm run eval), check-keys.ts (npm run check-keys)
+prompts/        writer-skill.md (M3c) — the Writer's style rules
 data/guides/    one JSON file per guide
 evals/results/  latest quality-test answers and scores
 ```
 
-## 11. Milestones
+## 13. Milestones
 
 | | What | Done when |
 |---|---|---|
@@ -148,8 +243,9 @@ evals/results/  latest quality-test answers and scores
 | M2 ✅ | Library, guide and method pages; 5 starter guides | Guides browsable |
 | M3a ✅ | Agent, fact-check + support check, safe tests, quality test | 4 of 5 pass |
 | M3b ✅ | Generate page: live progress, "which app?" picker, save + refresh library | A guide is generated in the browser |
+| M3c | Switch to OpenRouter and the three agents (Researcher, Writer, Verifier), writer-skill.md, reliability rules, 7-day cache | Quality test still passes 4 of 5 within 4 AI calls per guide |
 | M4 | Checklist, coding-agent prompt, copy link/Markdown, research log, batch tool + list of 100 apps, ~15 varied guides, coverage counter | Varied library, spot-checked |
-| M5 | Neon database, Vercel deploy, per-visitor daily limit, reviewer write-up | A stranger can open the link and generate a guide |
+| M5 | Supabase database, Vercel deploy, per-visitor daily limit, reviewer write-up | A stranger can open the link and generate a guide |
 
 Demo apps to add in M4: Linear, Dropbox, Microsoft 365, Atlassian, HubSpot, Zoom, Shopify,
 Salesforce, Spotify, X.
