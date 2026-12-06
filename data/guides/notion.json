@@ -1,0 +1,164 @@
+{
+  "id": "notion",
+  "name": "Notion",
+  "website": "notion.so",
+  "category": "Docs & knowledge",
+  "icon": "notion",
+  "status": "ok",
+  "generated": false,
+  "checkedAt": "Dec 6, 2026",
+  "candidates": [],
+  "difficulty": "Easy",
+  "summary": "Technically simple: one public connection, capabilities instead of scopes, and users choose which pages to share. The open question is review — Notion’s own pages disagree on whether a public connection must be reviewed before outside users can authorize it.",
+  "testing": {
+    "effort": "30–60 minutes",
+    "note": "Create a public connection and authorize it yourself."
+  },
+  "live": {
+    "effort": "+0–30 minutes",
+    "wait": "Unknown — sources conflict",
+    "note": "One official page shows the authorization URL only after you submit for review; another says a public connection works without a Marketplace listing.",
+    "evidence": "Uncertain",
+    "source": "https://developers.notion.com/docs/authorization"
+  },
+  "startHere": "Create a public connection and see whether Notion shows the authorization URL right away or only after you submit for review — that settles the biggest unknown in minutes.",
+  "flow": "Authorization code (public connections)",
+  "pkce": "Not checked",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create a public connection",
+      "detail": "Only public connections use OAuth; internal connections use a token.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.notion.com/docs/authorization"
+    },
+    {
+      "phase": "build",
+      "title": "Choose capabilities",
+      "detail": "Read, insert and update content; comments; user info with or without email. An agent can map your features to the minimum set.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.notion.com/reference/capabilities"
+    },
+    {
+      "phase": "build",
+      "title": "Add a redirect URI and store credentials",
+      "detail": "Keep the client ID and secret in your secrets manager.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.notion.com/docs/authorization"
+    },
+    {
+      "phase": "build",
+      "title": "Implement authorize and token exchange",
+      "detail": "Send users to /v1/oauth/authorize with owner=user, then POST the code to /v1/oauth/token using HTTP Basic auth. An agent can write this.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.notion.com/docs/authorization"
+    },
+    {
+      "phase": "build",
+      "title": "Handle the page picker",
+      "detail": "Users pick which pages to share. Show your agent’s users what to share, and an empty state when nothing is.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.notion.com/docs/authorization"
+    },
+    {
+      "phase": "launch",
+      "title": "Resolve the review question",
+      "detail": "Check your connection settings or ask Notion. Marketplace listing (optional) requires a security review.",
+      "who": "you",
+      "evidence": "Uncertain"
+    }
+  ],
+  "approval": [
+    {
+      "name": "Provider review before others can authorize",
+      "status": "Unknown",
+      "detail": "Sources conflict: the authorization guide shows the authorization URL after the connection is submitted for review; Getting started says a public connection can be used without a listing.",
+      "evidence": "Uncertain",
+      "source": "https://developers.notion.com/docs/getting-started"
+    },
+    {
+      "name": "Marketplace security review",
+      "status": "May be required",
+      "detail": "Required only to list on the Notion Marketplace.",
+      "evidence": "Sourced",
+      "source": "https://developers.notion.com/docs/getting-started"
+    }
+  ],
+  "scopes": [
+    {
+      "name": "Read content",
+      "purpose": "Read shared pages, databases and blocks",
+      "sensitivity": "Depends on pages shared",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "Insert content",
+      "purpose": "Create new content",
+      "sensitivity": "Depends on pages shared",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "Update content",
+      "purpose": "Edit existing content",
+      "sensitivity": "Depends on pages shared",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "User information",
+      "purpose": "None, without email, or with email",
+      "sensitivity": "Email is personal data",
+      "evidence": "Sourced"
+    }
+  ],
+  "scopesSource": "https://developers.notion.com/reference/capabilities",
+  "scopesLabel": "Capabilities (Notion has no scope strings)",
+  "blockers": [
+    {
+      "title": "Token exchange is rejected",
+      "fix": "Send CLIENT_ID:CLIENT_SECRET base64-encoded in an HTTP Basic Authorization header, not in the body.",
+      "evidence": "Sourced",
+      "source": "https://developers.notion.com/docs/authorization"
+    },
+    {
+      "title": "API calls work but return nothing",
+      "fix": "The user didn’t share the right pages in the picker. Tell them which pages to share.",
+      "evidence": "Uncertain"
+    },
+    {
+      "title": "Outside users can’t authorize",
+      "fix": "Your connection may need review first. Check its status in Notion’s connection settings.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Requested api.notion.com/v1/oauth/authorize with an invalid client_id",
+      "result": "Live. Responded 302 → app.notion.com/install-integration; the client is validated on that page, which needs sign-in.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Authorization",
+      "url": "https://developers.notion.com/docs/authorization"
+    },
+    {
+      "title": "Connection capabilities",
+      "url": "https://developers.notion.com/reference/capabilities"
+    },
+    {
+      "title": "Getting started",
+      "url": "https://developers.notion.com/docs/getting-started"
+    }
+  ],
+  "uncertain": [
+    "Whether review is required before outside users can authorize (official sources conflict)",
+    "Review duration",
+    "Workspace-admin controls over public connections"
+  ]
+}

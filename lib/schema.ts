@@ -73,6 +73,8 @@ export const Guide = z.object({
   name: text(60),
   website: text(80),
   category: text(60).default("Uncategorised"),
+  /** Simple Icons slug for the brand logo, e.g. "github". Falls back to initials. */
+  icon: z.string().regex(/^[a-z0-9]+$/).optional(),
   status: GuideStatus,
   generated: z.boolean().default(false),
   checkedAt: text(40), // e.g. "Dec 6, 2026"

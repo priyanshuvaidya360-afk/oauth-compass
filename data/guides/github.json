@@ -1,0 +1,169 @@
+{
+  "id": "github",
+  "name": "GitHub",
+  "website": "github.com",
+  "category": "Developer tools",
+  "icon": "github",
+  "status": "ok",
+  "generated": false,
+  "checkedAt": "Dec 6, 2026",
+  "candidates": [],
+  "difficulty": "Easy",
+  "summary": "The fastest path in this library: register an OAuth app in minutes with no GitHub review. The catch is organizations — many restrict OAuth apps, so an org owner must approve before your agent can see that org’s repos.",
+  "testing": {
+    "effort": "15–30 minutes",
+    "note": "Register the app and authorize with your own account."
+  },
+  "live": {
+    "effort": "No extra work",
+    "wait": "No GitHub review",
+    "note": "Each customer org with OAuth app restrictions (on by default for new orgs) needs an owner to approve — timing is up to them.",
+    "evidence": "Sourced",
+    "source": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions"
+  },
+  "startHere": "Decide between an OAuth app and a GitHub App first. GitHub suggests considering a GitHub App (fine-grained permissions), and switching later means every user re-authorizes.",
+  "flow": "Authorization code (OAuth app)",
+  "pkce": "Not checked",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Choose OAuth app or GitHub App",
+      "detail": "GitHub’s scope docs recommend considering a GitHub App, which uses fine-grained permissions instead of scopes.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps"
+    },
+    {
+      "phase": "build",
+      "title": "Register a new OAuth app",
+      "detail": "Settings → Developer settings → OAuth apps → New OAuth App. You can register it under your account or an org you administer.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "phase": "build",
+      "title": "Add callback URLs",
+      "detail": "Add one per environment — up to 10.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "phase": "build",
+      "title": "Pick the minimum scopes",
+      "detail": "An agent can map your features to scopes (table below). Prefer read:user / public_repo over repo.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps"
+    },
+    {
+      "phase": "build",
+      "title": "Store the client secret and test",
+      "detail": "Generate a secret, keep it in your secrets manager, authorize with a test account and call the API.",
+      "who": "you",
+      "evidence": "Estimate"
+    },
+    {
+      "phase": "launch",
+      "title": "Tell users about org approval",
+      "detail": "Members request access for your app; org owners approve it under OAuth app policy. An agent can draft the help-centre text.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/approving-oauth-apps-for-your-organization"
+    }
+  ],
+  "approval": [
+    {
+      "name": "Provider review",
+      "status": "Not required",
+      "detail": "GitHub’s registration docs describe no review before an OAuth app can be used.",
+      "evidence": "Uncertain",
+      "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "note": "Inferred from what the docs don’t say"
+    },
+    {
+      "name": "Organization owner approval",
+      "status": "May be required",
+      "detail": "With OAuth app access restrictions on, members and outside collaborators must request an owner’s approval before your app can reach org resources.",
+      "evidence": "Sourced",
+      "source": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/approving-oauth-apps-for-your-organization"
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read:user",
+      "purpose": "Read the user’s profile",
+      "sensitivity": "Narrow",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "user:email",
+      "purpose": "Read email addresses",
+      "sensitivity": "Narrow",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "read:org",
+      "purpose": "Read org and team membership",
+      "sensitivity": "Narrow",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "public_repo",
+      "purpose": "Read/write public repositories",
+      "sensitivity": "Moderate",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "repo",
+      "purpose": "Full access to public and private repos, including org-owned resources",
+      "sensitivity": "Broad",
+      "evidence": "Sourced"
+    }
+  ],
+  "scopesSource": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+  "blockers": [
+    {
+      "title": "Your agent can’t see an org’s repos",
+      "fix": "The org restricts OAuth apps. Ask a member to request access; an owner grants it under Settings → OAuth app policy.",
+      "evidence": "Sourced",
+      "source": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions"
+    },
+    {
+      "title": "Users or admins refuse the consent screen",
+      "fix": "You probably requested repo. Drop to public_repo or read-only scopes where possible.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Opened github.com/login/oauth/authorize with an invalid client_id",
+      "result": "Not tested — GitHub refuses automated requests to this page (robots.txt).",
+      "ok": false
+    }
+  ],
+  "sources": [
+    {
+      "title": "Creating an OAuth app",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "title": "Scopes for OAuth apps",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps"
+    },
+    {
+      "title": "About OAuth app access restrictions",
+      "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions"
+    },
+    {
+      "title": "Approving OAuth apps for your organization",
+      "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/approving-oauth-apps-for-your-organization"
+    }
+  ],
+  "uncertain": [
+    "Whether GitHub reviews OAuth apps at all (no review is documented)",
+    "How long org owners take to approve — outside your control",
+    "PKCE support for OAuth apps (not checked)"
+  ]
+}

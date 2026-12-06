@@ -1,0 +1,184 @@
+{
+  "id": "webflow",
+  "name": "Webflow",
+  "website": "webflow.com",
+  "category": "Websites & CMS",
+  "icon": "webflow",
+  "status": "ok",
+  "generated": false,
+  "checkedAt": "Dec 6, 2026",
+  "candidates": [],
+  "difficulty": "Moderate",
+  "summary": "Works inside your own Workspace quickly, but customers outside it can’t install your app until Webflow approves and publishes it in the Marketplace. Only Workspace admins can create apps or see client secrets.",
+  "testing": {
+    "effort": "1–2 hours",
+    "note": "Your own Workspace only, and you need to be a Workspace admin."
+  },
+  "live": {
+    "effort": "+ a Marketplace submission",
+    "wait": "Marketplace review — duration not published",
+    "note": "Required before any external user can install.",
+    "evidence": "Sourced",
+    "source": "https://developers.webflow.com/data/docs/register-an-app"
+  },
+  "startHere": "Confirm you’re a Workspace admin, register the app as a Data Client — and put the Marketplace submission on your launch plan from day one.",
+  "flow": "Authorization code (Data Client apps)",
+  "pkce": "Not checked",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Get Workspace admin access",
+      "detail": "Only admins can create apps, view client secrets or change app settings.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/docs/register-an-app"
+    },
+    {
+      "phase": "build",
+      "title": "Register the app",
+      "detail": "Workspace Settings → Apps & Integrations → App Development → Create an App. Name, 140-character description, icon, HTTPS homepage.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/docs/register-an-app"
+    },
+    {
+      "phase": "build",
+      "title": "Add Data Client + redirect URI",
+      "detail": "Choose the Data Client building block and add an HTTPS redirect URI.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/docs/register-an-app"
+    },
+    {
+      "phase": "build",
+      "title": "Register scopes",
+      "detail": "An agent can map features to scopes. Your install URL must request the same scopes or a subset.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/reference/oauth-app"
+    },
+    {
+      "phase": "build",
+      "title": "Test inside your Workspace",
+      "detail": "Run the authorization-code flow and call the Data API. An agent can write the handler.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/reference/oauth-app"
+    },
+    {
+      "phase": "launch",
+      "title": "Submit to the Webflow Marketplace",
+      "detail": "Required before users outside your Workspace can install.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/docs/register-an-app"
+    }
+  ],
+  "approval": [
+    {
+      "name": "Marketplace approval for external installs",
+      "status": "Required",
+      "detail": "New apps can only be installed inside your Workspace until approved and published in the Marketplace.",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/docs/register-an-app"
+    },
+    {
+      "name": "Workspace admin",
+      "status": "Required",
+      "detail": "Only Workspace admins can create apps and view client secrets.",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/docs/register-an-app"
+    },
+    {
+      "name": "Pre-launch test group",
+      "status": "May be required",
+      "detail": "Beta docs say Webflow can add up to 5 external testers if you email them.",
+      "evidence": "Uncertain",
+      "source": "https://developers.webflow.com/data/v2.0.0-beta/docs/data-clients/getting-started"
+    }
+  ],
+  "scopes": [
+    {
+      "name": "sites:read",
+      "purpose": "List sites the user authorized",
+      "sensitivity": "Not classified",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "cms:read",
+      "purpose": "Read CMS collections and items",
+      "sensitivity": "Not classified",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "cms:write",
+      "purpose": "Create or update CMS items (inferred from :read/:write pairing)",
+      "sensitivity": "Not classified",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "authorized_user:read",
+      "purpose": "Identify who installed the app",
+      "sensitivity": "Not classified",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "Forms scope — exact name unconfirmed",
+      "purpose": "Read form submissions",
+      "sensitivity": "Unknown",
+      "evidence": "Uncertain"
+    }
+  ],
+  "scopesSource": "https://developers.webflow.com/data/reference/scopes",
+  "blockers": [
+    {
+      "title": "Customers can’t install your app",
+      "fix": "Unpublished apps are limited to your Workspace. Submit to the Marketplace.",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/docs/register-an-app"
+    },
+    {
+      "title": "Authorization fails right after consent setup",
+      "fix": "Your install URL requests scopes that aren’t registered on the app. Keep them a subset.",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/reference/oauth-app"
+    },
+    {
+      "title": "You can’t see the client secret",
+      "fix": "Only Workspace admins can. Involve one early.",
+      "evidence": "Sourced",
+      "source": "https://developers.webflow.com/data/docs/register-an-app"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Requested webflow.com/oauth/authorize with an invalid client_id",
+      "result": "Live. Redirected to the Webflow sign-in page before any client check — the client is validated after sign-in, so we couldn’t go further without an account.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "OAuth (Data API)",
+      "url": "https://developers.webflow.com/data/reference/oauth-app"
+    },
+    {
+      "title": "Scopes",
+      "url": "https://developers.webflow.com/data/reference/scopes"
+    },
+    {
+      "title": "Register an App",
+      "url": "https://developers.webflow.com/data/docs/register-an-app"
+    },
+    {
+      "title": "Data Client getting started (beta docs)",
+      "url": "https://developers.webflow.com/data/v2.0.0-beta/docs/data-clients/getting-started"
+    }
+  ],
+  "uncertain": [
+    "Marketplace review duration",
+    "Exact forms scope name",
+    "Whether scopes have sensitivity tiers",
+    "External test group (only in beta docs)"
+  ]
+}

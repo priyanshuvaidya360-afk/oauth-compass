@@ -1,14 +1,19 @@
-// One guide page — built in Milestone M2.
-import { Suspense } from "react";
+// One guide, e.g. /guide/github.
+import { notFound } from "next/navigation";
+import { GuideView } from "@/components/GuideView";
+import { getGuide, listGuides } from "@/lib/guides";
 
-export default function GuidePage({ params }: PageProps<"/guide/[id]">) {
-  return (
-    <main className="p-10">
-      <Suspense fallback={<p>Loading…</p>}>
-        {params.then(({ id }) => (
-          <p>Guide “{id}” — coming in Milestone M2.</p>
-        ))}
-      </Suspense>
-    </main>
-  );
+export async function generateStaticParams() {
+  return (await listGuides()).map((g) => ({ id: g.id }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/guide/[id]">) {
+  const g = await getGuide((await params).id);
+  return { title: g ? `${g.name} — OAuth setup guide` : "Guide not found" };
+}
+
+export default async function GuidePage({ params }: PageProps<"/guide/[id]">) {
+  const g = await getGuide((await params).id);
+  if (!g) notFound();
+  return <GuideView g={g} />;
 }

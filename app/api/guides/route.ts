@@ -1,4 +1,6 @@
-// GET /api/guides — list all guides. Built in Milestone M2.
+// GET /api/guides — all guides as JSON.
+import { listGuides } from "@/lib/guides";
+
 export async function GET() {
-  return Response.json({ error: "Not built yet (Milestone M2)." }, { status: 501 });
+  return Response.json(await listGuides());
 }

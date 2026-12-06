@@ -1,0 +1,193 @@
+{
+  "id": "google-drive",
+  "name": "Google Drive",
+  "website": "drive.google.com",
+  "category": "Files & storage",
+  "icon": "googledrive",
+  "status": "ok",
+  "generated": false,
+  "checkedAt": "Dec 6, 2026",
+  "candidates": [],
+  "difficulty": "Hard",
+  "difficultyNote": "Moderate if drive.file covers you",
+  "summary": "A working connection for test users takes an afternoon. Going live depends on one choice: drive.file (files the user picks) is non-sensitive, while full-Drive scopes are restricted — restricted-scope verification can take months and may need a security assessment.",
+  "testing": {
+    "effort": "1–2 hours",
+    "note": "Up to 100 listed test users; their access expires after 7 days while in Testing."
+  },
+  "live": {
+    "effort": "+1–2 hours",
+    "wait": "Up to several months (restricted scopes)",
+    "note": "Google publishes no fixed duration and says verification can take several months depending on the data requested. With drive.file only, basic verification applies.",
+    "evidence": "Sourced",
+    "source": "https://support.google.com/cloud/answer/7454865"
+  },
+  "startHere": "Check whether drive.file (only files the user opens or picks with your app) covers your agent’s job. That one decision is the difference between basic verification and months of restricted-scope review.",
+  "flow": "Authorization code",
+  "pkce": "Supported (S256)",
+  "pkceEvidence": "Tested",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create a Google Cloud project",
+      "detail": "One per environment. It owns your OAuth client, consent configuration and verification status.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview"
+    },
+    {
+      "phase": "build",
+      "title": "Configure branding and audience",
+      "detail": "Set app name, support email and links. Choose External and keep publishing status on Testing; add test users.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://support.google.com/cloud/answer/15549945"
+    },
+    {
+      "phase": "build",
+      "title": "Choose Drive scopes",
+      "detail": "An agent can map features to scopes (table below). Prefer drive.file. Keep code and consent configuration in sync.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+    },
+    {
+      "phase": "build",
+      "title": "Create a web client and redirect URIs",
+      "detail": "Register the exact redirect URI per environment; store the secret in your secrets manager.",
+      "who": "you",
+      "evidence": "Estimate"
+    },
+    {
+      "phase": "build",
+      "title": "Test with a listed test user",
+      "detail": "Authorize, exchange the code (PKCE supported), call Drive, refresh the token. Expect re-consent every 7 days in Testing.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://support.google.com/cloud/answer/15549945"
+    },
+    {
+      "phase": "launch",
+      "title": "Prepare verification materials",
+      "detail": "An agent can draft scope justifications and the consent-flow description; you submit them.",
+      "who": "agent",
+      "evidence": "Estimate"
+    },
+    {
+      "phase": "launch",
+      "title": "Publish and request verification",
+      "detail": "Switch to In production. Sensitive or restricted scopes need verification; restricted scopes may need a security assessment if data is stored or sent through your servers.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+    }
+  ],
+  "approval": [
+    {
+      "name": "App verification",
+      "status": "May be required",
+      "detail": "Public apps requesting certain user data must be verified. Until then: an unverified-app screen and a cap of 100 new users.",
+      "evidence": "Sourced",
+      "source": "https://support.google.com/cloud/answer/7454865"
+    },
+    {
+      "name": "Restricted-scope verification",
+      "status": "May be required",
+      "detail": "Required if you use drive or drive.readonly (restricted). Not required for drive.file (non-sensitive).",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+    },
+    {
+      "name": "Security assessment",
+      "status": "May be required",
+      "detail": "For restricted scopes when Drive data is stored or transmitted on your servers.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+    },
+    {
+      "name": "Workspace admin configuration",
+      "status": "May be required",
+      "detail": "Organizations may need admins to allow high-risk Drive scopes before users can authorize.",
+      "evidence": "Sourced",
+      "source": "https://support.google.com/cloud/answer/15549945"
+    }
+  ],
+  "scopes": [
+    {
+      "name": "…/auth/drive.file",
+      "purpose": "Create and edit files the user opens or picks with your app",
+      "sensitivity": "Non-sensitive — recommended",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "…/auth/drive.readonly",
+      "purpose": "Read and download all Drive files",
+      "sensitivity": "Restricted",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "…/auth/drive",
+      "purpose": "View and manage all Drive files",
+      "sensitivity": "Restricted",
+      "evidence": "Sourced"
+    }
+  ],
+  "scopesSource": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+  "scopesNote": "Full form: https://www.googleapis.com/auth/<scope>.",
+  "blockers": [
+    {
+      "title": "Users see “Google hasn’t verified this app”",
+      "fix": "You request sensitive or restricted scopes before verification, or your code asks for scopes not on the consent screen. Sync them and submit for verification.",
+      "evidence": "Sourced",
+      "source": "https://support.google.com/cloud/answer/7454865"
+    },
+    {
+      "title": "Stuck at 100 users",
+      "fix": "The unverified-app cap. Only verification lifts it — start it as soon as scopes are final.",
+      "evidence": "Sourced",
+      "source": "https://support.google.com/cloud/answer/7454865"
+    },
+    {
+      "title": "Test users get logged out weekly",
+      "fix": "Expected in Testing: authorizations expire after 7 days. Not a token bug.",
+      "evidence": "Sourced",
+      "source": "https://support.google.com/cloud/answer/15549945"
+    },
+    {
+      "title": "Verification will take months",
+      "fix": "You asked for drive or drive.readonly. Switch to drive.file plus a file picker if your agent can work that way.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Fetched accounts.google.com/.well-known/openid-configuration",
+      "result": "Live. Authorization endpoint accounts.google.com/o/oauth2/v2/auth, token endpoint oauth2.googleapis.com/token; PKCE methods include S256.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Choose Google Drive API scopes",
+      "url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+    },
+    {
+      "title": "Unverified apps",
+      "url": "https://support.google.com/cloud/answer/7454865"
+    },
+    {
+      "title": "Manage App Audience",
+      "url": "https://support.google.com/cloud/answer/15549945"
+    },
+    {
+      "title": "OAuth app publishing and verification overview",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview"
+    }
+  ],
+  "uncertain": [
+    "How long basic (non-restricted) verification takes",
+    "Whether drive.file covers changing sharing on picked files",
+    "Security-assessment cost and timeline"
+  ]
+}

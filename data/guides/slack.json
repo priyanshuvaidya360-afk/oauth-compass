@@ -1,0 +1,177 @@
+{
+  "id": "slack",
+  "name": "Slack",
+  "website": "slack.com",
+  "category": "Communication",
+  "icon": "slack",
+  "status": "ok",
+  "generated": false,
+  "checkedAt": "Dec 6, 2026",
+  "candidates": [],
+  "difficulty": "Easy",
+  "summary": "Quick to get working in your own workspace, and other workspaces can install as soon as you turn on public distribution — Slack doesn’t review unlisted apps. Review only applies if you list in the Slack Marketplace, and customer admins may need to approve installs.",
+  "testing": {
+    "effort": "30–60 minutes",
+    "note": "The app installs into the workspace where you create it."
+  },
+  "live": {
+    "effort": "+15–30 minutes",
+    "wait": "No Slack review (unlisted)",
+    "note": "Marketplace listing is optional and reviewed (duration not published). Customer workspaces with admin approval add their own wait.",
+    "evidence": "Sourced",
+    "source": "https://docs.slack.dev/app-management/distribution/"
+  },
+  "startHere": "Create the app and add only the bot scopes your agent needs — Slack can’t remove scopes from an existing token without revoking it.",
+  "flow": "OAuth v2 install flow (authorization code)",
+  "pkce": "Not checked",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create a Slack app",
+      "detail": "Create it from Slack’s app management page. It starts in one workspace.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/app-management/distribution/"
+    },
+    {
+      "phase": "build",
+      "title": "Choose bot token scopes",
+      "detail": "An agent can map your agent’s actions to scopes (table below). Add them under OAuth & Permissions.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/authentication/installing-with-oauth"
+    },
+    {
+      "phase": "build",
+      "title": "Add an HTTPS redirect URL",
+      "detail": "Under OAuth & Permissions → Redirect URLs. Slack sends the temporary code there.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/authentication/installing-with-oauth"
+    },
+    {
+      "phase": "build",
+      "title": "Install and test",
+      "detail": "Redirect to slack.com/oauth/v2/authorize, then exchange the code with oauth.v2.access. An agent can write this handler.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/authentication/installing-with-oauth"
+    },
+    {
+      "phase": "launch",
+      "title": "Activate public distribution",
+      "detail": "Manage Distribution → complete the checklist → Activate Public Distribution. Required before other workspaces can install.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/app-management/distribution/"
+    },
+    {
+      "phase": "launch",
+      "title": "Optional: submit to the Slack Marketplace",
+      "detail": "Only for a public listing. Reviewers reject apps requesting extensive workspace-data access.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+    }
+  ],
+  "approval": [
+    {
+      "name": "Provider review",
+      "status": "Not required",
+      "detail": "Unlisted distribution works without review. Slack reviews only apps submitted to the Slack Marketplace.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/app-management/distribution/"
+    },
+    {
+      "name": "Workspace admin approval",
+      "status": "May be required",
+      "detail": "Workspaces can turn on admin approval: users request your app and admins approve it.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/app-management/distribution/"
+    },
+    {
+      "name": "Marketplace review",
+      "status": "May be required",
+      "detail": "Only if you want a Marketplace listing. Duration not published.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+    }
+  ],
+  "scopes": [
+    {
+      "name": "chat:write",
+      "purpose": "Post messages as your bot",
+      "sensitivity": "Narrow",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "channels:read",
+      "purpose": "List public channels",
+      "sensitivity": "Narrow",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "app_mentions:read",
+      "purpose": "Receive @mentions of your app",
+      "sensitivity": "Narrow",
+      "evidence": "Sourced"
+    },
+    {
+      "name": "channels:history",
+      "purpose": "Read messages in public channels",
+      "sensitivity": "Broad — Marketplace reviewers scrutinise data access",
+      "evidence": "Uncertain"
+    }
+  ],
+  "scopesSource": "https://docs.slack.dev/tools/bolt-python/concepts/authenticating-oauth/",
+  "blockers": [
+    {
+      "title": "Install fails with bad_redirect_uri",
+      "fix": "Register the exact HTTPS URL under Redirect URLs.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/authentication/installing-with-oauth"
+    },
+    {
+      "title": "You need fewer scopes than you shipped with",
+      "fix": "Scopes can’t be removed from an existing token without revoking it — users must reinstall. Start minimal.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/authentication/installing-with-oauth"
+    },
+    {
+      "title": "A customer’s install is pending",
+      "fix": "Their workspace requires admin approval. Give admins a clear list of what each scope is for.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/app-management/distribution/"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Fetched slack.com/.well-known/openid-configuration",
+      "result": "Live. Lists slack.com/openid/connect/authorize and slack.com/api/openid.connect.token — these serve Sign in with Slack. The app install flow uses slack.com/oauth/v2/authorize (sourced, not probed).",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Installing with OAuth",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth"
+    },
+    {
+      "title": "App lifecycle & distribution",
+      "url": "https://docs.slack.dev/app-management/distribution/"
+    },
+    {
+      "title": "Slack Marketplace review process",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+    },
+    {
+      "title": "Authenticating with OAuth (Bolt for Python)",
+      "url": "https://docs.slack.dev/tools/bolt-python/concepts/authenticating-oauth/"
+    }
+  ],
+  "uncertain": [
+    "Marketplace review duration (not published)",
+    "Whether channels:history alone would fail Marketplace review",
+    "PKCE support for the v2 install flow (not checked)"
+  ]
+}
