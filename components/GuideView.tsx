@@ -1,48 +1,85 @@
-// One full guide: header, at-a-glance box, the four questions, and sources.
-import type { CSSProperties, ReactNode } from "react";
-import type { Guide } from "@/lib/schema";
-import { APPROVAL_TONE, DIFFICULTY, MANAGED_SRC, host } from "@/lib/labels";
-import { DataTable, DifficultyBar, EvidenceMark, Logo, Tag } from "./ui";
-
-function SectionHead({ n, title, children }: { n: number; title: string; children: ReactNode }) {
-  return (
-    <div className="sh">
-      <span className="sn" aria-hidden="true">{n}</span>
-      <div>
-        <h2>{title}</h2>
-        <p className="ans">{children}</p>
-      </div>
-    </div>
-  );
-}
+// One full guide in a three-column reference layout (design spec section 7.2):
+// header + actions, verdict strip, start today, setup checklist, config, scopes, approvals,
+// pitfalls, sources and research log. Every claim carries an evidence chip with its quote.
+import {
+  AlertTriangle, Bot, ChevronRight, Clock, FileText, Hourglass, KeyRound, ListChecks, Mail,
+  RefreshCw, ShieldAlert, Sparkles, Terminal, Wrench,
+} from "lucide-react";
+import { Fragment, type CSSProperties } from "react";
+import { APPROVAL_TONE, EVIDENCE, MANAGED_SRC, TONE, host } from "@/lib/labels";
+import type { Evidence, Guide } from "@/lib/schema";
+import { Checklist, Rail } from "./GuideClient";
+import { CopyButton, CopyLinkButton, CopyTextButton, EvidenceChip } from "./interactive";
+import { Badge, DataTable, DifficultyBadge, Logo, SectionHead, vars } from "./ui";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const unpublished = (s: string) => /^(not published|unknown|not stated)/i.test(s);
+
+function sensitivityTone(s: string) {
+  if (/restricted|broad/i.test(s)) return "red" as const;
+  if (/non-sensitive|^low|recommended/i.test(s)) return "grn" as const;
+  if (/sensitive|review/i.test(s)) return "amb" as const;
+  return "mute" as const;
+}
+
+/** A prompt the developer can paste into Claude Code or Cursor to do the agent-doable work. */
+function agentPrompt(g: Guide) {
+  const lines = [
+    `Help me set up OAuth for ${g.name} (${g.website}) in my app, for an AI agent that acts on behalf of my users.`,
+    "",
+    `Flow: ${g.flow}. PKCE: ${g.pkce}.`,
+    `Start here: ${g.startHere}`,
+    "",
+    "Steps (do the ones marked [agent]; tell me when I must act):",
+    ...g.steps.map((s, i) => `${i + 1}. [${s.who === "agent" ? "agent" : "me"}] ${s.title} — ${s.detail}${s.source ? ` (${s.source})` : ""}`),
+  ];
+  if (g.scopes.length) lines.push("", "Scopes to request:", ...g.scopes.map((s) => `- ${s.name}: ${s.purpose} (${s.sensitivity})`));
+  if (g.blockers.length) lines.push("", "Known pitfalls:", ...g.blockers.map((b) => `- ${b.title}: ${b.fix}`));
+  if (g.uncertain.length) lines.push("", "Still unconfirmed — check before relying on it:", ...g.uncertain.map((u) => `- ${u}`));
+  lines.push("", "Write the authorize redirect, the callback that exchanges the code for tokens, token refresh, and secure token storage. Read the secrets from environment variables; never hard-code them.");
+  return lines.join("\n");
+}
 
 export function GuideView({ g }: { g: Guide }) {
+  const recheck = `/generate?${new URLSearchParams({ name: g.name, url: g.website, recheck: "1" })}`;
+  const ev = (e: Evidence, src?: string, quote?: string) => <EvidenceChip ev={e} src={src} quote={quote} />;
+
   const header = (
     <>
-      <div className="ghead">
-        <div className="nm" style={{ alignItems: "flex-start" }}>
-          <Logo name={g.name} icon={g.icon} size={56} />
-          <div>
-            <h1>{g.name}</h1>
-            <div className="meta">
-              {g.website && <span className="mono">{g.website}</span>}
-              <span>{g.category}</span>
-              <span>{g.generated ? `Generated ${g.checkedAt} · unverified` : `Checked ${g.checkedAt}`}</span>
-              <a href={`/generate?${new URLSearchParams({ name: g.name, url: g.website, recheck: "1" })}`}>Re-check</a>
-            </div>
+      <div className="g-head">
+        <Logo name={g.name} icon={g.icon} size={48} />
+        <div>
+          <h1>{g.name}</h1>
+          <div className="meta">
+            {g.website && <span className="mono">{g.website}</span>}
+            <span className="t3">·</span>
+            <span>{g.category}</span>
+            <span className="t3">·</span>
+            {g.generated ? <Badge tone="amb" square>AI-generated · unverified</Badge> : <Badge tone="grn" square>Hand-checked</Badge>}
+            <span className="t3">{g.generated ? "Generated" : "Checked"} {g.checkedAt}</span>
           </div>
+        </div>
+        <div className="acts">
+          <CopyLinkButton />
+          <a className="btn" href={recheck}><RefreshCw size={14} /> Re-check</a>
+          {g.status === "ok" && (
+            <CopyTextButton className="btn acc" text={agentPrompt(g)}>
+              <Sparkles size={14} /> Copy prompt for coding agent
+            </CopyTextButton>
+          )}
         </div>
       </div>
       {g.generated && (
-        <div className="gnote">
-          Researched by an AI agent on {g.checkedAt}
-          {g.research
-            ? ` from ${g.research.pagesRead.length} official pages. ${g.research.claimsSourced} of ${g.research.claimsTotal} claims are backed by a quote from the cited page${g.research.aiCalls ? ` and checked by a second AI model` : ""}; the rest are marked Unverified.`
-            : "."}{" "}
-          No person has reviewed it yet — check anything marked Unverified before relying on it.
+        <div className="callout warn" style={{ marginBottom: 20 }}>
+          <Bot size={16} />
+          <div>
+            <b>Researched by an AI agent</b> on {g.checkedAt}
+            {g.research
+              ? ` from ${plural(g.research.pagesRead.length, "official page")}. ${g.research.claimsSourced} of ${g.research.claimsTotal} claims are backed by a quote from the cited page${g.research.aiCalls ? ", checked by a second AI model" : ""}.`
+              : "."}{" "}
+            No person has reviewed it yet — check anything marked <b>Unverified</b> before relying on it.{" "}
+            {g.research && <a href="#sources">See the research log</a>}
+          </div>
         </div>
       )}
     </>
@@ -52,251 +89,270 @@ export function GuideView({ g }: { g: Guide }) {
     return (
       <>
         {header}
-        <section className="q">
-          <h2>Short answer</h2>
-          <p className="ans">
-            {g.name} doesn’t seem to offer OAuth for third-party apps
-            {g.altAuth ? <> — it uses <b>{g.altAuth}</b></> : null}. You won’t need an OAuth app; users
-            connect with credentials instead.
+        <div className="card card-b" style={{ display: "grid", gap: 8 }}>
+          <Badge tone="mute" square>No OAuth</Badge>
+          <h2>{g.name} doesn’t seem to offer OAuth for third-party apps</h2>
+          <p className="t2">
+            {g.altAuth ? <>It uses <b>{g.altAuth}</b> instead. </> : null}You won’t need an OAuth app; users connect
+            with credentials instead.
           </p>
-        </section>
-        <Sources g={g} />
+        </div>
+        <SourcesSection g={g} />
       </>
     );
   }
 
-  const d = DIFFICULTY[g.difficulty];
   const req = g.approval.filter((a) => a.status === "Required");
   const may = g.approval.filter((a) => a.status === "May be required");
   const nAgent = g.steps.filter((s) => s.who === "agent").length;
-  const effortEv = g.generated ? "Uncertain" : "Estimate";
+  const effortEv: Evidence = g.generated ? "Uncertain" : "Estimate";
+
+  const sections = [
+    { id: "verdict", label: "Verdict" },
+    ...(g.startToday.length ? [{ id: "start", label: "Start today" }] : []),
+    { id: "steps", label: "Setup steps" },
+    { id: "config", label: "Flow & config" },
+    ...(g.scopes.length ? [{ id: "scopes", label: "Scopes" }] : []),
+    ...(g.approval.length ? [{ id: "approvals", label: "Approvals" }] : []),
+    { id: "pitfalls", label: "Pitfalls" },
+    { id: "sources", label: "Sources & research" },
+  ];
+  const legend = (["Tested", "Sourced", "Uncertain", "Estimate"] as Evidence[]).map((k) => (
+    <span key={k} className="row xs" style={{ gap: 8 }}>
+      <span className="dot" style={vars({ "--c": TONE[EVIDENCE[k].tone][0] })} /> {EVIDENCE[k].label}
+    </span>
+  ));
 
   return (
-    <>
-      {header}
+    <div className="g-layout">
+      <div>
+        {header}
 
-      <section className="glance" aria-labelledby="glance-h">
-        <h2 className="gl" id="glance-h">At a glance</h2>
-        <dl>
+        <section id="verdict" aria-label="Verdict" className="verdict">
           <div>
-            <dt>Difficulty</dt>
-            <dd>
-              <Tag tone={d.tone}>{g.difficulty}</Tag>
-              {g.difficultyNote && <span className="small mute"> {g.difficultyNote}</span>}
-            </dd>
-          </div>
-          <div><dt>Your work to get it working</dt><dd>{g.testing.effort}</dd></div>
-          <div><dt>Extra work to launch</dt><dd>{g.live.effort}</dd></div>
-          <div><dt>Waiting on the provider</dt><dd>{g.live.wait}</dd></div>
-          <div>
-            <dt>Approval required</dt>
-            <dd>
-              {req.length ? req.map((a) => a.name).join("; ") : "None strictly required"}
-              {may.length > 0 && <span className="small mute"> · {may.length} more may apply</span>}
-            </dd>
+            <span className="label">Difficulty</span>
+            <span className="v"><DifficultyBadge difficulty={g.difficulty} meter /></span>
+            {g.difficultyNote && <span className="n">{g.difficultyNote}</span>}
           </div>
           <div>
-            <dt>OAuth flow</dt>
-            <dd>
-              <span className="mono">{g.flow}</span>
-              <span className="small mute"> · PKCE: {g.pkce}</span>
-            </dd>
+            <span className="label row" style={{ gap: 6 }}><Wrench size={12} /> Your effort</span>
+            <span className="v num">{g.testing.effort}</span>
+            <span className="n">to get it working · launch {g.live.effort.toLowerCase()}</span>
           </div>
-          <div className="wide"><dt>Start here</dt><dd>{g.startHere}</dd></div>
-          {g.startToday.length > 0 && (
-            <div className="wide">
-              <dt>Start today (these take time)</dt>
-              <dd>
-                <ul className="gotchas" style={{ margin: "4px 0 0" }}>
-                  {g.startToday.map((x) => (
-                    <li key={x.item}>
-                      {x.item}
-                      {x.owner && <span className="small mute"> · {x.owner}</span>}{" "}
-                      {g.generated && <EvidenceMark ev={x.evidence} src={x.source} />}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
+          <div>
+            <span className="label row" style={{ gap: 6 }}><Hourglass size={12} /> Provider wait</span>
+            <span className="v">{unpublished(g.live.wait) ? "Not published" : g.live.wait}</span>
+            <span className="n row wrap" style={{ gap: 6 }}>
+              {unpublished(g.live.wait) && g.live.wait !== "Not published" ? g.live.wait : "before any user can connect"}
+            </span>
+          </div>
+          <div>
+            <span className="label row" style={{ gap: 6 }}><ShieldAlert size={12} /> Approvals</span>
+            <span className="v">{req.length ? `${req.length} required` : "None required"}</span>
+            <span className="n">{may.length ? `${may.length} more may apply` : "No conditional approvals"}</span>
+          </div>
+          <p className="verdict-sum">{g.summary}</p>
+        </section>
+
+        {g.startHere && (
+          <div className="callout info" style={{ marginTop: 16 }}>
+            <ChevronRight size={16} />
+            <div><b>Start here.</b> {g.startHere}</div>
+          </div>
+        )}
+
+        {g.startToday.length > 0 && (
+          <section className="sec">
+            <SectionHead id="start" icon={<Clock size={16} className="t3" />} title="Start today" count="these take the longest" />
+            <div className="list">
+              {g.startToday.map((x) => (
+                <div key={x.item} className="li">
+                  <AlertTriangle size={16} style={{ color: "var(--amb)", marginTop: 2 }} />
+                  <div className="ttl" style={{ fontWeight: 450 }}>{x.item}</div>
+                  <div className="side-m">
+                    {x.owner && <span className="xs t3">{x.owner}</span>}
+                    {g.generated && ev(x.evidence, x.source, x.quote)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="sec">
+          <SectionHead
+            id="steps"
+            icon={<ListChecks size={16} className="t3" />}
+            title="Setup steps"
+            count={`${g.steps.length} steps · agent can do ${nAgent}`}
+          />
+          <p className="sec-lead">Tick steps as you go; progress is saved in this browser. An agent can handle drafting, scope mapping and code — the rest need your account, secrets or a submission.</p>
+          <Checklist
+            id={g.id}
+            steps={g.steps.map((s) => ({ title: s.title, detail: s.detail, who: s.who, phase: s.phase, evidence: ev(s.evidence, s.source, s.quote) }))}
+          />
+          {g.agentDrafts.length > 0 && (
+            <div className="card" style={{ marginTop: 12 }}>
+              <div className="card-h"><Bot size={15} className="t3" /><h3>Your coding agent can draft</h3></div>
+              <div className="card-b" style={{ display: "grid", gap: 8 }}>
+                {g.agentDrafts.map((x) => (
+                  <div key={x.title}><b>{x.title}.</b> <span className="t2">{x.why}</span></div>
+                ))}
+              </div>
             </div>
           )}
-        </dl>
-      </section>
+        </section>
 
-      <nav className="jump" aria-label="Sections">
-        <a href="#q1">1. How hard</a>
-        <a href="#q2">2. How long</a>
-        <a href="#q3">3. What could affect it</a>
-        <a href="#q4">4. Who does what</a>
-        <a href="#ev">5. Sources</a>
-      </nav>
-
-      <section className="q" id="q1">
-        <SectionHead n={1} title="How hard is it?">{g.summary}</SectionHead>
-        <DataTable
-          cols={["Rating", "Scale", "What drives it"]}
-          rows={[[
-            <Tag key="t" tone={d.tone}>{g.difficulty}</Tag>,
-            <DifficultyBar key="b" difficulty={g.difficulty} />,
-            req.length
-              ? "Required approval: " + req.map((a) => a.name.toLowerCase()).join(", ")
-              : may.length
-                ? "Approvals that may apply: " + may.map((a) => a.name.toLowerCase()).join(", ")
-                : "No provider approval needed",
-          ]]}
-        />
-      </section>
-
-      <section className="q" id="q2">
-        <SectionHead n={2} title="How long will it take?">
-          About <b>{g.testing.effort}</b> of your time to get it working, then{" "}
-          {/^(not published|unknown|not stated)/i.test(g.live.wait) ? (
-            <>a provider wait whose length <b>isn’t published</b> before every user can connect.</>
-          ) : (
-            <><b>{lowerFirst(g.live.wait)}</b> before any user can connect.</>
-          )}
-        </SectionHead>
-        <DataTable
-          cols={["Stage", "Time", "What happens", "Basis"]}
-          rows={[
-            [
-              <><b>1. Get it working</b><br /><span className="small mute">you + test users</span></>,
-              <b key="v">{g.testing.effort}</b>,
-              g.testing.note,
-              <EvidenceMark key="e" ev={effortEv} />,
-            ],
-            [
-              <><b>2. Prepare launch</b><br /><span className="small mute">your extra work</span></>,
-              <b key="v">{g.live.effort}</b>,
-              "Publishing settings, submissions, review materials.",
-              <EvidenceMark key="e" ev={effortEv} />,
-            ],
-            [
-              <><b>3. Provider review</b><br /><span className="small mute">waiting time</span></>,
-              <b key="v">{g.live.wait}</b>,
-              g.live.note,
-              <EvidenceMark key="e" ev={g.live.evidence} src={g.live.source} />,
-            ],
-          ]}
-        />
-      </section>
-
-      <section className="q" id="q3">
-        <SectionHead n={3} title="What could affect your setup?">
-          {req.length ? (
-            <><b>{plural(req.length, "requirement")}</b> must be met before launch{may.length ? `, and ${may.length} more may apply` : ""}.</>
-          ) : (
-            <>Nothing is strictly required{may.length ? `, but ${plural(may.length, "approval")} may apply` : ""}.</>
-          )}
-        </SectionHead>
-
-        <h3 className="sub3">3a. Requirements and approvals</h3>
-        <DataTable
-          cols={["Requirement", "Status", "Details", "Evidence"]}
-          rows={g.approval.map((a) => [
-            <b key="k">{a.name}</b>,
-            <Tag key="s" tone={APPROVAL_TONE[a.status]}>{a.status}</Tag>,
-            <>{a.detail}{a.note && <><br /><span className="small mute">{a.note}</span></>}</>,
-            <EvidenceMark key="e" ev={a.evidence} src={a.source} />,
-          ])}
-        />
-
-        <h3 className="sub3">3b. Known issues and fixes</h3>
-        <DataTable
-          cols={["If you run into", "Do this", "Evidence"]}
-          rows={[
-            [
-              <b key="t">Not sure you need your own OAuth app</b>,
-              "A managed app from your agent platform can work in production. Register your own for your name on the consent screen, your own rate limits, or custom scopes.",
-              <EvidenceMark key="e" ev="Sourced" src={MANAGED_SRC} />,
-            ],
-            ...g.blockers.map((b) => [
-              <b key="t">{b.title}</b>,
-              b.fix,
-              <EvidenceMark key="e" ev={b.evidence} src={b.source} />,
-            ]),
-          ]}
-        />
+        <section className="sec">
+          <SectionHead id="config" icon={<KeyRound size={16} className="t3" />} title="Flow & config" />
+          <dl className="kv">
+            <dt>OAuth flow</dt>
+            <dd><span className="mono">{g.flow}</span><CopyButton text={g.flow} label="Copy flow" /></dd>
+            <dt>PKCE</dt>
+            <dd><span>{g.pkce}</span>{g.pkceEvidence && ev(g.pkceEvidence)}</dd>
+            <dt>Time to working</dt>
+            <dd><span>{g.testing.effort}{g.testing.note && <span className="t2"> — {g.testing.note}</span>}</span>{ev(effortEv)}</dd>
+            <dt>Launch</dt>
+            <dd>
+              <span>{g.live.effort} of your work, then {unpublished(g.live.wait) ? "a wait that isn’t published" : g.live.wait.toLowerCase()}{g.live.note && <span className="t2"> — {g.live.note}</span>}</span>
+              {ev(g.live.evidence, g.live.source, g.live.quote)}
+            </dd>
+            {g.tested.map((t, i) => (
+              <Fragment key={i}>
+                <dt>{i === 0 ? "Live tests" : ""}</dt>
+                <dd>
+                  <span><span className="t2">{t.what}</span><br />{!t.ok && <b>Couldn’t test. </b>}{t.result}</span>
+                  {ev("Tested")}
+                </dd>
+              </Fragment>
+            ))}
+          </dl>
+        </section>
 
         {g.scopes.length > 0 && (
-          <>
-            <h3 className="sub3">3c. {g.scopesLabel ?? "Scopes to request"}</h3>
+          <section className="sec">
+            <SectionHead id="scopes" icon={<KeyRound size={16} className="t3" />} title={g.scopesLabel ?? "Scopes to request"} count={g.scopes.length} />
             <DataTable
               cols={[g.scopesLabel ? "Capability" : "Scope", "What it allows", "Sensitivity", "Evidence"]}
+              widths={["28%", undefined, "22%", "1%"]}
               rows={g.scopes.map((s) => [
-                /\s/.test(s.name) && !s.name.startsWith("…") ? <b key="n">{s.name}</b> : <code key="n">{s.name}</code>,
-                s.purpose,
-                /restricted|broad/i.test(s.sensitivity) ? <Tag key="s" tone="red">{s.sensitivity}</Tag> : s.sensitivity,
-                <EvidenceMark key="e" ev={s.evidence} src={g.scopesSource} />,
+                /\s/.test(s.name) && !s.name.startsWith("…") ? (
+                  <b key="n">{s.name}</b>
+                ) : (
+                  <span key="n" className="scope"><code>{s.name}</code><CopyButton text={s.name.replace(/^…/, "")} label={`Copy ${s.name}`} /></span>
+                ),
+                <span key="p" className="t2">{s.purpose}</span>,
+                <Badge key="s" tone={sensitivityTone(s.sensitivity)}>{s.sensitivity}</Badge>,
+                ev(s.evidence, g.scopesSource, s.quote),
               ])}
             />
-            {g.scopesNote && <p className="small mute">{g.scopesNote}</p>}
-          </>
+            {g.scopesNote && <p className="sm t3" style={{ marginTop: 8 }}>{g.scopesNote}</p>}
+          </section>
         )}
-      </section>
 
-      <section className="q" id="q4">
-        <SectionHead n={4} title="Who does what?">
-          An agent can handle <b>{nAgent} of {g.steps.length}</b> steps — drafting, scope mapping and code. The rest
-          need your account, secrets or a submission.
-        </SectionHead>
-        <DataTable
-          cols={["#", "Step", "Who", "Phase", "Evidence"]}
-          rows={g.steps.map((s, i) => [
-            <span key="n" className="mono mute">{i + 1}</span>,
-            <><b>{s.title}</b><br /><span className="small" style={{ color: "var(--ink2)" }}>{s.detail}</span></>,
-            s.who === "agent" ? <Tag key="w" tone="blu">Agent can do this</Tag> : <Tag key="w" tone="mute">You take over</Tag>,
-            s.phase === "launch" ? "Launch" : "Build",
-            <EvidenceMark key="e" ev={s.evidence} src={s.source} />,
-          ])}
-        />
-        {g.agentDrafts.length > 0 && (
-          <>
-            <h3 className="sub3">Your agent can draft</h3>
-            <ul className="gotchas">
-              {g.agentDrafts.map((x) => (
-                <li key={x.title}><b>{x.title}.</b> {x.why}</li>
-              ))}
-            </ul>
-          </>
+        {g.approval.length > 0 && (
+          <section className="sec">
+            <SectionHead
+              id="approvals"
+              icon={<ShieldAlert size={16} className="t3" />}
+              title="Approvals & requirements"
+              count={req.length ? `${req.length} required${may.length ? ` · ${may.length} may apply` : ""}` : may.length ? `${may.length} may apply` : undefined}
+            />
+            <DataTable
+              cols={["Requirement", "Status", "Details", "Evidence"]}
+              widths={["24%", "1%", undefined, "1%"]}
+              rows={g.approval.map((a) => [
+                <b key="k">{a.name}</b>,
+                <Badge key="s" tone={APPROVAL_TONE[a.status]}>{a.status}</Badge>,
+                <span key="d">{a.detail}{a.note && <><br /><span className="t3">{a.note}</span></>}</span>,
+                ev(a.evidence, a.source, a.quote),
+              ])}
+            />
+          </section>
         )}
-      </section>
 
-      <Sources g={g} />
-      {g.handoffEmail && (
-        <details className="q">
-          <summary>Email to ask {g.name} support the open questions</summary>
-          <pre className="small" style={{ whiteSpace: "pre-wrap" }}>{g.handoffEmail}</pre>
-        </details>
-      )}
-    </>
+        <section className="sec">
+          <SectionHead id="pitfalls" icon={<AlertTriangle size={16} className="t3" />} title="Pitfalls & fixes" count={g.blockers.length + 1} />
+          <DataTable
+            cols={["If you run into", "Do this", "Evidence"]}
+            widths={["30%", undefined, "1%"]}
+            rows={[
+              ...g.blockers.map((b) => [<b key="t">{b.title}</b>, <span key="f" className="t2">{b.fix}</span>, ev(b.evidence, b.source, b.quote)]),
+              [
+                <b key="t">Not sure you need your own OAuth app</b>,
+                <span key="f" className="t2">A managed app from your agent platform can work in production. Register your own for your name on the consent screen, your own rate limits, or custom scopes.</span>,
+                ev("Sourced", MANAGED_SRC),
+              ],
+            ]}
+          />
+        </section>
+
+        <SourcesSection g={g} />
+      </div>
+      <Rail id={g.id} total={g.steps.length} sections={sections} legend={legend} />
+    </div>
   );
 }
 
-function Sources({ g }: { g: Guide }) {
-  const rows: ReactNode[][] = [
-    ...g.tested.map((t) => [
-      <EvidenceMark key="e" ev="Tested" />,
-      t.what,
-      <>{!t.ok && <b>Couldn’t test. </b>}{t.result}</>,
-    ]),
-    ...g.sources.map((s) => [
-      <EvidenceMark key="e" ev="Sourced" />,
-      <a key="a" href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>,
-      <><span className="mono small">{host(s.url)}</span>{g.generated ? " · read and quoted by the agent" : ""}</>,
-    ]),
-    ...g.uncertain.map((u) => [
-      <span key="m" className="mark" style={{ "--c": "var(--red)" } as CSSProperties}>Still unknown</span>,
-      u,
-      "",
-    ]),
-  ];
-
+function SourcesSection({ g }: { g: Guide }) {
   return (
-    <section className="q" id="ev">
-      <SectionHead n={5} title="Sources and what we checked">
-        {`${plural(g.tested.length, "test")} run, ${g.sources.length} official pages ${g.generated ? "quoted" : "read"}, ${g.uncertain.length} questions still open.`}
-      </SectionHead>
-      <DataTable cols={["Type", "Item", "Result / detail"]} rows={rows.length ? rows : [["—", "No sources", ""]]} />
+    <section className="sec">
+      <SectionHead
+        id="sources"
+        icon={<FileText size={16} className="t3" />}
+        title="Sources & research"
+        count={`${plural(g.sources.length, "page")} · ${plural(g.tested.length, "test")} · ${g.uncertain.length} open`}
+      />
+      <div className="list">
+        {g.sources.map((s) => (
+          <div key={s.url} className="li">
+            <FileText size={15} className="t3" style={{ marginTop: 2 }} />
+            <div>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="ttl">{s.title}</a>
+              <div className="det mono">{host(s.url)}</div>
+            </div>
+            <div className="side-m">{g.generated && <span className="xs t3">read & quoted by the agent</span>}</div>
+          </div>
+        ))}
+        {g.uncertain.map((u) => (
+          <div key={u} className="li">
+            <span className="dot" style={{ "--c": "var(--amb)", marginTop: 7 } as CSSProperties} />
+            <div><span className="t2">Still unknown: </span>{u}</div>
+            <span />
+          </div>
+        ))}
+        {g.sources.length + g.uncertain.length === 0 && <div className="li"><span /><span className="t3">No sources recorded.</span><span /></div>}
+      </div>
+
+      {g.research && g.research.log.length > 0 && (
+        <details className="disclose" style={{ marginTop: 12 }}>
+          <summary>
+            <Terminal size={15} className="t3" /> Research log
+            <span className="xs t3">{g.research.aiCalls ? `${g.research.aiCalls} AI calls · ` : ""}{g.research.model}</span>
+            <ChevronRight size={15} className="chev" />
+          </summary>
+          <div className="body">
+            <pre className="term" style={{ borderRadius: 8, border: 0, maxHeight: 320 }}>
+              {g.research.log.map((l, i) => (
+                <div key={i}><span className="p">› </span>{l}</div>
+              ))}
+            </pre>
+          </div>
+        </details>
+      )}
+
+      {g.handoffEmail && (
+        <details className="disclose" style={{ marginTop: 12 }}>
+          <summary>
+            <Mail size={15} className="t3" /> Email {g.name} support about the open questions
+            <ChevronRight size={15} className="chev" />
+          </summary>
+          <div className="body" style={{ display: "grid", gap: 8 }}>
+            <pre className="code">{g.handoffEmail}</pre>
+            <span><CopyTextButton text={g.handoffEmail}>Copy email</CopyTextButton></span>
+          </div>
+        </details>
+      )}
     </section>
   );
 }

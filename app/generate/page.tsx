@@ -1,20 +1,24 @@
-// Generate a guide: the research agent runs live and saves the result to the library.
+// Research agent: researches any app live and saves the guide to the library.
 import { Suspense } from "react";
 import { GenerateForm } from "@/components/GenerateForm";
 
-export const metadata = { title: "Generate a guide" };
+export const metadata = { title: "Research agent" };
 
 export default function GeneratePage() {
   return (
-    <div className="col">
-      <h1>Generate a guide</h1>
-      <p className="lede">
-        Tell us which app your users need to connect. An agent researches it and writes a guide in the same
-        four-part format as the library.
-      </p>
-      <Suspense>
+    <>
+      <div className="ph">
+        <div>
+          <h1>Research agent</h1>
+          <p className="sub">
+            Name an app your users need to connect. Three agents read its official docs, quote every fact, and write a
+            guide in the same format as the library.
+          </p>
+        </div>
+      </div>
+      <Suspense fallback={<div className="sk" style={{ height: 320 }} />}>
         <GenerateForm />
       </Suspense>
-    </div>
+    </>
   );
 }

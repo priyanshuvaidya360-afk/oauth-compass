@@ -1,11 +1,18 @@
 "use client";
-// Brand logo from the Simple Icons font. The app's initials show until the icon has
-// actually drawn — some brands (e.g. Slack) aren't in the font, and the font loads from a CDN.
+// Brand logo from the Simple Icons font. A coloured monogram shows until the icon has actually
+// drawn — some brands (e.g. Slack) aren't in the font, and the font loads from a CDN.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 const initials = (name: string) => {
   const w = name.trim().split(/\s+/);
-  return ((w[0]?.[0] ?? "?") + (w[1]?.[0] ?? w[0]?.[1] ?? "")).toUpperCase();
+  return ((w[0]?.[0] ?? "?") + (w[1]?.[0] ?? "")).toUpperCase();
+};
+
+/** A stable, pleasant colour per name for the monogram. */
+const hue = (name: string) => {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return `hsl(${h} 55% 42%)`;
 };
 
 export function Logo({ name, icon, size = 32 }: { name: string; icon?: string; size?: number }) {
@@ -28,7 +35,11 @@ export function Logo({ name, icon, size = 32 }: { name: string; icon?: string; s
   }, [icon]);
 
   return (
-    <span className={drawn ? "lg ok" : "lg"} style={{ "--s": `${size}px` } as CSSProperties} aria-hidden="true">
+    <span
+      className={`lg mono-bg${drawn ? " ok" : ""}`}
+      style={{ "--s": `${size}px`, "--h": hue(name) } as CSSProperties}
+      aria-hidden="true"
+    >
       {icon && <i ref={ref} className={`si si-${icon} si--color`} />}
       <span className="mn">{initials(name)}</span>
     </span>

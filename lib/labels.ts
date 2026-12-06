@@ -4,11 +4,11 @@ import type { Evidence, Guide } from "./schema";
 export type Tone = "red" | "amb" | "grn" | "blu" | "mute";
 
 export const TONE: Record<Tone, [string, string]> = {
-  red: ["var(--red)", "var(--redbg)"],
-  amb: ["var(--amb)", "var(--ambbg)"],
-  grn: ["var(--grn)", "var(--grnbg)"],
-  blu: ["var(--blu)", "var(--accbg)"],
-  mute: ["var(--mute)", "var(--soft)"],
+  red: ["var(--red)", "var(--red-bg)"],
+  amb: ["var(--amb)", "var(--amb-bg)"],
+  grn: ["var(--grn)", "var(--grn-bg)"],
+  blu: ["var(--blu)", "var(--blu-bg)"],
+  mute: ["var(--text-2)", "var(--hover)"],
 };
 
 export const EVIDENCE: Record<Evidence, { label: string; tone: Tone; meaning: string }> = {
