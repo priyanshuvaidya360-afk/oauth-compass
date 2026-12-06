@@ -2,177 +2,175 @@
   "id": "github",
   "name": "GitHub",
   "website": "github.com",
-  "category": "Developer platform",
+  "category": "Code hosting & version control",
   "icon": "github",
   "status": "ok",
   "generated": true,
   "checkedAt": "Dec 6, 2026",
   "candidates": [],
-  "difficulty": "Easy",
-  "difficultyNote": "No review is required to start using the app with any GitHub user.",
-  "summary": "GitHub OAuth is relatively easy to implement as it does not require a mandatory review process for basic app functionality. The timeline is dominated by the optional Marketplace listing review if you choose to publish there for visibility.",
+  "difficulty": "Hard",
+  "difficultyNote": "Raised from Moderate: couldn't confirm whether it needs a security assessment to launch.",
+  "summary": "Hard — each customer's organization admin must approve the app before users can connect. Waiting on organization owner approval dominates the timeline.",
   "testing": {
-    "effort": "30–60 minutes",
-    "note": "You can immediately test with any GitHub user by sharing your authorization URL."
+    "effort": "Low",
+    "note": "You can authorize the app for your own account right after creating it."
   },
   "live": {
-    "effort": "No extra work",
-    "wait": "No review",
-    "note": "Apps can be used by any user immediately after creation without a formal approval process.",
-    "evidence": "Sourced",
-    "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
-    "quote": "The client ID you received from GitHub when you registered."
+    "effort": "Low",
+    "wait": "Not published",
+    "note": "No provider review is required to launch; publisher verification is only for Marketplace paid plans.",
+    "evidence": "Uncertain"
   },
-  "startHere": "Register a new OAuth application in your GitHub Developer settings.",
+  "startHere": "Open GitHub settings, click OAuth apps in the left sidebar, and register the app.",
+  "startToday": [
+    "Ask each customer's organization owner to approve the app"
+  ],
   "flow": "Authorization code",
-  "pkce": "Supported",
+  "pkce": "Not stated",
   "steps": [
     {
       "phase": "build",
-      "title": "Register OAuth App",
-      "detail": "Create a new OAuth app in your GitHub settings to get a Client ID and Client Secret.",
+      "title": "Create the OAuth app",
+      "detail": "Open GitHub settings, click OAuth apps in the left sidebar, and register the app. You can register it under your personal account or an organization you administer.",
       "who": "you",
       "evidence": "Sourced",
-      "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
-      "quote": "The client ID you received from GitHub when you registered."
+      "source": "https://docs.github.com/enterprise-cloud@latest/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "03. In the left sidebar, click **OAuth apps**."
     },
     {
       "phase": "build",
-      "title": "Configure Redirect URIs",
-      "detail": "Set up to 10 callback URLs and optionally enable wildcard matching for subdomains.",
+      "title": "Add callback URLs",
+      "detail": "Enter up to 10 callback URLs for your AI agent's redirect endpoints.",
       "who": "you",
       "evidence": "Sourced",
-      "source": "https://blog.github.com/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps",
-      "quote": "OAuth apps can now register up to 10 redirect URIs (called “callback URIs” on GitHub), making it easier to support multiple environments, domains, or deployment configurations without creating separate apps."
+      "source": "https://docs.github.com/enterprise-cloud@latest/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "You can enter up to 10 callback URLs. To add additional callback URLs, click **Add callback URL**."
     },
     {
       "phase": "build",
-      "title": "Implement PKCE",
-      "detail": "Generate a code challenge and method to secure the authorization request.",
+      "title": "Choose scopes",
+      "detail": "Pick scopes such as user:email, repo, public_repo, repo:status, repo_deployment, or write:repo_hook.",
       "who": "agent",
-      "evidence": "Sourced",
-      "source": "https://blog.github.com/changelog/2025-07-14-pkce-support-for-oauth-and-github-app-authentication",
-      "quote": "To use PKCE, your application can include the code_challenge_method and code_challenge query parameters when your app launches the user authorization flow."
+      "evidence": "Uncertain"
     },
     {
       "phase": "build",
-      "title": "Request Scopes",
-      "detail": "Redirect users to GitHub with the required scopes, including offline_access for refresh tokens.",
-      "who": "agent",
-      "evidence": "Sourced",
-      "source": "https://blog.github.com/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps",
-      "quote": "Include the offline_access scope in their authentication request, which triggers the short-lived token pattern."
-    },
-    {
-      "phase": "build",
-      "title": "Exchange Code for Token",
-      "detail": "POST the authorization code and PKCE verifier to GitHub's token endpoint.",
-      "who": "agent",
-      "evidence": "Sourced",
-      "source": "https://github.com/pavelanni/learn-oauth-go",
-      "quote": "Exchange code for token (AJAX, automatic)"
+      "title": "Test with your own account",
+      "detail": "Authorize the app for your own GitHub account to confirm it works.",
+      "who": "you",
+      "evidence": "Uncertain"
     },
     {
       "phase": "launch",
-      "title": "Optional: Marketplace Listing",
-      "detail": "If you want to be discoverable, submit your app for a Marketplace review which takes several weeks.",
+      "title": "Get organization approval",
+      "detail": "Ask each customer's organization owner to approve the app if their organization has access restrictions enabled.",
       "who": "you",
       "evidence": "Sourced",
-      "source": "https://github.com/orgs/community/discussions/174681",
-      "quote": "From community experience, the typical review time is 2–6 weeks, but some cases may take longer."
+      "source": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+      "quote": "When OAuth app access restrictions are enabled, organization members and outside collaborators cannot authorize OAuth app access to organization resources. Users can request owner approval for OAuth apps they'd like to use, and organization owners receive a notification of pending requests."
+    },
+    {
+      "phase": "launch",
+      "title": "List on Marketplace (optional)",
+      "detail": "Complete publisher verification only if you want a public listing or paid plans.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.github.com/en/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
+      "quote": "To offer paid plans for your app or to include a marketplace badge in your app listing, you must complete the publisher verification process for your organization."
     }
   ],
   "approval": [
     {
-      "name": "Marketplace review",
+      "name": "Organization owner approval",
       "status": "May be required",
-      "detail": "Only required if you want to list your app on the official GitHub Marketplace.",
+      "detail": "Required only when the customer's organization has OAuth app access restrictions enabled.",
       "evidence": "Sourced",
-      "source": "https://github.com/orgs/community/discussions/174681",
-      "quote": "The review process for GitHub Marketplace apps can vary significantly depending on factors like: Number of apps currently in review Complexity of your app Whether security and compliance checks are required"
+      "source": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+      "quote": "When OAuth app access restrictions are enabled, organization members and outside collaborators cannot authorize OAuth app access to organization resources. Users can request owner approval for OAuth apps they'd like to use, and organization owners receive a notification of pending requests."
     },
     {
       "name": "Publisher verification",
       "status": "May be required",
-      "detail": "Required to offer paid plans or display a marketplace badge.",
+      "detail": "Only if you want a public listing or paid plans on GitHub Marketplace.",
       "evidence": "Sourced",
-      "source": "https://github.com/github/docs/blob/main/content/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization.md",
+      "source": "https://docs.github.com/en/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
       "quote": "To offer paid plans for your app or to include a marketplace badge in your app listing, you must complete the publisher verification process for your organization."
     }
   ],
   "scopes": [
     {
-      "name": "read:user",
-      "purpose": "Read a user's profile data.",
-      "sensitivity": "Narrow",
+      "name": "user:email",
+      "purpose": "Read-only access to private email addresses",
+      "sensitivity": "Not classified",
       "evidence": "Sourced",
-      "quote": "scope: 'read:user user:email public_repo'"
+      "quote": "For example, if you want to use an app that requests `user:email` scope, the app will have read-only access to your private email addresses."
     },
     {
       "name": "repo",
-      "purpose": "Grants full access to public and private repositories.",
-      "sensitivity": "Broad",
-      "evidence": "Sourced",
-      "quote": "The repo and public_repo scopes grant full access to repositories, including repository hooks."
+      "purpose": "Access to repository code, issues, pull requests, and more",
+      "sensitivity": "Not classified",
+      "evidence": "Uncertain"
     },
     {
       "name": "public_repo",
-      "purpose": "Limits access to only public repositories.",
-      "sensitivity": "Narrow",
-      "evidence": "Sourced",
-      "quote": "HIGH - Security best practice, reduces attack surface"
-    },
-    {
-      "name": "offline_access",
-      "purpose": "Requests a refresh token for long-term access.",
+      "purpose": "Access to public repositories",
       "sensitivity": "Not classified",
       "evidence": "Sourced",
-      "quote": "Requests an expiring access token and a refresh token, even if your OAuth app is not configured to use expiring tokens."
+      "quote": "For access to public repositories | Public repository needs to be chosen during installation. | `public_repo` scope."
     },
     {
-      "name": "workflow",
-      "purpose": "Update GitHub Actions workflow files.",
-      "sensitivity": "Sensitive",
-      "evidence": "Sourced",
-      "quote": "Grants the ability to add and update GitHub Actions workflow files."
-    },
-    {
-      "name": "admin:repo_hook",
-      "purpose": "Manage repository webhooks.",
+      "name": "repo:status",
+      "purpose": "Access to commit statuses",
       "sensitivity": "Not classified",
       "evidence": "Sourced",
-      "quote": "Grants read, write, ping, and delete access to repository hooks in public or private repositories."
+      "quote": "For access to commit statuses (for CI builds) | Commit statuses | `repo:status` scope."
     },
     {
-      "name": "gist",
-      "purpose": "Write access to gists.",
+      "name": "repo_deployment",
+      "purpose": "Access to deployments and deployment statuses",
       "sensitivity": "Not classified",
       "evidence": "Sourced",
-      "quote": "For example, requesting user,gist,user:email will result in a token with user and gist scopes only since the access granted with user:email scope is included in the user scope."
+      "quote": "For access to deployments and deployment statuses | Deployments | `repo_deployment` scope."
+    },
+    {
+      "name": "write:repo_hook",
+      "purpose": "Create repository webhooks",
+      "sensitivity": "Not classified",
+      "evidence": "Uncertain"
     }
   ],
-  "scopesSource": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+  "scopesSource": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
   "blockers": [
     {
-      "title": "Users editing scopes",
-      "fix": "Check the X-OAuth-Scopes header in API responses to verify the user didn't uncheck required permissions during authorization.",
+      "title": "Organization access restrictions block users",
+      "fix": "Ask the organization owner to approve the app before members can authorize it.",
       "evidence": "Sourced",
-      "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
-      "quote": "However, users can edit their scopes, effectively granting your application less access than you originally requested."
+      "source": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+      "quote": "When OAuth app access restrictions are enabled, organization members and outside collaborators cannot authorize OAuth app access to organization resources. Users can request owner approval for OAuth apps they'd like to use, and organization owners receive a notification of pending requests."
     },
     {
-      "title": "Implicit scope normalization",
-      "fix": "Be aware that requesting a broad scope (like 'user') will automatically include and replace narrower scopes (like 'user:email') in the final token.",
-      "evidence": "Sourced",
-      "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
-      "quote": "When requesting multiple scopes, the token is saved with a normalized list of scopes, discarding those that are implicitly included by another requested scope."
+      "title": "Token creation limit per hour",
+      "fix": "Reuse tokens and stay under ten tokens created per hour per user, app, and scope.",
+      "evidence": "Uncertain"
     },
     {
-      "title": "Legacy wildcard behavior",
-      "fix": "Review apps with a single redirect URI as they have wildcard matching enabled by default; disable it if not needed for security.",
+      "title": "Maximum of 100 OAuth apps per owner",
+      "fix": "Remove unused apps so you stay under the 100-app limit.",
+      "evidence": "Uncertain"
+    },
+    {
+      "title": "Expiring tokens required from 2027",
+      "fix": "Build a refresh-token flow now so new apps keep working after January 5, 2027.",
       "evidence": "Sourced",
-      "source": "https://blog.github.com/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps",
-      "quote": "Apps with only one redirect URI have wildcard matching enabled."
+      "source": "https://docs.github.com/enterprise-cloud@latest/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens."
+    },
+    {
+      "title": "Limit of 10 callback URLs",
+      "fix": "Enter no more than 10 callback URLs when you register the app.",
+      "evidence": "Sourced",
+      "source": "https://docs.github.com/enterprise-cloud@latest/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "You can enter up to 10 callback URLs. To add additional callback URLs, click **Add callback URL**."
     }
   ],
   "tested": [
@@ -180,97 +178,79 @@
       "what": "Looked for an OpenID discovery document on github.com",
       "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
       "ok": true
-    },
-    {
-      "what": "Requested github.com/login/oauth/authorize with an invalid client_id",
-      "result": "Live. Responded 302 → github.com/login.",
-      "ok": true
     }
   ],
   "sources": [
     {
+      "title": "Creating an OAuth app - GitHub Enterprise Cloud Docs",
+      "url": "https://docs.github.com/enterprise-cloud@latest/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "title": "About OAuth app access restrictions - GitHub Docs",
+      "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions"
+    },
+    {
+      "title": "Applying for publisher verification for your organization - GitHub Docs",
+      "url": "https://docs.github.com/en/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization"
+    },
+    {
       "title": "Authorizing OAuth apps - GitHub Docs",
-      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"
+      "url": "https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps"
     },
     {
-      "title": "Multiple redirect URIs and token refresh for OAuth apps - GitHub Changelog",
-      "url": "https://blog.github.com/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps"
-    },
-    {
-      "title": "PKCE support for OAuth and GitHub App authentication - GitHub Changelog",
-      "url": "https://blog.github.com/changelog/2025-07-14-pkce-support-for-oauth-and-github-app-authentication"
-    },
-    {
-      "title": "GitHub - pavelanni/learn-oauth-go: Complete OAuth 2.1 learning project with authorization code flow and PKCE implementation in Go · GitHub",
-      "url": "https://github.com/pavelanni/learn-oauth-go"
-    },
-    {
-      "title": "Publish app to Marketplace - Question About GitHub App Listing Review Process Timeline · community · Discussion #174681 · GitHub",
-      "url": "https://github.com/orgs/community/discussions/174681"
-    },
-    {
-      "title": "docs/content/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization.md at main · github/docs · GitHub",
-      "url": "https://github.com/github/docs/blob/main/content/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization.md"
-    },
-    {
-      "title": "Reduce GitHub OAuth scope from 'repo' to minimum required permissions · Issue #146 · cameronking4/acme-corp · GitHub",
-      "url": "https://github.com/cameronking4/acme-corp/issues/146"
-    },
-    {
-      "title": "Scopes for OAuth apps - GitHub Docs",
-      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps"
+      "title": "Differences between GitHub Apps and OAuth apps - GitHub Docs",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
     }
   ],
   "uncertain": [
-    "The exact authorize URL is not explicitly fully qualified in the provided text, though S4 mentions a generic structure.",
-    "The sources do not specify if there is a limit on the number of test users for an unverified OAuth app.",
-    "The sources do not define specific 'sensitivity' tier names like 'Restricted' or 'Sensitive' for scopes, other than general security warnings."
+    "What are the authorize and token endpoint URLs?",
+    "Does GitHub support PKCE for OAuth apps?",
+    "Are there HTTPS-only or localhost rules for callback URLs?",
+    "Which scopes are sensitive or restricted?",
+    "How long does organization owner approval take?"
   ],
   "research": {
-    "model": "gemini-3-flash-preview",
+    "model": "Researcher nvidia/nemotron-3-ultra-550b-a55b:free · Writer google/gemma-4-31b-it:free · Verifier baidu/ernie-5.5-flash-preview:free",
+    "aiCalls": 6,
     "pagesRead": [
       {
+        "title": "Creating an OAuth app - GitHub Enterprise Cloud Docs",
+        "url": "https://docs.github.com/enterprise-cloud@latest/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+      },
+      {
         "title": "Authorizing OAuth apps - GitHub Docs",
-        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"
+        "url": "https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps"
       },
       {
-        "title": "Scopes for OAuth apps - GitHub Docs",
-        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps"
+        "title": "Differences between GitHub Apps and OAuth apps - GitHub Docs",
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
       },
       {
-        "title": "Publish app to Marketplace - Question About GitHub App Listing Review Process Timeline · community · Discussion #174681 · GitHub",
-        "url": "https://github.com/orgs/community/discussions/174681"
+        "title": "Privileged OAuth apps - GitHub Docs",
+        "url": "https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/privileged-oauth-apps"
       },
       {
-        "title": "GitHub - pavelanni/learn-oauth-go: Complete OAuth 2.1 learning project with authorization code flow and PKCE implementation in Go · GitHub",
-        "url": "https://github.com/pavelanni/learn-oauth-go"
+        "title": "Applying for publisher verification for your organization - GitHub Docs",
+        "url": "https://docs.github.com/en/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization"
       },
       {
-        "title": "Multiple redirect URIs and token refresh for OAuth apps - GitHub Changelog",
-        "url": "https://blog.github.com/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps"
-      },
-      {
-        "title": "Reduce GitHub OAuth scope from 'repo' to minimum required permissions · Issue #146 · cameronking4/acme-corp · GitHub",
-        "url": "https://github.com/cameronking4/acme-corp/issues/146"
-      },
-      {
-        "title": "docs/content/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization.md at main · github/docs · GitHub",
-        "url": "https://github.com/github/docs/blob/main/content/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization.md"
-      },
-      {
-        "title": "PKCE support for OAuth and GitHub App authentication - GitHub Changelog",
-        "url": "https://blog.github.com/changelog/2025-07-14-pkce-support-for-oauth-and-github-app-authentication"
+        "title": "About OAuth app access restrictions - GitHub Docs",
+        "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions"
       }
     ],
-    "claimsTotal": 19,
-    "claimsSourced": 19,
+    "claimsTotal": 20,
+    "claimsSourced": 13,
     "log": [
-      "Identified GitHub (github.com). Official docs: docs.github.com, github.com.",
-      "Searched docs.github.com, github.com on 4 topics; reading 8 official pages.",
-      "Drafted the guide: 6 steps, 2 approvals, 7 scopes.",
+      "Searched the web and mapped github.com: 40 candidate pages about OAuth.",
+      "Identified GitHub (github.com). Picked 6 official pages to read.",
+      "Read 6 official pages.",
+      "Answered 10 of 12 checklist questions with 20 quoted facts.",
+      "Difficulty by the fixed rules: Hard. Needs each customer's admin to approve the app. Raised from Moderate: couldn't confirm whether it needs a security assessment to launch.",
+      "Wrote the guide: 6 steps, 2 approvals, 6 scopes.",
       "Tested: Looked for an OpenID discovery document on github.com — None found.",
-      "Tested: Requested github.com/login/oauth/authorize with an invalid client_id — Live.",
-      "Fact-check: 19 of 19 claims matched a quote on the cited page."
+      "Verifier: 7 claims only partly or not supported by the quote; marked Unverified.",
+      "Fact-check: 13 of 20 claims backed by a quote from an official page; 7 marked Unverified.",
+      "Used 6 AI calls for this guide."
     ]
   }
 }

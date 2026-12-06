@@ -1,18 +1,74 @@
 {
-  "at": "2026-12-06T12:32:50.263Z",
-  "model": "gemini-3.5-flash,gemini-3-flash-preview,gemini-3.5-flash-lite",
+  "at": "2026-12-06T16:39:48.890Z",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free, google/gemma-4-31b-it:free, baidu/ernie-5.5-flash-preview:free, openrouter/free",
   "rule": "difficulty matches exactly AND approval path scores ≥ 0.5",
   "rows": [
     {
-      "id": "slack",
-      "secs": 15,
+      "id": "github",
+      "secs": 281,
+      "s": {
+        "diff": 0,
+        "review": 0.5,
+        "got": "depends",
+        "scopeRecall": 0.6,
+        "madeUpLinks": 0,
+        "sourcedShare": 0.65,
+        "tests": 1,
+        "pass": false
+      }
+    },
+    {
+      "id": "google-drive",
+      "secs": 377,
+      "s": {
+        "diff": 1,
+        "review": 1,
+        "got": "depends",
+        "scopeRecall": 0,
+        "madeUpLinks": 0,
+        "sourcedShare": 0.10526315789473684,
+        "tests": 1,
+        "pass": true
+      }
+    },
+    {
+      "id": "notion",
+      "secs": 248,
       "s": {
         "diff": 0.5,
         "review": 1,
         "got": "depends",
-        "scopeRecall": 0.25,
+        "scopeRecall": null,
         "madeUpLinks": 0,
-        "sourcedShare": 0.7647058823529411,
+        "sourcedShare": 0.18181818181818182,
+        "tests": 1,
+        "pass": false
+      }
+    },
+    {
+      "id": "slack",
+      "secs": 309,
+      "s": {
+        "diff": 0,
+        "review": 1,
+        "got": "depends",
+        "scopeRecall": 0.5,
+        "madeUpLinks": 0,
+        "sourcedShare": 0.3333333333333333,
+        "tests": 2,
+        "pass": false
+      }
+    },
+    {
+      "id": "webflow",
+      "secs": 388,
+      "s": {
+        "diff": 0.5,
+        "review": 1,
+        "got": "yes",
+        "scopeRecall": 0.75,
+        "madeUpLinks": 0,
+        "sourcedShare": 0.17857142857142858,
         "tests": 2,
         "pass": false
       }

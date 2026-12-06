@@ -17,6 +17,7 @@ const bad = (label: string, why: string, required = true) => {
   if (required) failed++;
   console.log(`  ✘ ${label} — ${clean(why)}`);
 };
+const warn = (label: string, why: string) => console.log(`  ! ${label} — ${clean(why)}`);
 const skip = (label: string, why: string) => console.log(`  – ${label} — ${why}`);
 
 async function call(url: string, init: RequestInit, timeoutMs = 60_000) {
@@ -63,6 +64,8 @@ async function checkOpenRouter() {
       if (r.status === 200 && !err) {
         const used = typeof r.body?.model === "string" && r.body.model !== model ? `answered by ${r.body.model}` : "answered";
         ok(label, used);
+      } else if (r.status === 429 && /upstream/i.test(r.text)) {
+        warn(label, "Busy at the model's provider right now (a shared free pool, not your key or your limit). Your key works; during a run the fallback model covers for it.");
       } else {
         bad(label, openRouterWhy(r.status, err || r.text));
       }

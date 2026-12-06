@@ -2,163 +2,214 @@
   "id": "webflow",
   "name": "Webflow",
   "website": "webflow.com",
-  "category": "Website builder",
+  "category": "Website builder / CMS",
   "icon": "webflow",
   "status": "ok",
   "generated": true,
   "checkedAt": "Dec 6, 2026",
   "candidates": [],
-  "difficulty": "Moderate",
-  "difficultyNote": "Requires Marketplace approval for external users; EU-based users require a separate registration and manual approval.",
-  "summary": "Webflow requires a formal Marketplace review before any external users can authorize your app. The process is moderately difficult due to strict security guidelines and the requirement for a published testing site on a webflow.io domain.",
+  "difficulty": "Hard",
+  "difficultyNote": "Raised from Moderate: couldn't confirm whether it needs a paid plan or partner program to register.",
+  "summary": "Webflow OAuth setup is Hard because a provider review is required before any user outside your workspace can install the app, and sensitive scopes need separate approval. The timeline is dominated by the Marketplace review process and the need to prepare legal assets and a published testing site before submission. The provider wait time is not published. The dominant timeline factor is the Marketplace review process and preparing all required submission artifacts.",
   "testing": {
-    "effort": "30–60 minutes",
-    "note": "Apps are immediately available to users within your own Workspace for testing."
+    "effort": "Low to moderate: local testing with ngrok and your own workspace is straightfor…",
+    "note": "No explicit cap on test users or unverified-app warning is documented."
   },
   "live": {
-    "effort": "+4–8 hours",
+    "effort": "Moderate: submit the app via the Webflow App submission form with all required…",
     "wait": "Not published",
-    "note": "Webflow reviews submissions against Marketplace Guidelines but does not state a standard turnaround time.",
-    "evidence": "Sourced",
-    "source": "https://developers.webflow.com/data/v2.0.0-beta/apps/docs/marketplace-guidelines",
-    "quote": "Before an App can be listed in the Webflow Marketplace, it must go through our thorough review process."
+    "note": "Submissions are evaluated against the Marketplace Guidelines and must be approved before publication to the Webflow Marketplace.",
+    "evidence": "Uncertain"
   },
-  "startHere": "Navigate to Workspace Settings > App Development in a Webflow Workspace where you have Admin permissions.",
-  "flow": "Authorization code",
+  "startHere": "Create a Webflow App with the \"Data Client\" building block in the Webflow Developer dashboard.",
+  "startToday": [
+    "Enable two-factor authentication on a workspace admin account",
+    "Draft privacy policy and terms of service URLs",
+    "Prepare app logo (900x900px PNG, 50KB max) and 3-5 screenshots (1280x846px PNG/JPG, 2MB max each)",
+    "Publish a testing site on a webflow.io staging domain",
+    "Run App Review Preflight to get a receipt code"
+  ],
+  "flow": "Authorization Code Grant",
   "pkce": "Not stated",
   "steps": [
     {
       "phase": "build",
-      "title": "Register Data Client App",
-      "detail": "Create a new app in your Workspace settings using the Data Client building block to get your client ID and secret.",
+      "title": "Create the Data Client app",
+      "detail": "In the Webflow Developer dashboard, create a new Webflow App and select the \"Data Client\" building block. This is required for OAuth access.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URI and save credentials",
+      "detail": "Set the redirect URI in the app settings to exactly match the URI your agent will use. Only workspace administrators can view the client secret, so an admin must retrieve it.",
       "who": "you",
       "evidence": "Sourced",
       "source": "https://developers.webflow.com/data/reference/oauth-app",
-      "quote": "A Webflow App created with the “Data Client” building block."
+      "quote": "Note: Only workspace administrators are authorized to view a client secret. If you’re not a site administrator, please contact one to get the secret for you."
     },
     {
       "phase": "build",
-      "title": "Configure Scopes and Redirects",
-      "detail": "Select the specific read/write permissions your agent needs and add your HTTPS callback URL.",
+      "title": "Implement Authorization Code Grant flow",
+      "detail": "Direct users to https://webflow.com/oauth/authorize with your client_id, requested scopes, and redirect_uri. Exchange the returned code at POST https://api.webflow.com/oauth/access_token within 15 minutes (codes are single-use and expire).",
       "who": "agent",
-      "evidence": "Sourced",
-      "source": "https://developers.webflow.com/data/docs/register-an-app",
-      "quote": "Enter a valid HTTPS URL to direct users to after they authorize your App for their site."
+      "evidence": "Uncertain"
     },
     {
       "phase": "build",
-      "title": "Implement OAuth Flow",
-      "detail": "Write the server-side logic to exchange the 15-minute authorization code for a permanent access token.",
+      "title": "Handle token refresh and rotation",
+      "detail": "Implement automatic token refresh before expiry or prompt users to re-authenticate. Regularly rotate API tokens as a best practice. Refresh tokens are not explicitly mentioned in the documentation.",
       "who": "agent",
-      "evidence": "Sourced",
-      "source": "https://developers.webflow.com/data/reference/oauth-app",
-      "quote": "Your app uses the code to make a secure request to Webflow’s authorization server to obtain an access token."
+      "evidence": "Uncertain"
     },
     {
       "phase": "build",
-      "title": "Handle Regional Hosting",
-      "detail": "If supporting EU users, you must register a second app on eu.webflow.com and route requests to the EU API endpoint.",
-      "who": "agent",
-      "evidence": "Sourced",
-      "source": "https://developers.webflow.com/data/docs/working-with-eu-hosting",
-      "quote": "Each region needs its own registration of your app, with its own client ID and client secret."
+      "title": "Test locally with ngrok",
+      "detail": "Use ngrok to expose a local HTTPS endpoint for the redirect URI during development. Test the full OAuth flow with your own workspace.",
+      "who": "you",
+      "evidence": "Uncertain"
     },
     {
       "phase": "launch",
-      "title": "Prepare Testing Site",
-      "detail": "Create a published .webflow.io site with your app installed to demonstrate all features to reviewers.",
+      "title": "Prepare Marketplace submission artifacts",
+      "detail": "Gather privacy policy URL, terms of service URL, support email, published webflow.io testing site URL, App Review Preflight receipt, Install URL with correct client_id and scopes, backend declaration (if server-side code), app logo, and 3-5 screenshots.",
       "who": "you",
-      "evidence": "Sourced",
-      "source": "https://developers.webflow.com/data/v2.0.0-beta/docs/marketplace/submitting-your-app",
-      "quote": "Enter your published .webflow.io URL in the Published testing site field of the App submission form."
+      "evidence": "Uncertain"
     },
     {
       "phase": "launch",
-      "title": "Submit for Marketplace Review",
-      "detail": "Complete the submission form including a demo video and a 'Preflight receipt' if using elevated scopes.",
+      "title": "Submit for Marketplace review",
+      "detail": "Fill out the Webflow App submission form at https://developers.webflow.com/submit with all required artifacts. Ensure the Install URL client_id matches your Client ID and the scope parameter requests only scopes selected in the form.",
       "who": "you",
-      "evidence": "Sourced",
-      "source": "https://developers.webflow.com/data/v2.0.0-beta/docs/marketplace/submitting-your-app",
-      "quote": "Preflight receipt. Required for new Apps and for updates that change code or scopes, when your App ships a Designer Extension bundle or requests the Custom code scope."
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "launch",
+      "title": "Address review feedback and publish",
+      "detail": "Respond to any review feedback based on Marketplace Guidelines (security, authentication, data-handling, OAuth and scope requirements). Once approved, the app is published to the Webflow Marketplace and available to all users.",
+      "who": "you",
+      "evidence": "Uncertain"
     }
   ],
   "approval": [
     {
-      "name": "Marketplace Review",
+      "name": "Marketplace publication",
       "status": "Required",
-      "detail": "Mandatory for any app that needs to be installed by users outside of your own developer workspace.",
-      "evidence": "Sourced",
-      "source": "https://developers.webflow.com/data/docs/register-an-app",
-      "quote": "By default, external users can’t install your App until it’s approved and published in the Webflow Marketplace."
+      "detail": "App must be submitted via the Webflow App submission form, pass review against Marketplace Guidelines, and be published to the Webflow Marketplace before any user outside your workspace can install it.",
+      "evidence": "Uncertain"
     },
     {
-      "name": "Workspace Admin Approval",
-      "status": "Required",
-      "detail": "Only users with Admin permissions in their own Workspace can authorize and install apps.",
-      "evidence": "Sourced",
-      "source": "https://developers.webflow.com/data/docs/register-an-app",
-      "quote": "You have Admin permissions on the Workspace (only Workspace admins can view and manage apps)"
+      "name": "Sensitive scope access",
+      "status": "May be required",
+      "detail": "The custom_code:read and custom_code:write scopes are available only to Data Client apps. The workspace:read scope applies only to Data Client apps registered with workspace-level access. These may require additional justification during review.",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "User testing with external users",
+      "status": "May be required",
+      "detail": "Testing access lets you validate your app with approved users before broader distribution, separate from creating a private app.",
+      "evidence": "Uncertain"
     }
   ],
   "scopes": [
     {
-      "name": "authorized_user:read",
-      "purpose": "Confirm user identity without requesting broad data access.",
-      "sensitivity": "Narrow",
+      "name": "assets:read",
+      "purpose": "Read assets",
+      "sensitivity": "Standard",
       "evidence": "Sourced",
-      "quote": "Use authorized_user:read or the Get User Info endpoint to confirm user identity."
+      "quote": "Assets | `assets:read`, `assets:write` | → [API Docs](https://developers.webflow.com/data/reference/assets/assets/list)"
     },
     {
-      "name": "sites:read",
-      "purpose": "View list of sites and basic site metadata.",
-      "sensitivity": "Narrow",
+      "name": "assets:write",
+      "purpose": "Write assets",
+      "sensitivity": "Standard",
       "evidence": "Sourced",
-      "quote": "Each scope gives access to specific resources"
+      "quote": "Assets | `assets:read`, `assets:write` | → [API Docs](https://developers.webflow.com/data/reference/assets/assets/list)"
     },
     {
-      "name": "forms:read",
-      "purpose": "Read form submissions from the user's site.",
-      "sensitivity": "Narrow",
-      "evidence": "Sourced",
-      "quote": "Each scope gives access to specific resources"
+      "name": "cms:read",
+      "purpose": "Read CMS content",
+      "sensitivity": "Standard",
+      "evidence": "Uncertain"
     },
     {
       "name": "cms:write",
-      "purpose": "Modify or create items in the Webflow CMS collections.",
-      "sensitivity": "Narrow",
-      "evidence": "Sourced",
-      "quote": "Scopes usually come in pairs: :read for viewing data, :write for modifying data"
+      "purpose": "Write CMS content",
+      "sensitivity": "Standard",
+      "evidence": "Uncertain"
     },
     {
-      "name": "custom_code:write",
-      "purpose": "Inject JavaScript into the site; triggers higher scrutiny during review.",
-      "sensitivity": "Elevated-risk",
-      "evidence": "Sourced",
-      "quote": "custom_code:read and custom_code:write allow your App to inject site-wide JavaScript and are treated as elevated-risk scopes."
+      "name": "forms:read",
+      "purpose": "Read form submissions",
+      "sensitivity": "Standard",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "forms:write",
+      "purpose": "Write form submissions",
+      "sensitivity": "Standard",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "pages:read",
+      "purpose": "Read pages",
+      "sensitivity": "Standard",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "pages:write",
+      "purpose": "Write pages",
+      "sensitivity": "Standard",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "sites:read",
+      "purpose": "Read sites",
+      "sensitivity": "Standard",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "sites:write",
+      "purpose": "Write sites",
+      "sensitivity": "Standard",
+      "evidence": "Uncertain"
     }
   ],
   "scopesSource": "https://developers.webflow.com/data/reference/scopes",
   "blockers": [
     {
-      "title": "Scope Mismatch Error",
-      "fix": "Ensure your OAuth URL exactly matches the scopes approved in your app settings; do not update the URL until the app update is approved.",
+      "title": "Only workspace admins can view client secret",
+      "fix": "Ensure a workspace administrator with 2FA enabled creates the app or retrieves the client secret for you.",
       "evidence": "Sourced",
-      "source": "https://developers.webflow.com/data/docs/register-an-app",
-      "quote": "If you do, users see a scopes mismatch error that prevents them from authorizing the App."
+      "source": "https://developers.webflow.com/data/reference/oauth-app",
+      "quote": "Note: Only workspace administrators are authorized to view a client secret. If you’re not a site administrator, please contact one to get the secret for you."
     },
     {
-      "title": "EU User Isolation",
-      "fix": "You must detect the user's region first and use the specific Client ID and API endpoint (api.eu.webflow.com) for EU accounts.",
-      "evidence": "Sourced",
-      "source": "https://developers.webflow.com/data/docs/working-with-eu-hosting",
-      "quote": "An access token works only with the API of the region that issued it."
+      "title": "Redirect URI must exactly match registered value",
+      "fix": "Register the exact redirect URI (including protocol, domain, path) in the app settings before testing. Use ngrok for local development to get a stable HTTPS URL.",
+      "evidence": "Uncertain"
     },
     {
-      "title": "Token Storage Security",
-      "fix": "Never store tokens in local storage or client-side code; use an encrypted server-side database.",
+      "title": "Published testing site required on webflow.io domain",
+      "fix": "Publish a staging site to a webflow.io domain before submission. The testing site must be an https:// URL on a webflow.io staging domain.",
+      "evidence": "Uncertain"
+    },
+    {
+      "title": "App Review Preflight receipt required for submission",
+      "fix": "Run the App Review Preflight tool and paste the receipt code into the submission form. Required for new apps or when scopes/code change.",
+      "evidence": "Uncertain"
+    },
+    {
+      "title": "Install URL must match Client ID and selected scopes",
+      "fix": "Construct the Install URL with your exact Client ID and only the scopes you selected in the submission form.",
       "evidence": "Sourced",
-      "source": "https://developers.webflow.com/data/v2.0.0-beta/apps/docs/marketplace-guidelines",
-      "quote": "Tokens must never be stored in browser local storage or session storage, kept in plaintext server-side storage, exposed in client-side code, written to logs, or included in responses."
+      "source": "https://developers.webflow.com/data/v2.0.0-beta/docs/marketplace/submitting-your-app",
+      "quote": "The `client_id` must match your Client ID, and the `scope` parameter must request only scopes you selected in the form."
+    },
+    {
+      "title": "Rate limits vary by site plan and can block operations",
+      "fix": "Implement exponential backoff with the Retry-After header (typically 60 seconds). Note Site Publish is limited to one per minute.",
+      "evidence": "Uncertain"
     }
   ],
   "tested": [
@@ -179,76 +230,64 @@
       "url": "https://developers.webflow.com/data/reference/oauth-app"
     },
     {
-      "title": "Register an App | Webflow Developer Documentation",
-      "url": "https://developers.webflow.com/data/docs/register-an-app"
-    },
-    {
-      "title": "Working with EU Hosting | Webflow Developer Documentation",
-      "url": "https://developers.webflow.com/data/docs/working-with-eu-hosting"
+      "title": "Scopes | Webflow Developer Documentation",
+      "url": "https://developers.webflow.com/data/reference/scopes"
     },
     {
       "title": "Submitting Your App to the Webflow Marketplace | Webflow Developer Documentation",
       "url": "https://developers.webflow.com/data/v2.0.0-beta/docs/marketplace/submitting-your-app"
-    },
-    {
-      "title": "Marketplace Guidelines | Webflow Developer Documentation",
-      "url": "https://developers.webflow.com/data/v2.0.0-beta/apps/docs/marketplace-guidelines"
-    },
-    {
-      "title": "Scopes | Webflow Developer Documentation",
-      "url": "https://developers.webflow.com/data/reference/scopes"
     }
   ],
   "uncertain": [
-    "The specific duration of the Marketplace review process is not mentioned.",
-    "Whether PKCE is supported for Data Client apps (it is mentioned for Auth0/SPA integrations but not explicitly for the Webflow Data API OAuth).",
-    "The exact process for 'asking your Webflow contact' to approve EU registrations since the Marketplace is unavailable there."
+    "What is the typical Marketplace review wait time?",
+    "Are refresh tokens issued, or only access tokens with manual re-auth?",
+    "Does registering a Data Client app require a paid Webflow plan or partner program?",
+    "Can localhost redirect URIs be used for production, or only ngrok/webflow.io?",
+    "What specific scopes trigger additional review beyond custom_code and workspace:read?"
   ],
   "research": {
-    "model": "gemini-3-flash-preview",
+    "model": "Researcher nvidia/nemotron-3-ultra-550b-a55b:free · Writer google/gemma-4-31b-it:free · Verifier baidu/ernie-5.5-flash-preview:free",
+    "aiCalls": 6,
     "pagesRead": [
       {
-        "title": "Register an App | Webflow Developer Documentation",
-        "url": "https://developers.webflow.com/data/docs/register-an-app"
+        "title": "OAuth | Webflow Developer Documentation",
+        "url": "https://developers.webflow.com/data/reference/oauth-app"
       },
       {
         "title": "Scopes | Webflow Developer Documentation",
         "url": "https://developers.webflow.com/data/reference/scopes"
       },
       {
+        "title": "Listing your App | Webflow Developer Documentation",
+        "url": "https://developers.webflow.com/data/v2.0.0-beta/docs/marketplace/listing-your-app"
+      },
+      {
         "title": "Submitting Your App to the Webflow Marketplace | Webflow Developer Documentation",
         "url": "https://developers.webflow.com/data/v2.0.0-beta/docs/marketplace/submitting-your-app"
       },
       {
-        "title": "Integrate Auth0 with Webflow | Quick connect guide",
-        "url": "https://webflow.com/integrations/auth0"
+        "title": "Rate Limits | Webflow Developer Documentation",
+        "url": "https://developers.webflow.com/data/reference/rate-limits"
       },
       {
-        "title": "OAuth | Webflow Developer Documentation",
-        "url": "https://developers.webflow.com/data/reference/oauth-app"
-      },
-      {
-        "title": "Marketplace Guidelines | Webflow Developer Documentation",
-        "url": "https://developers.webflow.com/data/v2.0.0-beta/apps/docs/marketplace-guidelines"
-      },
-      {
-        "title": "Integrate Auth0 with Webflow | Quick connect guide",
-        "url": "https://university.webflow.com/integrations/auth0"
-      },
-      {
-        "title": "Working with EU Hosting | Webflow Developer Documentation",
-        "url": "https://developers.webflow.com/data/docs/working-with-eu-hosting"
+        "title": "Authentication | Webflow Developer Documentation",
+        "url": "https://developers.webflow.com/data/reference/authentication"
       }
     ],
-    "claimsTotal": 17,
-    "claimsSourced": 17,
+    "claimsTotal": 28,
+    "claimsSourced": 5,
     "log": [
-      "Identified Webflow (webflow.com). Official docs: webflow.com.",
-      "Searched webflow.com on 4 topics; reading 8 official pages.",
-      "Drafted the guide: 6 steps, 2 approvals, 5 scopes.",
+      "Searched the web and mapped developers.webflow.com and webflow.com: 40 candidate pages about OAuth.",
+      "Identified Webflow (webflow.com). Picked 6 official pages to read.",
+      "Read 6 official pages.",
+      "Answered 11 of 12 checklist questions with 30 quoted facts.",
+      "Difficulty by the fixed rules: Hard. Needs a provider review before launch and separate approval for sensitive scopes. Raised from Moderate: couldn't confirm whether it needs a paid plan or partner program to register.",
+      "Wrote the guide: 8 steps, 3 approvals, 14 scopes.",
       "Tested: Looked for an OpenID discovery document on webflow.com — None found.",
       "Tested: Requested webflow.com/oauth/authorize with an invalid client_id — Live.",
-      "Fact-check: 17 of 17 claims matched a quote on the cited page."
+      "Verifier: 23 claims only partly or not supported by the quote; marked Unverified.",
+      "Fact-check: 5 of 28 claims backed by a quote from an official page; 23 marked Unverified.",
+      "Used 6 AI calls for this guide."
     ]
   }
 }

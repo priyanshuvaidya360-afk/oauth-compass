@@ -2,134 +2,96 @@
   "id": "notion",
   "name": "Notion",
   "website": "notion.so",
-  "category": "Productivity",
+  "category": "Productivity / Note-taking",
   "icon": "notion",
   "status": "ok",
   "generated": true,
   "checkedAt": "Dec 6, 2026",
   "candidates": [],
-  "difficulty": "Easy",
-  "difficultyNote": "Easy because public connections work independently of Marketplace listings.",
-  "summary": "Notion OAuth is straightforward to build and test, as public integrations can be used via OAuth without a mandatory Marketplace listing. The timeline is dominated by the optional Marketplace review if you want public discovery, but the integration works immediately for any workspace once configured.",
+  "difficulty": "Moderate",
+  "difficultyNote": "Raised from Easy: couldn't confirm whether it needs separate approval for sensitive scopes.",
+  "summary": "Moderate: self‑serve registration with no required provider review, but scopes and redirect‑URI rules are unclear. The dominant timeline is the optional Marketplace listing review, which can take 5‑10 business days if you choose to list.",
   "testing": {
-    "effort": "30–60 minutes",
-    "note": "You can test immediately by creating a public integration and using the provided authorization URL."
+    "effort": "Moderate",
+    "note": "Testing with selected workspaces; each user must authorize individually"
   },
   "live": {
-    "effort": "No extra work",
-    "wait": "No review",
-    "note": "Public integrations can be used via their OAuth flow without being listed on the Marketplace.",
+    "effort": "Optional Marketplace listing submission",
+    "wait": "5-10 business days",
+    "note": "",
     "evidence": "Sourced",
     "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
-    "quote": "Public connections work independently of Marketplace listings."
+    "quote": "After submission, expect to hear back from our team within 5-10 business days via email."
   },
-  "startHere": "Go to the Notion Developer portal and create a new connection with the 'Public integration' type.",
+  "startHere": "Create an OAuth integration at https://app.notion.com/developers/connections",
+  "startToday": [],
   "flow": "Authorization code",
-  "pkce": "Required",
+  "pkce": "Not stated",
   "steps": [
     {
       "phase": "build",
-      "title": "Create Public Integration",
-      "detail": "In the Notion Developer portal, create a new connection and set the installation scope to 'Any workspace'.",
-      "who": "you",
-      "evidence": "Sourced",
-      "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
-      "quote": "Only public connections with an installation scope of Any workspace can be listed on the Marketplace."
-    },
-    {
-      "phase": "build",
-      "title": "Configure Capabilities",
-      "detail": "Select the specific capabilities your agent needs, such as reading content or updating databases.",
-      "who": "agent",
-      "evidence": "Sourced",
-      "source": "https://developers.notion.com/guides/get-started/getting-started",
-      "quote": "Choose the capabilities your app needs."
-    },
-    {
-      "phase": "build",
-      "title": "Implement OAuth Flow",
-      "detail": "Set up the authorization code exchange and implement PKCE as it is mandatory for secure clients.",
+      "title": "Exchange authorization code for tokens",
+      "detail": "Send the code to Notion's token endpoint https://api.notion.com/v1/oauth/token using HTTP Basic Authentication with client_id:client_secret. Notion returns access_token and refresh_token.",
       "who": "agent",
       "evidence": "Uncertain"
     },
     {
-      "phase": "launch",
-      "title": "Handle Page Selection",
-      "detail": "Ensure your app handles the user's selection of specific pages during the OAuth flow, as Notion uses a granular page picker.",
-      "who": "agent",
-      "evidence": "Sourced",
-      "source": "https://developers.notion.com/guides/get-started/getting-started",
-      "quote": "Each user selects pages in the OAuth page picker when authorizing the app."
+      "phase": "build",
+      "title": "Test with development workspace",
+      "detail": "The integration is installed in the creator's workspace; each user must complete the authorization flow individually. Only the selected workspaces (if scoped) can install.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Create public integration for any workspace (if needed)",
+      "detail": "If you want the integration available to any workspace, you must create it as a public integration with installation scope 'Any workspace' at creation; scope cannot be changed later, requiring a new integration.",
+      "who": "you",
+      "evidence": "Uncertain"
     },
     {
       "phase": "launch",
-      "title": "Optional Marketplace Submission",
-      "detail": "If you want discovery, submit your listing for review via the Marketplace listing dashboard.",
+      "title": "Optionally submit for Marketplace listing",
+      "detail": "Marketplace listing is optional; if submitted, expect review in 5‑10 business days. Review may reject for brand/trademark, quality, or baseline criteria.",
       "who": "you",
-      "evidence": "Sourced",
-      "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
-      "quote": "Submit your listing for review by the Notion team."
+      "evidence": "Uncertain"
     }
   ],
   "approval": [
     {
-      "name": "Marketplace review",
-      "status": "Not required",
-      "detail": "Listing on the Marketplace is optional for the OAuth flow to function.",
+      "name": "Marketplace listing",
+      "status": "May be required",
+      "detail": "Only if you want a public listing",
       "evidence": "Sourced",
       "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
-      "quote": "Listing on the Marketplace is optional and helps your connection reach a wider audience, but your connection can be used via its OAuth flow without being listed."
-    },
-    {
-      "name": "Enterprise Scope Approval",
-      "status": "May be required",
-      "detail": "Certain scopes like 'user' and 'permission-group' require contacting a Notion representative.",
-      "evidence": "Sourced",
-      "source": "https://developers.notion.com/reference/admin/scopes",
-      "quote": "If these scopes don’t appear in the organization console, contact your Notion representative."
+      "quote": "Do I need to list my public connection on the Marketplace? No. Public connections work independently of Marketplace listings. Listing on the Marketplace is optional and helps your connection reach a wider audience, but your connection can be used via its OAuth flow without being listed."
     }
   ],
-  "scopes": [
-    {
-      "name": "user",
-      "purpose": "Access user identity information; requires Enterprise eligibility.",
-      "sensitivity": "Not classified",
-      "evidence": "Sourced",
-      "quote": "user and permission-group scopes are available only to eligible Enterprise organizations."
-    },
-    {
-      "name": "permission-group:read",
-      "purpose": "Inspect groups or memberships.",
-      "sensitivity": "Not classified",
-      "evidence": "Sourced",
-      "quote": "Assign both scopes when a connection must inspect groups or memberships before changing them."
-    },
-    {
-      "name": "permission-group:write",
-      "purpose": "Modify groups or memberships.",
-      "sensitivity": "Not classified",
-      "evidence": "Uncertain"
-    }
-  ],
-  "scopesSource": "https://developers.notion.com/reference/admin/scopes",
+  "scopes": [],
   "blockers": [
     {
-      "title": "Permanent Installation Scope",
-      "fix": "Decide on 'Any workspace' (Public) vs 'Selected workspaces' (Internal) at creation; it cannot be changed later.",
-      "evidence": "Sourced",
-      "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
-      "quote": "Installation scope cannot be changed after creation."
+      "title": "OAuth integration scopes not documented",
+      "fix": "Consult Notion's capabilities reference or test with trial; unclear from provided facts.",
+      "evidence": "Uncertain"
     },
     {
-      "title": "Granular Content Access",
-      "fix": "Remind users that they must explicitly select pages in the picker; the token only accesses what they pick.",
-      "evidence": "Sourced",
-      "source": "https://developers.notion.com/guides/get-started/getting-started",
-      "quote": "Each user selects pages in the OAuth page picker when authorizing the app."
+      "title": "Redirect URI exact match rules not specified",
+      "fix": "Use HTTPS or localhost URIs; avoid custom patterns until docs clarify.",
+      "evidence": "Uncertain"
     },
     {
-      "title": "Development Workspace Lock",
-      "fix": "Ensure you are in the correct workspace before creating the connection, as the development workspace is fixed.",
+      "title": "Installation scope cannot be changed after creation",
+      "fix": "Create the integration as public with 'Any workspace' scope from the start; otherwise create a new integration.",
+      "evidence": "Uncertain"
+    },
+    {
+      "title": "Each user must authorize individually",
+      "fix": "Plan for per‑user authorization; cannot be automated at workspace level.",
+      "evidence": "Uncertain"
+    },
+    {
+      "title": "Optional Marketplace review may reject for brand/trademark issues",
+      "fix": "Ensure naming and branding comply with Notion guidelines; review best practices guide.",
       "evidence": "Uncertain"
     }
   ],
@@ -144,31 +106,24 @@
     {
       "title": "List your connection on the Notion Marketplace",
       "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"
-    },
-    {
-      "title": "Notion connections and personal access tokens",
-      "url": "https://developers.notion.com/guides/get-started/getting-started"
-    },
-    {
-      "title": "Scopes - Notion Docs",
-      "url": "https://developers.notion.com/reference/admin/scopes"
-    },
-    {
-      "title": "Create a Notion OAuth integration for selected workspaces",
-      "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
     }
   ],
   "uncertain": [
-    "The specific authorization endpoint URL is not explicitly listed in the text of the sources provided.",
-    "The exact review timeline for Marketplace listings is not published in the provided sources.",
-    "Whether refresh tokens are provided by default for all public integrations or require a specific scope."
+    "What are the exact OAuth integration scopes and their capabilities?",
+    "What is the access token lifetime and rate limits?",
+    "Are there any recent changes or deprecations to the OAuth flow?"
   ],
   "research": {
-    "model": "gemini-3-flash-preview",
+    "model": "Researcher nvidia/nemotron-3-ultra-550b-a55b:free · Writer google/gemma-4-31b-it:free · Verifier baidu/ernie-5.5-flash-preview:free",
+    "aiCalls": 6,
     "pagesRead": [
       {
-        "title": "OAuth - Notion Docs",
-        "url": "https://developers.notion.com/workers/guides/oauth"
+        "title": "Create a Notion OAuth integration for selected workspaces",
+        "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+      },
+      {
+        "title": "Notion API authorization",
+        "url": "https://developers.notion.com/guides/authorization/overview"
       },
       {
         "title": "Scopes - Notion Docs",
@@ -179,34 +134,27 @@
         "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"
       },
       {
-        "title": "Enterprise-managed authorization for Notion MCP",
-        "url": "https://developers.notion.com/guides/mcp/enterprise-managed-authorization"
+        "title": "OAuth - Notion Docs",
+        "url": "https://developers.notion.com/workers/guides/oauth"
       },
       {
-        "title": "Notion connections and personal access tokens",
-        "url": "https://developers.notion.com/guides/get-started/getting-started"
-      },
-      {
-        "title": "List your connection on the Notion Marketplace",
-        "url": "https://developers.notion.com/docs/publishing-integrations-to-notions-integration-gallery"
-      },
-      {
-        "title": "Build an MCP client that connects to Notion",
-        "url": "https://developers.notion.com/guides/mcp/build-mcp-client"
-      },
-      {
-        "title": "Create a Notion OAuth integration for selected workspaces",
-        "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        "title": "Authentication - Notion Docs",
+        "url": "https://developers.notion.com/reference/authentication"
       }
     ],
-    "claimsTotal": 14,
-    "claimsSourced": 11,
+    "claimsTotal": 11,
+    "claimsSourced": 2,
     "log": [
-      "Identified Notion (notion.so). Official docs: developers.notion.com, notion.so.",
-      "Searched developers.notion.com, notion.so on 4 topics; reading 8 official pages.",
-      "Drafted the guide: 5 steps, 2 approvals, 3 scopes.",
+      "Searched the web and mapped developers.notion.com and notion.com: 40 candidate pages about OAuth.",
+      "Identified Notion (notion.so). Picked 6 official pages to read.",
+      "Read 6 official pages.",
+      "Answered 10 of 12 checklist questions with 22 quoted facts; dropped 1 whose quote wasn’t on the page.",
+      "Difficulty by the fixed rules: Moderate. Self-serve registration, and no required review was found before users can connect. Raised from Easy: couldn't confirm whether it needs separate approval for sensitive scopes.",
+      "Wrote the guide: 4 steps, 1 approvals, 0 scopes.",
       "Tested: Looked for an OpenID discovery document on notion.so — None found.",
-      "Fact-check: 11 of 14 claims matched a quote on the cited page; 3 marked Unverified."
+      "Verifier: 9 claims only partly or not supported by the quote; marked Unverified.",
+      "Fact-check: 2 of 11 claims backed by a quote from an official page; 9 marked Unverified.",
+      "Used 6 AI calls for this guide."
     ]
   }
 }

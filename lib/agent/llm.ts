@@ -20,12 +20,21 @@ export class AiUnavailable extends Error {
 
 /** Plain-language reason for a failed call. */
 function reason(status: number, msg: string): string {
+  if (/upstream/i.test(msg)) return "this free model is busy at its provider right now (shared pool, not your limit)";
   if (status === 429 || /rate.?limit/i.test(msg)) return "free AI limit reached (50 a day, 20 a minute)";
   if (status === 401) return "the OpenRouter key was rejected";
   if (status === 402) return "the OpenRouter balance is below zero";
   if (/data policy|privacy/i.test(msg)) return "blocked by OpenRouter privacy settings";
   if (status === 404) return "model not found";
   return msg || `error ${status}`;
+}
+
+/** AI_DEBUG=1: save each raw reply to .debug/ (git-ignored) to see what a model actually returned. */
+async function debugDump(name: string, model: string, message: unknown) {
+  const { mkdir, writeFile } = await import("node:fs/promises");
+  await mkdir(".debug", { recursive: true });
+  const file = `.debug/${Date.now()}-${name}-${model.replace(/[^a-z0-9.-]+/gi, "_")}.json`;
+  await writeFile(file, JSON.stringify(message, null, 2));
 }
 
 /** Pull a JSON object out of a reply: a tool call's arguments, or JSON written in the text. */
@@ -67,13 +76,14 @@ async function callOnce<T>(model: string, role: Role, user: string, name: string
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
   const body = (await res.json().catch(() => ({}))) as {
-    error?: { message?: string };
+    error?: { message?: string; metadata?: { raw?: unknown } };
     model?: string;
     choices?: { message?: { content?: string | null; tool_calls?: { function?: { arguments?: string } }[] } }[];
   };
-  if (!res.ok || body.error) throw new Error(reason(res.status, body.error?.message ?? ""));
+  if (!res.ok || body.error) throw new Error(reason(res.status, `${body.error?.message ?? ""} ${String(body.error?.metadata?.raw ?? "")}`.trim()));
   const message = body.choices?.[0]?.message;
   if (!message) throw new Error("the model returned no answer");
+  if (process.env.AI_DEBUG) await debugDump(name, model, message);
   const parsed = schema.safeParse(extractJson(message));
   if (!parsed.success) throw new Error(`the answer didn't match the format (${parsed.error.issues[0]?.message})`);
   return { out: parsed.data, model: body.model ?? model };

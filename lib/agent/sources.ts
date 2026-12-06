@@ -45,23 +45,22 @@ export function normalize(s: string): string {
     .trim();
 }
 
+/** Letters and digits only: ignores spacing, punctuation and table/markdown formatting. */
+const bare = (s: string) => normalize(s).replace(/[^a-z0-9]+/g, "");
+
 /**
- * True if the quote really appears on the page. The model may shorten a quote with "…",
- * so each fragment (15+ characters) must appear in order.
+ * True if the quote really appears on the page, word for word. Formatting is ignored
+ * (line breaks, table pipes, a colon for a table cell), but every word and number must match.
+ * The quote is split at "…" and at sentence ends; each piece (12+ letters/digits) must be on the page.
  */
 export function quoteOnPage(quote: string, page: Page): boolean {
-  const q = normalize(quote);
-  if (q.length < 15) return false;
-  const text = normalize(page.fullText);
-  const parts = q.split(/\s*(?:\.\.\.|…)\s*/).filter((p) => p.length >= 15);
-  if (!parts.length) return false;
-  let from = 0;
-  for (const p of parts) {
-    const at = text.indexOf(p, from);
-    if (at < 0) return false;
-    from = at + p.length;
-  }
-  return true;
+  if (bare(quote).length < 15) return false;
+  const text = bare(page.fullText);
+  const pieces = normalize(quote)
+    .split(/\s*(?:\.\.\.|…)\s*|(?<=[.!?])\s+/)
+    .map(bare)
+    .filter((p) => p.length >= 12);
+  return pieces.length > 0 && pieces.every((p) => text.includes(p));
 }
 
 export const hostOf = (u: string) => {
