@@ -5,8 +5,9 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheTag } from "next/cache";
 import { Guide } from "./schema";
+import { GUIDES_DIR } from "./store";
 
-const DIR = path.join(process.cwd(), "data", "guides");
+const DIR = GUIDES_DIR;
 const RANK = { Easy: 1, Moderate: 2, Hard: 3 } as const;
 
 /** All valid guides, easiest first. Files that fail the schema are skipped with a warning. */

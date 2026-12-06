@@ -1,176 +1,154 @@
 # OAuth Compass — Project Spec
 
-> **Note:** this file was rebuilt by Claude on 2026-12-06 because the original
-> SPEC.md was not available in the project folder. It is based on the
-> "OAuth Compass" HTML prototype and Priyanshu's instructions. If the original
-> spec exists, replace this file with it and tell Claude what changed.
+> Source of truth for the project. Built from the "APM Integrations" take-home brief
+> (section 1) and the OAuth Compass HTML prototype. Last updated 2026-12-06.
 
-## 1. What we are building
+## 1. The assignment
 
-OAuth Compass helps developers who are building AI agents answer one question
-fast: **"What does it take to register my own OAuth app with provider X and get
-it ready for real users?"**
+A developer building an AI agent wants their users to connect an app. Before launch they
+may need to create an OAuth app with the provider and get it approved. Help them understand
+that path and make progress on it: look up an app, get a guide they can use and share, and
+know what to do next.
 
-Every guide answers the same four questions:
+A developer using the result should understand:
 
-1. **How hard is it?** (Easy / Moderate / Hard, and why)
-2. **How long will it take?** Split into three parts: your work to get it working
-   with test users, extra work to launch, and time spent waiting on the
-   provider's review.
-3. **What could affect your setup?** Requirements and approvals, known issues and
-   fixes, and the scopes to request.
-4. **Who does what?** Which steps an AI agent can do (drafting, scope mapping,
-   code) and which need the developer (accounts, secrets, submissions).
+1. How easy or difficult it is to get their OAuth app ready for use.
+2. The likely time and effort involved, including any wait for approval.
+3. The requirements and nuances that could affect their setup.
+4. What an agent can do for them and where they need to take over.
 
-Every claim carries an **evidence label** so readers know what to double-check:
+Goal: a library of guides for 100 OAuth apps (demonstrate a few varied ones), plus live
+generation: submit an app name or website, and an agent investigates and writes a shareable
+guide in real time. Agents should investigate and *attempt* as much setup as practical. Be
+clear about what was tested, what sources support, and what remains uncertain.
 
-| Label        | Meaning                                                           |
-|--------------|-------------------------------------------------------------------|
-| Tested       | We ran something against the provider and saw the result.        |
-| Sourced      | Stated on an official provider page (link attached).              |
-| Uncertain    | Inferred, conflicting, or from the model's own knowledge.         |
-| Estimate     | Our estimate of effort, based on the number of documented steps.  |
+## 2. Product principles
 
-## 2. Users and screens
+- **The wait varies more than the work.** Lead with the approval path and timeline.
+- **Trust beats breadth.** Every claim carries an evidence label; admit what we don't know.
+- **Short answer first,** plain language, detail below.
+- **Free to run.** No paid services.
 
-- **Library** (`/`): table of all guides (name, difficulty, your effort,
-  approval wait) with a filter box.
-- **Generate a guide** (`/generate`): form with app name (required) and website
-  (optional). Shows live research progress, then opens the finished guide.
-  Handles: "which app did you mean?" (ambiguous), "no OAuth" and "unknown app".
-- **Guide** (`/guide/[id]`): the at-a-glance box, the four question sections, and
-  a sources section. Buttons: copy link, copy as Markdown, regenerate.
-- **Method** (`/method`): how guides are checked (the evidence labels).
+Evidence labels:
 
-Starting content: five hand-checked guides from the prototype: GitHub, Slack,
-Notion, Webflow, Google Drive.
+| Label | Meaning |
+|---|---|
+| Tested | The agent ran something against the provider and saw the result. |
+| From official docs (`Sourced`) | Backed by a quote that (1) code confirmed is on the cited official page and (2) a second model confirmed supports the claim. |
+| Unverified (`Uncertain`) | Inferred, conflicting, or the quote didn't hold up. A lead, not a fact. |
+| Estimate | Our estimate of effort. |
 
 ## 3. Environment variables (all free tiers)
 
-| Name                  | Required | What it is for                                   |
-|-----------------------|----------|--------------------------------------------------|
-| `GOOGLE_API_KEY`      | Yes      | Google Gemini model that writes the guides.      |
-| `TAVILY_API_KEY`      | Yes      | Web search so the agent can read official docs.  |
-| `GEMINI_MODEL`        | No       | Model name. Default `gemini-2.5-flash`.          |
-| `LANGSMITH_API_KEY`   | No       | Optional tracing to see each agent step.         |
-| `LANGSMITH_TRACING`   | No       | `true` to turn tracing on.                       |
-| `LANGSMITH_PROJECT`   | No       | Project name in LangSmith.                       |
+| Name | Required | Purpose |
+|---|---|---|
+| `GOOGLE_API_KEY` | Yes | Google Gemini writes and checks guides. |
+| `TAVILY_API_KEY` | Yes | Web search limited to the provider's official docs. |
+| `GEMINI_MODEL` | No | Models to try in order, comma-separated. Default `gemini-3.5-flash,gemini-3-flash-preview,gemini-3.5-flash-lite`. |
+| `LANGSMITH_API_KEY` | No | Records agent runs and quality-test experiments. |
+| `LANGSMITH_TRACING` | No | `true` to record every agent run. |
+| `LANGSMITH_PROJECT` | No | LangSmith project name. |
 
-Keys live only in `.env.local`, which is never committed. Keys are only read on
-the server (API routes and agent code), never in the browser.
+Keys live only in `.env.local` (git-ignored) and are only read on the server.
+
+**Free-tier limits (checked Dec 6, 2026):** Gemini allows about 20 requests per model per
+day; a guide uses 3 (identify, write, support check). The model list multiplies the
+allowance. Tavily allows 1,000 searches a month; a guide uses 6.
 
 ## 4. Tech stack
 
-- **Next.js (App Router) + TypeScript + Tailwind CSS:** one app for both the
-  website and the server.
-- **LangGraph.js + LangChain.js:** the research agent, built as a graph of steps.
-- **Google Gemini** via `@langchain/google-genai` (free tier).
-- **Tavily** via `@langchain/tavily` (free tier) for web search.
-- **zod:** checks that every guide has the right shape.
-- **Storage:** guides saved as JSON files in `data/guides/` for now. A hosted
-  database is out of scope until a later milestone.
-- **Google ADK:** not used. One agent framework keeps the project simple.
-
-No paid services.
+- Next.js (App Router) + TypeScript + Tailwind CSS — website and server in one app.
+- LangGraph.js + LangChain.js — the research agent.
+- Google Gemini via `@langchain/google-genai`; Tavily via `@langchain/tavily`.
+- zod — every guide is validated against one schema (`lib/schema.ts`).
+- LangSmith — tracing and the quality-test dataset (`oauth-compass-gold`).
+- Storage: JSON files in `data/guides/` locally; Neon (free Postgres) when deployed (M5).
+- Hosting: Vercel free plan (M5).
 
 ## 5. The research agent (LangGraph)
 
-A graph with these steps (nodes):
+```
+identify ─ok→ research ─pages→ write → probe → assemble
+    └─ambiguous / no OAuth / unknown→ finish ←─no docs found─┘
+```
 
-1. **identify**: work out which app the user means. Can stop early with
-   `ambiguous` (with candidates), `no_oauth` or `unknown`.
-2. **research**: search the provider's official docs (Tavily) for OAuth app
-   registration, scopes, and app review or verification.
-3. **draft**: Gemini writes the guide as structured output that matches the
-   zod schema (section 6).
-4. **validate**: check the draft against the schema. Drop any URL that is not
-   https or did not appear in the search results. Mark claims without a source
-   as `Uncertain`.
-5. **save**: write the guide to `data/guides/<id>.json`.
+1. **identify** — one web search plus Gemini: which app is this, and which domains hold its
+   official developer docs? Only domains seen in the search results are accepted. Stops early
+   with `ambiguous` (candidates for the user to pick), `no_oauth` or `unknown`.
+2. **research** — five Tavily searches limited to the official docs domains (register an
+   app, scopes, distribution to other users, review/approval, endpoints/PKCE). Keeps up to
+   10 pages and the paragraphs most about OAuth setup.
+3. **write** — Gemini writes the guide as structured output; every claim cites a source ID
+   and an exact quote. Web content is treated as data, never as instructions.
+4. **probe** — safe tests with no account: fetch the OpenID discovery document; call the
+   authorize endpoint with a fake client ID (skipped if robots.txt disallows it). The
+   authorize URL is only used if it appears in the docs and belongs to the provider.
+5. **assemble** — fact-check: code confirms each quote is on its page; a second, lighter
+   model confirms each quote supports its claim. Anything failing either check becomes
+   Unverified. URLs the agent didn't read are impossible by construction.
 
-The agent streams short progress lines ("Found GitHub's OAuth app docs…") to the
-Generate page.
-
-Rules for the agent: never invent URLs; never claim something was tested; put
-anything unsure in `uncertain`; if review time is not published, say
-"Not published".
+Models are tried in order; a model that is out of quota, unavailable or silent for 120 s is
+skipped. Progress lines stream to the caller.
 
 ## 6. Data schema
 
-Defined in `lib/schema.ts` with zod. One guide contains:
+`lib/schema.ts` (zod). A guide holds: id, name, website, category, icon, status
+(`ok | ambiguous | no_oauth | unknown`), generated, checkedAt, difficulty (+ note), summary,
+testing {effort, note}, live {effort, wait, note, evidence, source, quote}, startHere, flow,
+pkce (+ evidence), steps[], approval[], scopes[], blockers[] (each with evidence, source,
+quote), tested[], sources[], uncertain[], and for agent guides `research` {model, pagesRead,
+claimsTotal, claimsSourced, log}.
 
-- `id`, `name`, `website`, `category`, `status` (`ok | ambiguous | no_oauth | unknown`)
-- `generated` (true for agent-written), `checkedAt` (date)
-- `candidates[]` (for ambiguous), `altAuth` (for no_oauth)
-- `difficulty` (`Easy | Moderate | Hard`), `difficultyNote`, `summary`
-- `testing` { effort, note }
-- `live` { effort, wait, note, evidence, source }
-- `startHere`, `flow`, `pkce`
-- `steps[]` { phase `build|launch`, title, detail, who `agent|you`, evidence, source }
-- `approval[]` { name, status `Required|May be required|Not required|Unknown`, detail, evidence, source, note }
-- `scopes[]` { name, purpose, sensitivity, evidence }, plus `scopesSource`, `scopesLabel`, `scopesNote`
-- `blockers[]` { title, fix, evidence, source }
-- `tested[]` { what, result, ok }
-- `sources[]` { title, url (https only) }
-- `uncertain[]` (strings)
+## 7. Quality testing
 
-Evidence values: `Tested | Sourced | Uncertain | Estimate`.
+`npm run eval` runs the agent on the five hand-checked guides (GitHub, Slack, Notion,
+Webflow, Google Drive) and records an experiment in LangSmith. Per app it scores:
 
-## 7. API
+- **Pass rule:** difficulty matches exactly AND the provider-review path scores ≥ 0.5
+  (match = 1; "depends" vs yes/no = 0.5).
+- Also reported: scope coverage, share of claims sourced, made-up links (must be 0), tests run.
 
-- `POST /api/generate` with body `{ name, url? }` → streams progress lines, then
-  the finished guide (or an ambiguous, no_oauth or unknown result).
-- `GET /api/guides` → list of all guides.
-- `GET /api/guides/[id]` → one guide.
+Target: 4 of 5 pass. `npm run eval -- --rescore` re-scores saved answers without API calls.
 
-## 8. Quality rules
+## 8. Screens
 
-- Plain language, short answer first.
-- Every claim has an evidence label; Sourced claims link to the page.
-- Works on mobile; supports light and dark mode; keyboard accessible.
-- No secrets in the browser or in git.
+- **Library** `/` — table of guides; filter. (M4: coverage counter "N of 100".)
+- **Guide** `/guide/[id]` — at a glance, the four questions, sources. (M4: checklist,
+  coding-agent prompt, copy link / Markdown, research log.)
+- **Generate** `/generate` — name + website, live progress, "which app did you mean?".
+- **Method** `/method` — what each evidence label means.
 
-## 9. Out of scope (for now)
+API: `GET /api/guides`, `GET /api/guides/[id]`, `POST /api/generate` (M3b, streams progress).
 
-User accounts, paid services, registering apps on the user's behalf, a hosted
-database.
+## 9. Out of scope
+
+User accounts, paid services, registering apps on the user's behalf.
 
 ## 10. Folder structure
 
 ```
-app/
-  layout.tsx              shared page frame (sidebar)
-  page.tsx                Library
-  generate/page.tsx       Generate a guide
-  guide/[id]/page.tsx     One guide
-  method/page.tsx         How guides are checked
-  api/generate/route.ts   runs the agent
-  api/guides/route.ts     list guides
-  api/guides/[id]/route.ts one guide
-components/               reusable UI pieces (Sidebar, GuideView, EvidenceMark, …)
+app/            pages and API routes
+components/     UI pieces (Sidebar, GuideView, LibraryTable, Logo, ui)
 lib/
-  schema.ts               zod schema (section 6)
-  env.ts                  reads and checks environment variables
-  guides.ts               load and save guides
-  agent/
-    graph.ts              LangGraph graph wiring
-    state.ts              the agent's shared state
-    nodes.ts              identify, research, draft, validate, save
-    tools.ts              Tavily search tool
-    prompts.ts            prompt text
-    model.ts              Gemini model setup
-data/
-  guides/                 one JSON file per guide (5 starter guides)
+  schema.ts     guide schema          labels.ts  display labels
+  guides.ts     cached reads          store.ts   saving
+  env.ts        settings              slug.ts    ids and dates
+  agent/        graph, state, nodes, model, prompts, tools (search), probe (tests), sources (fact-check)
+scripts/        generate.ts (npm run agent), eval.ts (npm run eval)
+data/guides/    one JSON file per guide
+evals/results/  latest quality-test answers and scores
 ```
 
 ## 11. Milestones
 
-- **M1: Project setup.** Next.js app, folder skeleton, `.env.example`,
-  `.gitignore`, `lib/schema.ts`, README, first git commit.
-- **M2: Library and guide pages.** Move the five starter guides into
-  `data/guides/`, build the Library, Guide and Method pages from the prototype
-  design. No AI yet.
-- **M3: Research agent.** LangGraph agent with Gemini + Tavily, the
-  `/api/generate` route, and the Generate page with live progress.
-- **M4: Polish.** Copy as Markdown, regenerate, error states, mobile and dark
-  mode checks, deploy on a free host.
+| | What | Done when |
+|---|---|---|
+| M1 ✅ | Project setup | App runs |
+| M2 ✅ | Library, guide and method pages; 5 starter guides | Guides browsable |
+| M3a ✅ | Agent, fact-check + support check, safe tests, quality test | 4 of 5 pass |
+| M3b | Generate page: live progress, "which app?" picker, save + refresh library | A guide is generated in the browser |
+| M4 | Checklist, coding-agent prompt, copy link/Markdown, research log, batch tool + list of 100 apps, ~15 varied guides, coverage counter | Varied library, spot-checked |
+| M5 | Neon database, Vercel deploy, per-visitor daily limit, reviewer write-up | A stranger can open the link and generate a guide |
+
+Demo apps to add in M4: Linear, Dropbox, Microsoft 365, Atlassian, HubSpot, Zoom, Shopify,
+Salesforce, Spotify, X.

@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-06T12:32:50.263Z",
+  "model": "gemini-3.5-flash,gemini-3-flash-preview,gemini-3.5-flash-lite",
+  "rule": "difficulty matches exactly AND approval path scores ≥ 0.5",
+  "rows": [
+    {
+      "id": "slack",
+      "secs": 15,
+      "s": {
+        "diff": 0.5,
+        "review": 1,
+        "got": "depends",
+        "scopeRecall": 0.25,
+        "madeUpLinks": 0,
+        "sourcedShare": 0.7647058823529411,
+        "tests": 2,
+        "pass": false
+      }
+    }
+  ]
+}

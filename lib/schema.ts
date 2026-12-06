@@ -32,6 +32,8 @@ export const Step = z.object({
   who: z.enum(["agent", "you"]),
   evidence: Evidence.default("Uncertain"),
   source: HttpsUrl.optional(),
+  /** Exact sentence from the source page that supports this claim (agent-written guides). */
+  quote: text(400).optional(),
 });
 
 export const Approval = z.object({
@@ -40,6 +42,8 @@ export const Approval = z.object({
   detail: text(),
   evidence: Evidence.default("Uncertain"),
   source: HttpsUrl.optional(),
+  /** Exact sentence from the source page that supports this claim (agent-written guides). */
+  quote: text(400).optional(),
   note: text(300).optional(),
 });
 
@@ -48,6 +52,8 @@ export const Scope = z.object({
   purpose: text(300),
   sensitivity: text(160),
   evidence: Evidence.default("Uncertain"),
+  /** Exact sentence from the source page that supports this claim (agent-written guides). */
+  quote: text(400).optional(),
 });
 
 export const Blocker = z.object({
@@ -55,6 +61,8 @@ export const Blocker = z.object({
   fix: text(),
   evidence: Evidence.default("Uncertain"),
   source: HttpsUrl.optional(),
+  /** Exact sentence from the source page that supports this claim (agent-written guides). */
+  quote: text(400).optional(),
 });
 
 export const TestResult = z.object({
@@ -93,6 +101,7 @@ export const Guide = z.object({
     note: text(),
     evidence: Evidence.default("Uncertain"),
     source: HttpsUrl.optional(),
+    quote: text(400).optional(),
   }),
 
   startHere: text(),
@@ -110,6 +119,17 @@ export const Guide = z.object({
   tested: z.array(TestResult).default([]),
   sources: z.array(Source).max(12).default([]),
   uncertain: z.array(text(300)).max(10).default([]),
+
+  /** How an agent-written guide was researched (shown as the research log). */
+  research: z
+    .object({
+      model: text(60),
+      pagesRead: z.array(Source).max(20).default([]),
+      claimsTotal: z.number().int().min(0),
+      claimsSourced: z.number().int().min(0),
+      log: z.array(text(300)).max(30).default([]),
+    })
+    .optional(),
 });
 
 export type Guide = z.infer<typeof Guide>;

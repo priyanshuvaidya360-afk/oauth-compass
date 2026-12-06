@@ -25,10 +25,25 @@ Then open http://localhost:3000.
 
 `.env.local` is ignored by git, so your keys are never committed.
 
+## Research agent (terminal)
+
+```bash
+npm run agent -- "Linear" linear.app          # research an app and print a summary
+npm run agent -- "Linear" linear.app --save   # …and save it to data/guides/
+npm run eval                                  # quality test on the 5 hand-checked guides
+npm run eval -- --rescore                     # re-score the last answers, no API calls
+```
+
+Free-tier note: Gemini allows about 20 requests per model per day and a guide uses 3, so the
+agent tries several models in order (see `GEMINI_MODEL` in `.env.example`). A full quality
+test uses 15 requests.
+
 ## Folder map
 
 - `app/`: pages and API routes
 - `components/`: reusable UI pieces
 - `lib/schema.ts`: the shape every guide must have
 - `lib/agent/`: the LangGraph research agent
+- `scripts/`: terminal commands for the agent and the quality test
+- `evals/results/`: the latest quality-test answers
 - `data/guides/`: saved guides (JSON)

@@ -1,0 +1,254 @@
+{
+  "id": "slack",
+  "name": "Slack",
+  "website": "slack.com",
+  "category": "Communication",
+  "icon": "slack",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 6, 2026",
+  "candidates": [],
+  "difficulty": "Moderate",
+  "difficultyNote": "Easy for unlisted distribution; Hard if you require Marketplace visibility or restricted scopes.",
+  "summary": "Slack's OAuth setup is relatively straightforward for internal or unlisted use, but becomes significantly harder if you want to be listed in the Marketplace. The timeline is dominated by a requirement to have 10 active workspaces before you can even submit for a formal Marketplace review.",
+  "testing": {
+    "effort": "30–60 minutes",
+    "note": "You can test immediately on your own development workspace without any review."
+  },
+  "live": {
+    "effort": "+2–4 hours",
+    "wait": "Not published",
+    "note": "Marketplace review time is not specified, but you must first reach 10 active workspaces.",
+    "evidence": "Sourced",
+    "source": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+    "quote": "Your app has been installed on 10 or more active workspaces and the service has been tested on those workspaces in accordance with the above bullet."
+  },
+  "startHere": "Create a new Slack app at api.slack.com/apps and configure your Redirect URLs under OAuth & Permissions.",
+  "flow": "Authorization code",
+  "pkce": "S256 not listed",
+  "pkceEvidence": "Tested",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create Slack App",
+      "detail": "Register your app on the Slack API dashboard to get your Client ID and Client Secret.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Configure Scopes",
+      "detail": "Select granular bot or user scopes based on the API methods your agent will call.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "quote": "The easiest way to find a minimum set of scopes is to list which API methods your app uses."
+    },
+    {
+      "phase": "build",
+      "title": "Implement OAuth Flow",
+      "detail": "Build the redirect to Slack's authorize URL and the exchange for an access token at the token endpoint.",
+      "who": "agent",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "launch",
+      "title": "Enable Public Distribution",
+      "detail": "Navigate to Manage Distribution and activate public distribution to allow users outside your workspace to install.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/reference/methods/admin.conversations.convertToPublic",
+      "quote": "Then click the green Activate Public Distribution button."
+    },
+    {
+      "phase": "launch",
+      "title": "Reach 10 Workspaces",
+      "detail": "Before applying for the Marketplace, you must have your app active on at least 10 workspaces for 28 days.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "quote": "An active workspace is a workspace that has been used in the past 28 days."
+    },
+    {
+      "phase": "launch",
+      "title": "Submit for Review",
+      "detail": "If you want to be listed in the Marketplace, submit your app for a functional and security review.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "quote": "We can only review and approve scopes and functionality that are already available within your app (that we can test or see comprehensive demos for)."
+    }
+  ],
+  "approval": [
+    {
+      "name": "Public Distribution Activation",
+      "status": "Required",
+      "detail": "Necessary to allow any user outside your own development workspace to install the app.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/reference/methods/admin.conversations.convertToPublic",
+      "quote": "Then click the green Activate Public Distribution button."
+    },
+    {
+      "name": "Slack Marketplace Review",
+      "status": "May be required",
+      "detail": "Only required if you want your app to be discoverable in the Slack App Directory.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "quote": "Please note: apps that do not meet this requirement will be blocked from submitting to the Marketplace (this does not apply to security & compliance partners working with our Discovery API)."
+    },
+    {
+      "name": "Workspace Admin Approval",
+      "status": "May be required",
+      "detail": "Individual Slack workspace admins may require a manual review before their users can install your app.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/app-management/distribution",
+      "quote": "Workspaces can also enable admin approval requirements so that users can't directly install apps, but can request installation via a guided interface."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "identify",
+      "purpose": "Confirm user identity.",
+      "sensitivity": "Not classified",
+      "evidence": "Sourced",
+      "quote": "Allows applications to confirm your identity."
+    },
+    {
+      "name": "chat:write",
+      "purpose": "Send messages as the bot.",
+      "sensitivity": "Narrow",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "admin",
+      "purpose": "Perform administrative actions; requires the authorizing user to be an admin.",
+      "sensitivity": "Restricted",
+      "evidence": "Sourced",
+      "quote": "Allows applications to perform administrative actions, requires the authed user to be an admin."
+    },
+    {
+      "name": "client",
+      "purpose": "Connect as a full client and post on behalf of users.",
+      "sensitivity": "Restricted",
+      "evidence": "Sourced",
+      "quote": "Allows applications to connect to slack as a client, and post messages on behalf of the user."
+    }
+  ],
+  "scopesSource": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes",
+  "blockers": [
+    {
+      "title": "Invalid Scope Combinations",
+      "fix": "Do not request 'bot' and 'client' scopes together as they are incompatible.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes",
+      "quote": "For instance, you cannot request both the bot scope and the client scope."
+    },
+    {
+      "title": "Restricted Scopes Block Marketplace",
+      "fix": "Avoid using scopes like admin.* or search:read if you intend to list in the Marketplace.",
+      "evidence": "Uncertain"
+    },
+    {
+      "title": "PKCE and Custom URI Schemes",
+      "fix": "If using a custom URI scheme for a mobile/desktop app, PKCE is mandatory.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/authentication/using-pkce",
+      "quote": "We will reject any custom URI schemes if PKCE parameters are not used."
+    }
+  ],
+  "tested": [
+    {
+      "what": "Fetched slack.com/.well-known/openid-configuration",
+      "result": "Live. Authorization endpoint slack.com/openid/connect/authorize, token endpoint slack.com/api/openid.connect.token; PKCE methods: not listed. (These are the OpenID Connect sign-in endpoints; an app-install flow can use different ones.)",
+      "ok": true
+    },
+    {
+      "what": "Requested slack.com/oauth/v2/authorize with an invalid client_id",
+      "result": "Not tested — the site’s robots.txt asks automated clients not to request this page.",
+      "ok": false
+    }
+  ],
+  "sources": [
+    {
+      "title": "Slack Marketplace review process | Slack Developer Docs",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+    },
+    {
+      "title": "admin.conversations.convertToPublic method | Slack Developer Docs",
+      "url": "https://docs.slack.dev/reference/methods/admin.conversations.convertToPublic"
+    },
+    {
+      "title": "App lifecycle & distribution | Slack Developer Docs",
+      "url": "https://docs.slack.dev/app-management/distribution"
+    },
+    {
+      "title": "Legacy OAuth scopes | Slack Developer Docs",
+      "url": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes"
+    },
+    {
+      "title": "Using PKCE | Slack Developer Docs",
+      "url": "https://docs.slack.dev/authentication/using-pkce"
+    }
+  ],
+  "uncertain": [
+    "The exact duration of the Marketplace functional review once the 10-workspace threshold is met.",
+    "Whether 'Narrow' scopes are subject to the same level of scrutiny as 'Sensitive' scopes during unlisted distribution.",
+    "The specific 'Channel Management' role requirements for non-Enterprise workspace installs."
+  ],
+  "research": {
+    "model": "gemini-3-flash-preview",
+    "pagesRead": [
+      {
+        "title": "Connecting an MCP server to the Slackbot MCP Client | Slack Developer Docs",
+        "url": "https://docs.slack.dev/ai/slackbot-mcp-client"
+      },
+      {
+        "title": "Legacy OAuth scopes | Slack Developer Docs",
+        "url": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes"
+      },
+      {
+        "title": "App lifecycle & distribution | Slack Developer Docs",
+        "url": "https://docs.slack.dev/app-management/distribution"
+      },
+      {
+        "title": "Slack Marketplace review process | Slack Developer Docs",
+        "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+      },
+      {
+        "title": "Using PKCE | Slack Developer Docs",
+        "url": "https://docs.slack.dev/authentication/using-pkce"
+      },
+      {
+        "title": "Legacy authentication | Slack Developer Docs",
+        "url": "https://docs.slack.dev/legacy/legacy-authentication"
+      },
+      {
+        "title": "Scopes | Slack Developer Docs",
+        "url": "https://docs.slack.dev/reference/scopes"
+      },
+      {
+        "title": "admin.conversations.convertToPublic method | Slack Developer Docs",
+        "url": "https://docs.slack.dev/reference/methods/admin.conversations.convertToPublic"
+      },
+      {
+        "title": "GovSlack | Slack Developer Docs",
+        "url": "https://docs.slack.dev/govslack"
+      },
+      {
+        "title": "Integrating with services requiring external authentication | Slack Developer Docs",
+        "url": "https://docs.slack.dev/tools/deno-slack-sdk/guides/integrating-with-services-requiring-external-authentication"
+      }
+    ],
+    "claimsTotal": 17,
+    "claimsSourced": 13,
+    "log": [
+      "Identified Slack (slack.com). Official docs: api.slack.com, docs.slack.dev, api.slack-gov.com.",
+      "Searched api.slack.com, docs.slack.dev, api.slack-gov.com on 5 topics; reading 10 official pages.",
+      "Drafted the guide: 6 steps, 3 approvals, 4 scopes.",
+      "Tested: Fetched slack.com/.well-known/openid-configuration — Live.",
+      "Tested: Requested slack.com/oauth/v2/authorize with an invalid client_id — Not tested — the site’s robots.txt asks automated clients not to request this page.",
+      "Support check: 2 quotes didn’t back the claim; marked Unverified.",
+      "Fact-check: 13 of 17 claims backed by a quote from the cited page; 4 marked Unverified."
+    ]
+  }
+}

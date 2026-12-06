@@ -1,0 +1,265 @@
+{
+  "id": "google-drive",
+  "name": "Google Drive",
+  "website": "drive.google.com",
+  "category": "Cloud storage",
+  "icon": "googledrive",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 6, 2026",
+  "candidates": [],
+  "difficulty": "Hard",
+  "difficultyNote": "Moderate if drive.file covers you",
+  "summary": "Integrating Google Drive is hard because most useful scopes are classified as 'Sensitive' or 'Restricted', requiring a formal verification process. The timeline is dominated by this verification and potential security assessments if broad access is needed.",
+  "testing": {
+    "effort": "30–60 minutes",
+    "note": "You can test with up to 100 users before verification, but they will see an 'unverified app' warning."
+  },
+  "live": {
+    "effort": "+2–5 hours",
+    "wait": "Not published",
+    "note": "Verification time varies significantly based on scope sensitivity and response quality.",
+    "evidence": "Sourced",
+    "source": "https://developers.google.com/identity/protocols/oauth2/scopes",
+    "quote": "Public applications using scopes that access user data must complete a verification process."
+  },
+  "startHere": "Create a project in the Google Cloud Console and configure your OAuth consent screen.",
+  "flow": "Authorization code",
+  "pkce": "Supported (S256)",
+  "pkceEvidence": "Tested",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Enable Drive API",
+      "detail": "Enable the Google Drive API in your Google Cloud Console project.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Configure Consent Screen",
+      "detail": "Set up the OAuth consent screen with your app name, logo, and support email.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+      "quote": "In the Google Cloud console, you must declare the scopes your app needs in its OAuth consent screen configuration."
+    },
+    {
+      "phase": "build",
+      "title": "Create Credentials",
+      "detail": "Generate an OAuth 2.0 Client ID and Secret for a Web Application.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/web-server",
+      "quote": "To get these credentials (CLIENT_ID CLIENT_SECRET) and for your application, visit https://console.cloud.google.com/apis/credentials."
+    },
+    {
+      "phase": "build",
+      "title": "Implement PKCE",
+      "detail": "Use PKCE to secure the authorization code exchange, especially for agentic flows.",
+      "who": "agent",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "launch",
+      "title": "Submit for Verification",
+      "detail": "If using sensitive or restricted scopes, submit your app for Google's OAuth verification process.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/scopes",
+      "quote": "Sensitive scopes, indicated in the Google Cloud Console, require review by Google."
+    },
+    {
+      "phase": "launch",
+      "title": "Marketplace Review",
+      "detail": "Optionally submit to the Google Workspace Marketplace for public discovery.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/workspace/marketplace/about-app-review",
+      "quote": "To publish an app publicly to the Google Workspace Marketplace, Google reviews your app and its listing to make sure they meet Google's design, content, and style guidelines."
+    }
+  ],
+  "approval": [
+    {
+      "name": "OAuth App Verification",
+      "status": "Required",
+      "detail": "Required for any public app using sensitive or restricted scopes to avoid the 'unverified app' screen.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/scopes",
+      "quote": "An \"unverified app\" message during testing indicates the need to submit a verification request."
+    },
+    {
+      "name": "Cloud Application Security Assessment (CASA)",
+      "status": "May be required",
+      "detail": "Required for certain restricted scopes or to get a security badge in the Marketplace.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/workspace/marketplace/get-featured",
+      "quote": "To receive an independent security verification badge, your app must receive Assurance Level 2 (AL2) of the Cloud Application Security Assessment (CASA)."
+    },
+    {
+      "name": "Marketplace Review",
+      "status": "May be required",
+      "detail": "Only if you want your agent to be listed in the Google Workspace Marketplace.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/workspace/marketplace/about-app-review",
+      "quote": "To publish an app publicly to the Google Workspace Marketplace, Google reviews your app and its listing to make sure they meet Google's design, content, and style guidelines."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "openid",
+      "purpose": "Authenticate the user and get their unique ID.",
+      "sensitivity": "Not classified",
+      "evidence": "Sourced",
+      "quote": "Google's OAuth 2.0 APIs can be used for both authentication and authorization."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/drive.file",
+      "purpose": "View and manage files that your agent created or that the user opened with it.",
+      "sensitivity": "Non-sensitive",
+      "evidence": "Sourced",
+      "quote": "Since drive.file is non-sensitive, it allows for a more streamlined verification process."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/drive.metadata.readonly",
+      "purpose": "View metadata for files in the user's Google Drive.",
+      "sensitivity": "Sensitive",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "https://www.googleapis.com/auth/drive.readonly",
+      "purpose": "See and download all Google Drive files.",
+      "sensitivity": "Restricted",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "https://www.googleapis.com/auth/drive",
+      "purpose": "Full access to all of the user's Google Drive files.",
+      "sensitivity": "Restricted",
+      "evidence": "Uncertain"
+    }
+  ],
+  "scopesSource": "https://developers.google.com/identity/openid-connect/openid-connect",
+  "blockers": [
+    {
+      "title": "Unverified App Warning",
+      "fix": "Submit your app for OAuth verification in the Google Cloud Console to remove the warning for external users.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/scopes",
+      "quote": "An \"unverified app\" message during testing indicates the need to submit a verification request."
+    },
+    {
+      "title": "Redirect URI Mismatch",
+      "fix": "Ensure the redirect URI in your code exactly matches the one registered in the Google Cloud Console.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/web-server",
+      "quote": "If this value doesn't match an authorized URI, you will get a 'redirect_uri_mismatch' error."
+    },
+    {
+      "title": "Token Expiration",
+      "fix": "Request 'offline' access to receive a refresh token and handle token refreshing in your backend.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/openid-connect/openid-connect",
+      "quote": "This field is only present if the access_type parameter was set to offline in the authentication request."
+    }
+  ],
+  "tested": [
+    {
+      "what": "Fetched accounts.google.com/.well-known/openid-configuration",
+      "result": "Live. Authorization endpoint accounts.google.com/o/oauth2/v2/auth, token endpoint oauth2.googleapis.com/token; PKCE methods: plain, S256. (These are the OpenID Connect sign-in endpoints; an app-install flow can use different ones.)",
+      "ok": true
+    },
+    {
+      "what": "Requested accounts.google.com/o/oauth2/v2/auth with an invalid client_id",
+      "result": "Live. Responded 302 → accounts.google.com/signin/oauth/error.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Choose Google Drive API scopes | Google for Developers",
+      "url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+    },
+    {
+      "title": "Using OAuth 2.0 for Web Server Applications | Authorization | Google for Developers",
+      "url": "https://developers.google.com/identity/protocols/oauth2/web-server"
+    },
+    {
+      "title": "OAuth 2.0 Scopes for Google APIs | Google for Developers",
+      "url": "https://developers.google.com/identity/protocols/oauth2/scopes"
+    },
+    {
+      "title": "App review process and requirements for the Google Workspace Marketplace | Google for Developers",
+      "url": "https://developers.google.com/workspace/marketplace/about-app-review"
+    },
+    {
+      "title": "Get your app featured in the Google Workspace Marketplace | Google for Developers",
+      "url": "https://developers.google.com/workspace/marketplace/get-featured"
+    },
+    {
+      "title": "OpenID Connect  |  Sign in with Google  |  Google for Developers",
+      "url": "https://developers.google.com/identity/openid-connect/openid-connect"
+    }
+  ],
+  "uncertain": [
+    "The exact duration of the OAuth verification process is not specified in the sources.",
+    "The specific cost of the third-party CASA assessment is not mentioned.",
+    "Whether 'drive.file' is sufficient for an agent to search for existing files not created by the agent is unclear."
+  ],
+  "research": {
+    "model": "gemini-3-flash-preview",
+    "pagesRead": [
+      {
+        "title": "OAuth 2.0 for Client-side Web Applications | Google for Developers",
+        "url": "https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow"
+      },
+      {
+        "title": "OAuth 2.0 Scopes for Google APIs | Google for Developers",
+        "url": "https://developers.google.com/identity/protocols/oauth2/scopes"
+      },
+      {
+        "title": "App review process and requirements for the Google Workspace Marketplace | Google for Developers",
+        "url": "https://developers.google.com/workspace/marketplace/about-app-review"
+      },
+      {
+        "title": "OAuth 2.1 implementation guide | Connected Apps Platform | Google for Developers",
+        "url": "https://developers.google.com/connected-apps/mcp/oauth"
+      },
+      {
+        "title": "Using OAuth 2.0 for Web Server Applications | Authorization | Google for Developers",
+        "url": "https://developers.google.com/identity/protocols/oauth2/web-server"
+      },
+      {
+        "title": "Choose Google Drive API scopes | Google for Developers",
+        "url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+      },
+      {
+        "title": "Get your app featured in the Google Workspace Marketplace | Google for Developers",
+        "url": "https://developers.google.com/workspace/marketplace/get-featured"
+      },
+      {
+        "title": "https://developers.google.com/workspace/marketplac...",
+        "url": "https://developers.google.com/workspace/marketplace/about-app-review.md.txt"
+      },
+      {
+        "title": "Best Practices | Authorization Resources | Google for Developers",
+        "url": "https://developers.google.com/identity/protocols/oauth2/resources/best-practices"
+      },
+      {
+        "title": "OpenID Connect  |  Sign in with Google  |  Google for Developers",
+        "url": "https://developers.google.com/identity/openid-connect/openid-connect"
+      }
+    ],
+    "claimsTotal": 18,
+    "claimsSourced": 13,
+    "log": [
+      "Identified Google Drive (drive.google.com). Official docs: developers.google.com.",
+      "Searched developers.google.com on 5 topics; reading 10 official pages.",
+      "Drafted the guide: 6 steps, 3 approvals, 5 scopes.",
+      "Tested: Fetched accounts.google.com/.well-known/openid-configuration — Live.",
+      "Tested: Requested accounts.google.com/o/oauth2/v2/auth with an invalid client_id — Live.",
+      "Support check: 3 quotes didn’t back the claim; marked Unverified.",
+      "Fact-check: 13 of 18 claims backed by a quote from the cited page; 5 marked Unverified."
+    ]
+  }
+}

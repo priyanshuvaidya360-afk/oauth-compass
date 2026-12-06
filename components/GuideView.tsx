@@ -37,7 +37,11 @@ export function GuideView({ g }: { g: Guide }) {
       </div>
       {g.generated && (
         <div className="gnote">
-          Written by an AI research agent. Treat every line as a lead and check the linked docs.
+          Researched by an AI agent on {g.checkedAt}
+          {g.research
+            ? ` from ${g.research.pagesRead.length} official pages. ${g.research.claimsSourced} of ${g.research.claimsTotal} claims are backed by a quote from the cited page; the rest are marked Unverified.`
+            : "."}{" "}
+          No person has reviewed it yet — check anything marked Unverified before relying on it.
         </div>
       )}
     </>
@@ -127,8 +131,12 @@ export function GuideView({ g }: { g: Guide }) {
 
       <section className="q" id="q2">
         <SectionHead n={2} title="How long will it take?">
-          About <b>{g.testing.effort}</b> of your time to get it working, then <b>{lowerFirst(g.live.wait)}</b>{" "}
-          before any user can connect.
+          About <b>{g.testing.effort}</b> of your time to get it working, then{" "}
+          {/^(not published|unknown|not stated)/i.test(g.live.wait) ? (
+            <>a provider wait whose length <b>isn’t published</b> before every user can connect.</>
+          ) : (
+            <><b>{lowerFirst(g.live.wait)}</b> before any user can connect.</>
+          )}
         </SectionHead>
         <DataTable
           cols={["Stage", "Time", "What happens", "Basis"]}
@@ -239,9 +247,9 @@ function Sources({ g }: { g: Guide }) {
       <>{!t.ok && <b>Couldn’t test. </b>}{t.result}</>,
     ]),
     ...g.sources.map((s) => [
-      <EvidenceMark key="e" ev={g.generated ? "Uncertain" : "Sourced"} />,
+      <EvidenceMark key="e" ev="Sourced" />,
       <a key="a" href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>,
-      <><span className="mono small">{host(s.url)}</span>{g.generated ? " · suggested, not opened" : ""}</>,
+      <><span className="mono small">{host(s.url)}</span>{g.generated ? " · read and quoted by the agent" : ""}</>,
     ]),
     ...g.uncertain.map((u) => [
       <span key="m" className="mark" style={{ "--c": "var(--red)" } as CSSProperties}>Still unknown</span>,
@@ -253,9 +261,7 @@ function Sources({ g }: { g: Guide }) {
   return (
     <section className="q" id="ev">
       <SectionHead n={5} title="Sources and what we checked">
-        {g.generated
-          ? "Nothing was tested for this guide."
-          : `${plural(g.tested.length, "test")} run, ${g.sources.length} official pages read, ${g.uncertain.length} questions still open.`}
+        {`${plural(g.tested.length, "test")} run, ${g.sources.length} official pages ${g.generated ? "quoted" : "read"}, ${g.uncertain.length} questions still open.`}
       </SectionHead>
       <DataTable cols={["Type", "Item", "Result / detail"]} rows={rows.length ? rows : [["—", "No sources", ""]]} />
     </section>
