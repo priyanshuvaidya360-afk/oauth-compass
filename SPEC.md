@@ -43,7 +43,7 @@ Evidence labels:
 | Name | Required | Purpose |
 |---|---|---|
 | `GOOGLE_API_KEY` | Yes | Google Gemini writes and checks guides. |
-| `TAVILY_API_KEY` | Yes | Web search limited to the provider's official docs. |
+| `FIRECRAWL_API_KEY` | Yes | Web search limited to the provider's official docs, and reading those pages. |
 | `GEMINI_MODEL` | No | Models to try in order, comma-separated. Default `gemini-3.5-flash,gemini-3-flash-preview,gemini-3.5-flash-lite`. |
 | `LANGSMITH_API_KEY` | No | Records agent runs and quality-test experiments. |
 | `LANGSMITH_TRACING` | No | `true` to record every agent run. |
@@ -53,13 +53,14 @@ Keys live only in `.env.local` (git-ignored) and are only read on the server.
 
 **Free-tier limits (checked Dec 6, 2026):** Gemini allows about 20 requests per model per
 day; a guide uses 3 (identify, write, support check). The model list multiplies the
-allowance. Tavily allows 1,000 searches a month; a guide uses 6.
+allowance. Firecrawl charges 2 credits per search plus 1 per page read; a guide uses about
+32 (6 searches, up to 20 pages read). Check the free plan's credits on the Firecrawl dashboard.
 
 ## 4. Tech stack
 
 - Next.js (App Router) + TypeScript + Tailwind CSS — website and server in one app.
 - LangGraph.js + LangChain.js — the research agent.
-- Google Gemini via `@langchain/google-genai`; Tavily via `@langchain/tavily`.
+- Google Gemini via `@langchain/google-genai`; Firecrawl search API called directly (no SDK).
 - zod — every guide is validated against one schema (`lib/schema.ts`).
 - LangSmith — tracing and the quality-test dataset (`oauth-compass-gold`).
 - Storage: JSON files in `data/guides/` locally; Neon (free Postgres) when deployed (M5).
@@ -75,7 +76,7 @@ identify ─ok→ research ─pages→ write → probe → assemble
 1. **identify** — one web search plus Gemini: which app is this, and which domains hold its
    official developer docs? Only domains seen in the search results are accepted. Stops early
    with `ambiguous` (candidates for the user to pick), `no_oauth` or `unknown`.
-2. **research** — five Tavily searches limited to the official docs domains (register an
+2. **research** — five Firecrawl searches limited to the official docs domains (register an
    app, scopes, distribution to other users, review/approval, endpoints/PKCE). Keeps up to
    10 pages and the paragraphs most about OAuth setup.
 3. **write** — Gemini writes the guide as structured output; every claim cites a source ID

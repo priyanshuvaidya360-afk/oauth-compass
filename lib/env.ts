@@ -9,7 +9,7 @@ export const DEFAULT_MODELS = ["gemini-3.5-flash", "gemini-3-flash-preview", "ge
 export const DEFAULT_MODEL = DEFAULT_MODELS.join(",");
 
 export function agentEnv() {
-  const missing = ["GOOGLE_API_KEY", "TAVILY_API_KEY"].filter((k) => !process.env[k]?.trim());
+  const missing = ["GOOGLE_API_KEY", "FIRECRAWL_API_KEY"].filter((k) => !process.env[k]?.trim());
   if (missing.length) {
     throw new Error(`Missing ${missing.join(" and ")} in .env.local — see .env.example.`);
   }

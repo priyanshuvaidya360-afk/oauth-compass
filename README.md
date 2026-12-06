@@ -4,7 +4,7 @@ Guides for registering your own OAuth app with a provider (GitHub, Slack, Google
 Drive, …) and getting it ready for real users. See `SPEC.md` for the full plan.
 
 Stack: Next.js + TypeScript + Tailwind, a LangGraph/LangChain research agent,
-Google Gemini and Tavily (all free tiers).
+Google Gemini and Firecrawl (all free tiers).
 
 ## Run it locally
 

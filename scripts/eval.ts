@@ -1,7 +1,7 @@
 // Quality test: run the agent on the hand-checked guides and score it against them.
 //   npm run eval                 all hand-checked apps
 //   npm run eval -- github slack only these
-//   npm run eval -- --rescore     re-score the last saved answers (no Gemini/Tavily calls)
+//   npm run eval -- --rescore     re-score the last saved answers (no Gemini/Firecrawl calls)
 // With LANGSMITH_API_KEY set, results are recorded as an experiment on the
 // "oauth-compass-gold" dataset in LangSmith; otherwise they're only printed.
 import { loadEnvConfig } from "@next/env";
