@@ -147,7 +147,7 @@ evals/results/  latest quality-test answers and scores
 | M1 ✅ | Project setup | App runs |
 | M2 ✅ | Library, guide and method pages; 5 starter guides | Guides browsable |
 | M3a ✅ | Agent, fact-check + support check, safe tests, quality test | 4 of 5 pass |
-| M3b | Generate page: live progress, "which app?" picker, save + refresh library | A guide is generated in the browser |
+| M3b ✅ | Generate page: live progress, "which app?" picker, save + refresh library | A guide is generated in the browser |
 | M4 | Checklist, coding-agent prompt, copy link/Markdown, research log, batch tool + list of 100 apps, ~15 varied guides, coverage counter | Varied library, spot-checked |
 | M5 | Neon database, Vercel deploy, per-visitor daily limit, reviewer write-up | A stranger can open the link and generate a guide |
 

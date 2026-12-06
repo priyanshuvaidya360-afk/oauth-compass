@@ -196,3 +196,25 @@ code { background: var(--soft); border: 1px solid var(--rule); padding: 0 5px; b
 .gotchas { margin: 12px 0 20px; padding-left: 20px; list-style: disc; }
 .gotchas li { margin-bottom: 10px; color: var(--ink2); }
 .gotchas li b { color: var(--ink); }
+
+/* ---------- generate ---------- */
+.gen { margin-top: 28px; display: grid; gap: 28px; }
+.gen h2 { font-size: 17px; margin-bottom: 10px; }
+.genf { display: grid; gap: 16px; max-width: 520px; }
+.genf label { display: grid; gap: 6px; font-weight: 500; font-size: 15px; }
+.genf input {
+  height: 44px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg);
+}
+.genf input:focus-visible { border-color: var(--acc); }
+.genf input:disabled, .btn:disabled { opacity: .6; cursor: not-allowed; }
+.genf p { margin: 0; }
+.genb { display: flex; gap: 10px; flex-wrap: wrap; }
+.genlog ol { margin: 0; padding: 14px 18px 14px 36px; background: var(--soft); border: 1px solid var(--rule); border-radius: 6px; }
+.genlog li { margin: 4px 0; color: var(--ink2); font-size: 15px; }
+.pulse { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+.genpick ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.genpick li { display: grid; gap: 4px; justify-items: start; }
+.genpick p { margin: 0; }
+.generr { margin: 0; padding: 12px 16px; border-left: 3px solid var(--red); background: var(--redbg); color: var(--ink); }
