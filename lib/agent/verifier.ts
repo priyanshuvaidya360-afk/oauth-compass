@@ -88,7 +88,7 @@ export async function verify(s: AgentStateT): Promise<Update> {
         .join("\n"),
     });
     try {
-      const { out } = await ask({ role: "Verifier", model: s.models.verifier, fallback: s.models.fallback, prompt, name: "verdicts", schema: JudgeOut, usage: s.usage });
+      const { out } = await ask({ role: "Verifier", model: s.models.verifier, fallback: s.models.fallback, backup: s.models.backup, prompt, name: "verdicts", schema: JudgeOut, usage: s.usage });
       const byId = new Map(out.verdicts.map((v) => [v.id, v]));
       // A missing verdict counts as "partly": only an explicit "yes" makes a claim Sourced.
       for (const x of judged) verdict.set(x.i, byId.get(x.id)?.verdict ?? "partly");

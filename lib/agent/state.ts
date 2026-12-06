@@ -20,7 +20,7 @@ export type Fact = { id: string; q: number; fact: string; quote: string; page: P
 /** Candidate page found by Search or Map, before the Researcher picks. */
 export type Candidate = { url: string; title: string; score: number };
 
-export type Models = { researcher: string; writer: string; verifier: string; fallback: string };
+export type Models = { researcher: string; writer: string; verifier: string; fallback: string; backup: string };
 
 const value = <T,>(init: T) => Annotation<T>({ reducer: (_old, next) => next, default: () => init });
 

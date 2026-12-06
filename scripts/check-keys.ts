@@ -53,6 +53,7 @@ async function checkOpenRouter() {
     return;
   }
   for (const [role, model] of Object.entries(models)) {
+    if (model.startsWith("gemini/")) continue; // checked by checkGemini
     const label = `${role.replace("_MODEL", "").toLowerCase()}: ${model}`;
     try {
       const r = await call("https://openrouter.ai/api/v1/chat/completions", {
@@ -72,6 +73,26 @@ async function checkOpenRouter() {
     } catch (e) {
       bad(label, /timeout|abort/i.test(String(e)) ? "No answer within 60 seconds. The model may be overloaded; try again." : String(e));
     }
+  }
+}
+
+async function checkGemini() {
+  console.log("\nBackup AI (Google Gemini, separate free limit)");
+  const key = env("GOOGLE_API_KEY");
+  const model = modelNames().BACKUP_MODEL;
+  if (!key) return warn("GOOGLE_API_KEY", "Not set. Optional: without it there is no backup when OpenRouter's 50 a day run out.");
+  try {
+    const r = await call("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: model.replace(/^gemini\//, ""), messages: [{ role: "user", content: "Reply with the word OK." }], max_tokens: 20 }),
+    });
+    const body = (Array.isArray(r.body) ? r.body[0] : r.body) as { error?: { message?: string } } | undefined;
+    if (r.status === 200 && !body?.error) ok(`backup: ${model}`, "answered");
+    else if (r.status === 429) bad(`backup: ${model}`, "Gemini's free limit for this model is used up. Try again tomorrow.");
+    else bad(`backup: ${model}`, `Error ${r.status}: ${(body?.error?.message ?? r.text).slice(0, 200)}`);
+  } catch (e) {
+    bad(`backup: ${model}`, String(e));
   }
 }
 
@@ -129,6 +150,7 @@ async function main() {
   console.log("Checking your keys. Key values are never printed.");
   console.log("Note: this uses about 4 of your 50 free AI requests for today, and 1 Firecrawl credit.");
   await checkOpenRouter();
+  await checkGemini();
   await checkFirecrawl();
   await checkSupabase();
   console.log(failed ? `\n${failed} required check(s) failed. Fix them in .env.local and run again.` : "\nAll required keys work.");

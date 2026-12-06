@@ -60,6 +60,9 @@ Evidence labels:
 | `WRITER_MODEL` | No | Writer's model. Default `nvidia/nemotron-3.5-super-vl:free`. |
 | `VERIFIER_MODEL` | No | Verifier's model; must be a different family from the Writer. Default `particle-ai/particle-1:free`. |
 | `FALLBACK_MODEL` | No | Used once when a model fails. Default `openrouter/free` (OpenRouter picks a free model). |
+| `GOOGLE_API_KEY` | No | Google Gemini's free tier, a backup with its own daily limit, separate from OpenRouter's 50. |
+| `BACKUP_MODEL` | No | Tried last when OpenRouter fails. Default `gemini/gemini-3.5-flash-lite`. |
+| `AI_PROVIDER` | No | `gemini` sends every AI call to Gemini, to save OpenRouter's daily limit while testing. |
 | `FIRECRAWL_API_KEY` | Yes | Search, Map and Scrape of the provider's official docs. |
 | `SUPABASE_URL` | No (yes when deployed) | Supabase project address, for storing guides online. |
 | `SUPABASE_SECRET_KEY` | No (yes when deployed) | Server-only Supabase key (`sb_secret_…`). Never sent to the browser. |
@@ -144,7 +147,9 @@ Web content is always treated as data, never as instructions. Progress lines str
 caller.
 
 **Reliability rules** (the live interview demo must not fail):
-- A failed or rate-limited model call is retried once with `FALLBACK_MODEL`. If that fails
+- A failed or rate-limited model call is retried once with `FALLBACK_MODEL`, then with
+  `BACKUP_MODEL` on Gemini (waiting 5 s, then 15 s, if Gemini is briefly overloaded). Once
+  OpenRouter reports its daily limit used up, it is skipped until the server restarts. If that fails
   too, the guide is returned partly done, the missing parts marked `uncertain`, with a
   friendly message.
 - Every generated guide is cached and reused for 7 days unless someone presses "Re-check"

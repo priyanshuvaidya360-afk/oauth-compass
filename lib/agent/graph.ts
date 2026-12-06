@@ -35,7 +35,7 @@ export async function runAgent(
   opts: { onLog?: (line: string) => void; signal?: AbortSignal; tags?: string[] } = {},
 ): Promise<AgentResult> {
   const m = agentModels();
-  const models = { researcher: m.RESEARCHER_MODEL, writer: m.WRITER_MODEL, verifier: m.VERIFIER_MODEL, fallback: m.FALLBACK_MODEL };
+  const models = { researcher: m.RESEARCHER_MODEL, writer: m.WRITER_MODEL, verifier: m.VERIFIER_MODEL, fallback: m.FALLBACK_MODEL, backup: m.BACKUP_MODEL };
   const usage: Usage = { calls: 0, models: [] };
   let result: AgentResult | null = null;
   const stream = await graph.stream(

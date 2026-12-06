@@ -103,7 +103,7 @@ export async function pick(s: AgentStateT): Promise<Update> {
   });
   let out: PickOut;
   try {
-    ({ out } = await ask({ role: "Researcher", model: s.models.researcher, fallback: s.models.fallback, prompt, name: "pick", schema: PickOut, usage: s.usage }));
+    ({ out } = await ask({ role: "Researcher", model: s.models.researcher, fallback: s.models.fallback, backup: s.models.backup, prompt, name: "pick", schema: PickOut, usage: s.usage }));
   } catch (e) {
     if (!(e instanceof AiUnavailable)) throw e;
     return {
@@ -185,7 +185,7 @@ export async function checklist(s: AgentStateT): Promise<Update> {
   });
   let out: ChecklistOut;
   try {
-    ({ out } = await ask({ role: "Researcher", model: s.models.researcher, fallback: s.models.fallback, prompt, name: "checklist", schema: ChecklistOut, usage: s.usage }));
+    ({ out } = await ask({ role: "Researcher", model: s.models.researcher, fallback: s.models.fallback, backup: s.models.backup, prompt, name: "checklist", schema: ChecklistOut, usage: s.usage }));
   } catch (e) {
     if (!(e instanceof AiUnavailable)) throw e;
     const unknown = { value: "unknown" as const, page: "", quote: "" };

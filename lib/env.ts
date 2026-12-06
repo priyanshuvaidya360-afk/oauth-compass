@@ -9,6 +9,8 @@ export const AGENT_MODELS = {
   WRITER_MODEL: "nvidia/nemotron-3.5-super-vl:free",
   VERIFIER_MODEL: "particle-ai/particle-1:free",
   FALLBACK_MODEL: "openrouter/free",
+  // Google Gemini's own free tier, used when OpenRouter fails. Needs GOOGLE_API_KEY.
+  BACKUP_MODEL: "gemini/gemini-3.5-flash-lite",
 } as const;
 
 /** The models to use, after checking the two required keys are set. */

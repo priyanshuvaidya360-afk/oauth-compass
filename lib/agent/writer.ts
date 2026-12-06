@@ -34,7 +34,7 @@ export async function write(s: AgentStateT): Promise<Update> {
   });
 
   try {
-    const { out } = await ask({ role: "Writer", model: s.models.writer, fallback: s.models.fallback, prompt, name: "guide", schema: WriterOut, usage: s.usage });
+    const { out } = await ask({ role: "Writer", model: s.models.writer, fallback: s.models.fallback, backup: s.models.backup, prompt, name: "guide", schema: WriterOut, usage: s.usage });
     return {
       draft: out,
       log: [`Wrote the guide: ${out.steps.length} steps, ${out.approval.length} approvals, ${out.scopes.length} scopes.`],
