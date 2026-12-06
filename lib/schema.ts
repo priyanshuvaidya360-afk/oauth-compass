@@ -1,0 +1,118 @@
+// The shape of one OAuth setup guide (SPEC.md section 6).
+// Every guide, whether hand-checked or written by the agent, must pass this schema.
+import { z } from "zod";
+
+export const Evidence = z.enum(["Tested", "Sourced", "Uncertain", "Estimate"]);
+export const Difficulty = z.enum(["Easy", "Moderate", "Hard"]);
+export const GuideStatus = z.enum(["ok", "ambiguous", "no_oauth", "unknown"]);
+export const ApprovalStatus = z.enum([
+  "Required",
+  "May be required",
+  "Not required",
+  "Unknown",
+]);
+
+/** Only https links are allowed anywhere in a guide. */
+export const HttpsUrl = z
+  .string()
+  .regex(/^https:\/\//i, "Links must start with https://");
+
+const text = (max = 600) => z.string().trim().max(max);
+
+export const Candidate = z.object({
+  name: text(80),
+  website: text(120),
+  description: text(300),
+});
+
+export const Step = z.object({
+  phase: z.enum(["build", "launch"]),
+  title: text(160),
+  detail: text(),
+  who: z.enum(["agent", "you"]),
+  evidence: Evidence.default("Uncertain"),
+  source: HttpsUrl.optional(),
+});
+
+export const Approval = z.object({
+  name: text(160),
+  status: ApprovalStatus,
+  detail: text(),
+  evidence: Evidence.default("Uncertain"),
+  source: HttpsUrl.optional(),
+  note: text(300).optional(),
+});
+
+export const Scope = z.object({
+  name: text(160),
+  purpose: text(300),
+  sensitivity: text(160),
+  evidence: Evidence.default("Uncertain"),
+});
+
+export const Blocker = z.object({
+  title: text(200),
+  fix: text(),
+  evidence: Evidence.default("Uncertain"),
+  source: HttpsUrl.optional(),
+});
+
+export const TestResult = z.object({
+  what: text(300),
+  result: text(),
+  ok: z.boolean(),
+});
+
+export const Source = z.object({
+  title: text(200),
+  url: HttpsUrl,
+});
+
+export const Guide = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,48}$/, "Lowercase letters, digits and dashes only"),
+  name: text(60),
+  website: text(80),
+  category: text(60).default("Uncategorised"),
+  status: GuideStatus,
+  generated: z.boolean().default(false),
+  checkedAt: text(40), // e.g. "Dec 6, 2026"
+
+  candidates: z.array(Candidate).max(5).default([]),
+  altAuth: text(200).optional(),
+
+  difficulty: Difficulty.default("Moderate"),
+  difficultyNote: text(160).optional(),
+  summary: text(),
+
+  testing: z.object({ effort: text(80), note: text(300) }),
+  live: z.object({
+    effort: text(80),
+    wait: text(120),
+    note: text(),
+    evidence: Evidence.default("Uncertain"),
+    source: HttpsUrl.optional(),
+  }),
+
+  startHere: text(),
+  flow: text(120),
+  pkce: text(80),
+  pkceEvidence: Evidence.optional(),
+
+  steps: z.array(Step).max(10).default([]),
+  approval: z.array(Approval).max(8).default([]),
+  scopes: z.array(Scope).max(10).default([]),
+  scopesSource: HttpsUrl.optional(),
+  scopesLabel: text(120).optional(),
+  scopesNote: text(300).optional(),
+  blockers: z.array(Blocker).max(8).default([]),
+  tested: z.array(TestResult).default([]),
+  sources: z.array(Source).max(12).default([]),
+  uncertain: z.array(text(300)).max(10).default([]),
+});
+
+export type Guide = z.infer<typeof Guide>;
+export type Step = z.infer<typeof Step>;
+export type Approval = z.infer<typeof Approval>;
+export type Scope = z.infer<typeof Scope>;
+export type Blocker = z.infer<typeof Blocker>;
+export type Evidence = z.infer<typeof Evidence>;
