@@ -289,7 +289,7 @@ evals/results/  latest quality-test answers and scores
 | M3b ✅ | Generate page: live progress, "which app?" picker, save + refresh library | A guide is generated in the browser |
 | M3c ✅ | Switch to OpenRouter and the three agents (Researcher, Writer, Verifier), writer-skill.md, reliability rules, 7-day cache | Quality test still passes 4 of 5 within 4 AI calls per guide |
 | M4 ✅ | Checklist, coding-agent prompt, copy link/Markdown, research log, batch tool + list of 100 apps, ~15 varied guides, coverage counter | Varied library, spot-checked |
-| M5 | Supabase database, Vercel deploy, per-visitor daily limit, reviewer write-up | A stranger can open the link and generate a guide |
+| M5 ✅ | Supabase database, Vercel deploy, per-visitor daily limit, reviewer write-up | A stranger can open the link and generate a guide |
 
 Demo apps to add in M4: Linear, Dropbox, Microsoft 365, Atlassian, HubSpot, Zoom, Shopify,
 Salesforce, Spotify, X.
