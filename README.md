@@ -35,7 +35,7 @@ Three things surprised me along the way:
 
 | Page | What it's for |
 | --- | --- |
-| **Library** (`/`) | 10 featured guides, plus coverage of the 100 target apps |
+| **Library** (`/`) | 10 featured guides, chosen to span Easy to Hard (the 100 target apps are listed in `data/apps.json`) |
 | **New guide** → **Research agent** (`/generate`) | Type any app; the agent researches it live |
 | **How guides are checked** (`/method`) | The evidence labels and every check |
 | A guide (`/guide/<app>`, e.g. `/guide/gmail`) | One app's launch plan |
