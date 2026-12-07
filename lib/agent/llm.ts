@@ -1,7 +1,8 @@
 // OpenRouter (free models) and the structured answers we ask for. SPEC.md sections 3 and 5.
 // Reliability rule: a failed or rate-limited call is retried with FALLBACK_MODEL, then with
 // BACKUP_MODEL on Google Gemini's own free tier (separate from OpenRouter's 50 a day).
-// AI_PROVIDER=gemini sends every call straight to Gemini, to save OpenRouter's limit while testing.
+// AI_PROVIDER=gemini tries Gemini first (large free daily limit) and uses OpenRouter's free
+// models only when Gemini is busy, so OpenRouter's 50 a day last.
 // Every attempt is counted.
 import { z } from "zod";
 import { today } from "../slug";
@@ -20,7 +21,7 @@ const TIMEOUT_MS = 150_000;
 export type Role = "Researcher" | "Writer" | "Verifier";
 
 /** Counts AI calls for one guide (attempts, including failed ones). */
-export type Usage = { calls: number; models: string[] };
+export type Usage = { calls: number; models: string[]; byRole?: Partial<Record<Role, string>> };
 
 export class AiUnavailable extends Error {
   constructor(public role: Role, reason: string) {
@@ -137,7 +138,8 @@ export async function ask<T>(opts: {
 }): Promise<{ out: T; model: string }> {
   const geminiOnly = process.env.AI_PROVIDER?.trim().toLowerCase() === "gemini";
   const backup = process.env.GOOGLE_API_KEY?.trim() ? (opts.backup ?? "") : "";
-  const tries = (geminiOnly && backup ? [backup] : [opts.model, opts.fallback, backup]).filter((m, i, a) => m && a.indexOf(m) === i);
+  const order = geminiOnly && backup ? [backup, opts.model, opts.fallback] : [opts.model, opts.fallback, backup];
+  const tries = order.filter((m, i, a) => m && a.indexOf(m) === i);
   let last = "";
   for (const model of tries) {
     if (openRouterSpent && !isGemini(model)) {
@@ -145,12 +147,14 @@ export async function ask<T>(opts: {
       continue;
     }
     // Gemini's "high demand" errors usually clear within seconds: wait and retry the same model.
-    const waits = isGemini(model) ? [5_000, 15_000] : [];
+    // With another model still to try, wait once; as the last resort, wait twice.
+    const waits = isGemini(model) ? (model === tries[tries.length - 1] ? [5_000, 15_000] : [5_000]) : [];
     for (let attempt = 0; attempt <= waits.length; attempt++) {
       opts.usage.calls++;
       try {
         const r = await callOnce(model, opts.role, opts.prompt, opts.name, opts.schema, opts.signal);
         opts.usage.models.push(r.model);
+        opts.usage.byRole = { ...opts.usage.byRole, [opts.role]: r.model };
         return r;
       } catch (e) {
         if (opts.signal?.aborted) throw e;

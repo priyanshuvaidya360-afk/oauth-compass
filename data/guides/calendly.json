@@ -1,0 +1,166 @@
+{
+  "id": "calendly",
+  "name": "Calendly",
+  "website": "calendly.com",
+  "category": "Calendar & scheduling",
+  "icon": "calendly",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Easy",
+  "difficultyNote": "Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch.",
+  "summary": "Calendly is easy: you can create the app yourself and any user can connect right away. Most of the time is spent on implementation since the review wait is not published.",
+  "testing": {
+    "effort": "Under 1 hour",
+    "note": ""
+  },
+  "live": {
+    "effort": "Under 1 hour",
+    "wait": "Not published",
+    "note": "",
+    "evidence": "Uncertain"
+  },
+  "startHere": "Create an app at Developer tools by selecting Create OAuth app.",
+  "startToday": [],
+  "flow": "authorization code flow with PKCE",
+  "pkce": "Supported (S256)",
+  "pkceEvidence": "Tested",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create an OAuth app",
+      "detail": "On the OAuth apps tab, select Create OAuth app.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URI",
+      "detail": "Configure exactly one redirect URI for your environment, noting that production allows https URIs only.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Implement OAuth flow",
+      "detail": "Implement the OAuth authorization code flow with PKCE to get an access token for each user, noting that access tokens expire after 2 hours.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+      "quote": "Then use the OAuth authorization code flow with PKCE to get an access token for each user."
+    }
+  ],
+  "approval": [
+    {
+      "name": "Provider review",
+      "status": "Unknown",
+      "detail": "Provider review is unknown.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "scopes": [
+    {
+      "name": "scheduled_events:read",
+      "purpose": "Retrieve scheduled events and event invitee information.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "scheduled_events:read | Retrieve scheduled events and event invitee information."
+    },
+    {
+      "name": "scheduled_events:write",
+      "purpose": "Create event invitees, cancel events or mark invitees as no-show.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "scheduled_events:write | Create event invitees, cancel events or mark invitees as no-show."
+    },
+    {
+      "name": "event_types:read",
+      "purpose": "Retrieve event type details and available times.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "event_types:read | Retrieve event type details and available times."
+    }
+  ],
+  "scopesSource": "https://developer.calendly.com/docs/authentication/scopes",
+  "blockers": [
+    {
+      "title": "Review wait isn't published",
+      "fix": "Submit early and ask Calendly support for a timeline.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Fetched calendly.com/.well-known/openid-configuration",
+      "result": "Live. Authorization endpoint calendly.com/oauth/authorize, token endpoint calendly.com/oauth/token; PKCE methods: S256. (These are the OpenID Connect sign-in endpoints; an app-install flow can use different ones.)",
+      "ok": true
+    },
+    {
+      "what": "Requested calendly.com/oauth/authorize with an invalid client_id",
+      "result": "Live. Responded 302 → calendly.com/app/login.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Creating an OAuth app | Calendly | Developer Documentation",
+      "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app"
+    },
+    {
+      "title": "Authorization Scopes | Calendly | Developer Documentation",
+      "url": "https://developer.calendly.com/docs/authentication/scopes"
+    }
+  ],
+  "uncertain": [
+    "Is a provider review required before other users can connect?",
+    "Are there any user caps before approval?"
+  ],
+  "agentDrafts": [],
+  "handoffEmail": "Hi Calendly Support,\\n\\nWe are building an AI agent integration with Calendly and want to ensure a smooth launch for our users. Could you please clarify if there is a provider review, user cap, or security assessment required before other users can connect to our OAuth app?\\n\\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "Creating an OAuth app | Calendly | Developer Documentation",
+        "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app"
+      },
+      {
+        "title": "Authorization Scopes | Calendly | Developer Documentation",
+        "url": "https://developer.calendly.com/docs/authentication/scopes"
+      },
+      {
+        "title": "Authentication | Calendly | Developer Documentation",
+        "url": "https://developer.calendly.com/docs/authentication/overview"
+      },
+      {
+        "title": "Rate Limits | Calendly | Developer Documentation",
+        "url": "https://developer.calendly.com/api-docs/overview/rate-limits"
+      },
+      {
+        "title": "Get Access Token | Calendly | Developer Documentation",
+        "url": "https://developer.calendly.com/api-docs/calendly-o-auth/o-auth/post-oauth-refresh-token"
+      },
+      {
+        "title": "How to handle single-use refresh tokens | Calendly | Developer Documentation",
+        "url": "https://developer.calendly.com/docs/authentication/refresh-token-rotation-guide"
+      }
+    ],
+    "claimsTotal": 9,
+    "claimsSourced": 4,
+    "log": [
+      "Searched the web and mapped developer.calendly.com and community.calendly.com: 39 candidate pages about OAuth.",
+      "Identified Calendly (calendly.com). Picked 6 official pages to read.",
+      "Read 6 official pages.",
+      "Answered 8 of 12 checklist questions with 16 quoted facts; dropped 1 whose quote wasn’t on the page.",
+      "Difficulty by the fixed rules: Easy. Self-serve registration, and no required approval was found before users can connect. Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch.",
+      "Wrote the guide: 3 steps, 1 approvals, 3 scopes.",
+      "Tested: Fetched calendly.com/.well-known/openid-configuration — Live.",
+      "Tested: Requested calendly.com/oauth/authorize with an invalid client_id — Live.",
+      "Verifier: 2 claims only partly or not supported by the quote; marked Unverified. [Create an OAuth app: On the OAuth apps tab, select Create O…: Quote is about rate limits, not app creation.] [Configure redirect URI: Configure exactly one redirect URI…: Claim leaves out the sandbox rule mentioned in…",
+      "Fact-check: 4 of 9 claims backed by a quote from an official page; 5 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  }
+}

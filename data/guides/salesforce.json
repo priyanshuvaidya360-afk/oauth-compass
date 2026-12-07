@@ -1,0 +1,202 @@
+{
+  "id": "salesforce",
+  "name": "Salesforce",
+  "website": "salesforce.com",
+  "category": "CRM",
+  "icon": "salesforce",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Hard",
+  "difficultyNote": "Also: setup differs by region or instance.",
+  "summary": "Salesforce is hard: it requires partner program enrollment, security review, and instance-specific setup with a wait of over 2 weeks. The timeline is dominated by the security review and verification wait.",
+  "testing": {
+    "effort": "1–2 days",
+    "note": "You can use Salesforce CLI and Developer orgs for local testing."
+  },
+  "live": {
+    "effort": "1–2 days",
+    "wait": "3–4 weeks (plus 1–2 weeks verification)",
+    "note": "",
+    "evidence": "Sourced",
+    "source": "https://developer.salesforce.com/docs/platform/isvforce/guide/security-review-how-it-works.html",
+    "quote": "Security Review Operations verifies that your submission is ready to review. A submission is ready to review if it includes everything required to test the security of your solution. | 1–2 weeks"
+  },
+  "startHere": "Contact Salesforce Support or configure an external client app as recommended.",
+  "startToday": [
+    {
+      "item": "Contact Salesforce Support regarding connected apps restrictions or configure an external client app",
+      "owner": "You",
+      "evidence": "Uncertain"
+    },
+    {
+      "item": "Prepare the Developer Edition org and solution documentation for security review",
+      "owner": "You",
+      "evidence": "Uncertain"
+    }
+  ],
+  "flow": "Authorization code",
+  "pkce": "Not confirmed",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create the app in the developer console",
+      "detail": "Create your app in the provider's developer console or via recommended external client app setup.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html",
+      "quote": "However, we recommend using external client apps instead."
+    },
+    {
+      "phase": "build",
+      "title": "Add your redirect URL to the app's settings",
+      "detail": "Add your redirect URL to the app's settings.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Copy the client ID and client secret into environment variables",
+      "detail": "Copy the client ID and client secret into environment variables.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Write the OAuth code",
+      "detail": "Write the OAuth code: send users to the authorize URL, exchange the returned code for tokens, and refresh tokens before they expire.",
+      "who": "agent",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "launch",
+      "title": "Submit for security review",
+      "detail": "Submit your solution and pay the fee through the security review submission interface.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developer.salesforce.com/docs/platform/isvforce/guide/security-review-how-it-works.html",
+      "quote": "Use the security review submission interface to share your solution and required materials and to pay the security review fee."
+    }
+  ],
+  "approval": [
+    {
+      "name": "Security Review",
+      "status": "Required",
+      "detail": "Required to distribute solutions on AgentExchange.",
+      "evidence": "Sourced",
+      "source": "https://developer.salesforce.com/docs/platform/isvforce/guide/security-review-how-it-works.html",
+      "quote": "To distribute managed packages, Salesforce Platform API solutions, or Marketing Cloud Engagement API solutions on AgentExchange, they must pass our security review."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "api",
+      "purpose": "Manage user data via APIs",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "Manage user data via APIs (`api`) allows access to the current, logged-in user’s account using APIs, such as REST API and Bulk API 2.0."
+    },
+    {
+      "name": "full",
+      "purpose": "Full access to all data accessible by the logged-in user",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "Full access (`full`) allows access to all data accessible by the logged-in user, and encompasses all other scopes."
+    },
+    {
+      "name": "refresh_token",
+      "purpose": "Perform requests at any time (offline access)",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "Perform requests at any time (`refresh_token, offline_access`) allows a refresh token to be returned when the requesting client is eligible to receive one."
+    }
+  ],
+  "scopesSource": "https://developer.salesforce.com/docs/platform/mobile-sdk/guide/oauth-scope-parameter-values.html",
+  "blockers": [
+    {
+      "title": "Creating connected apps is restricted",
+      "fix": "Contact Salesforce Support if you must continue creating connected apps, or use external client apps instead.",
+      "evidence": "Sourced",
+      "source": "https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html",
+      "quote": "Creating connected apps is restricted as of Spring ‘26."
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on salesforce.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Authorization Through External Client Apps or Connected Apps and OAuth 2.0 | Introduction to REST API | REST API Developer Guide | Salesforce Developers",
+      "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html"
+    },
+    {
+      "title": "How the AgentExchange Security Review Works | ISVforce Guide: Build and Distribute AgentExchange Solutions | ISVforce Guide | Salesforce Developers",
+      "url": "https://developer.salesforce.com/docs/platform/isvforce/guide/security-review-how-it-works.html"
+    },
+    {
+      "title": "Scope Parameter Values | Authentication, Security, and Identity in Mobile Apps | Mobile SDK Development Guide | Salesforce Developers",
+      "url": "https://developer.salesforce.com/docs/platform/mobile-sdk/guide/oauth-scope-parameter-values.html"
+    }
+  ],
+  "uncertain": [
+    "What are the exact redirect URI configuration details?",
+    "What is the exact security review fee amount?"
+  ],
+  "agentDrafts": [
+    {
+      "title": "Security review submission materials",
+      "why": "The security review requires solution documentation and a dedicated Developer Edition org."
+    }
+  ],
+  "handoffEmail": "Hi Salesforce Support,\n\nI am building an integration for our AI agent and have a few questions:\n1. What are the exact redirect URI configuration steps for external client apps?\n2. Are there any specific requirements for the security review submission beyond the Developer Edition org and solution documentation?\n\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "Authorization Through External Client Apps or Connected Apps and OAuth 2.0 | Introduction to REST API | REST API Developer Guide | Salesforce Developers",
+        "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html"
+      },
+      {
+        "title": "How the AgentExchange Security Review Works | ISVforce Guide: Build and Distribute AgentExchange Solutions | ISVforce Guide | Salesforce Developers",
+        "url": "https://developer.salesforce.com/docs/platform/isvforce/guide/security-review-how-it-works.html"
+      },
+      {
+        "title": "Scope Parameter Values | Authentication, Security, and Identity in Mobile Apps | Mobile SDK Development Guide | Salesforce Developers",
+        "url": "https://developer.salesforce.com/docs/platform/mobile-sdk/guide/oauth-scope-parameter-values.html"
+      },
+      {
+        "title": "Step Two: Set Up Authentication | Quick Start | REST API Developer Guide | Salesforce Developers",
+        "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/quickstart-oauth.html"
+      },
+      {
+        "title": "Security Requirements for ISV Partners and AgentExchange Solutions | ISVforce Guide: Build and Distribute AgentExchange Solutions | ISVforce Guide | Salesforce Developers",
+        "url": "https://developer.salesforce.com/docs/platform/isvforce/guide/security-review-create-secure-solution.html"
+      }
+    ],
+    "claimsTotal": 13,
+    "claimsSourced": 8,
+    "log": [
+      "Searched the web and mapped developer.salesforce.com and help.salesforce.com: 40 candidate pages about OAuth.",
+      "Identified Salesforce (salesforce.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 11 of 12 checklist questions with 22 quoted facts.",
+      "Difficulty by the fixed rules: Hard. Needs a paid plan or an approved partner program to register and contacting the provider to get credentials and a security assessment to launch and a provider wait of over 2 weeks. Also: setup differs by region or instance.",
+      "Wrote the guide: 5 steps, 1 approvals, 3 scopes.",
+      "Tested: Looked for an OpenID discovery document on salesforce.com — None found.",
+      "Verifier: 1 claim only partly or not supported by the quote; marked Unverified. [Write the OAuth code: Write the OAuth code: send users to t…: Quote is about OAuth flows and refresh_token, not writing the full OAuth code a…]",
+      "Fact-check: 8 of 13 claims backed by a quote from an official page; 5 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  },
+  "spotCheck": {
+    "at": "Dec 7, 2026",
+    "verdict": "partly",
+    "note": "The quotes are real and recent: Salesforce restricted creating new connected apps in Spring '26. Its docs point new integrations to External Client Apps, which you create yourself in Setup, so you only contact support if you need a classic connected app. The security review is required to list on AgentExchange (formerly AppExchange), not to use OAuth with your own customers. Without a listing, expect Moderate."
+  }
+}

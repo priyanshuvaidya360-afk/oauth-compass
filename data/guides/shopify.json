@@ -1,0 +1,208 @@
+{
+  "id": "shopify",
+  "name": "Shopify",
+  "website": "shopify.com",
+  "category": "E-commerce",
+  "icon": "shopify",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Moderate",
+  "difficultyNote": "Couldn't confirm whether it needs a security assessment to launch or a paid plan or an approved partner program to register.",
+  "summary": "Shopify is moderate: the app requires a provider review and scope approval before other users can connect. Most of the time is the review wait, which Shopify doesn't publish.",
+  "testing": {
+    "effort": "1–2 days",
+    "note": "Test on a development store before review."
+  },
+  "live": {
+    "effort": "1–2 days",
+    "wait": "Not published",
+    "note": "App review is required for public apps.",
+    "evidence": "Uncertain"
+  },
+  "startHere": "Create an app at the Dev Dashboard.",
+  "startToday": [
+    {
+      "item": "Create the app in the Dev Dashboard",
+      "owner": "You",
+      "evidence": "Sourced",
+      "source": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
+      "quote": "Created in the Dev Dashboard"
+    }
+  ],
+  "flow": "Authorization code",
+  "pkce": "Not confirmed",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create the app in the provider's developer console",
+      "detail": "Create the app in the Dev Dashboard.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
+      "quote": "Created in the Dev Dashboard"
+    },
+    {
+      "phase": "build",
+      "title": "Add your redirect URL to the app's settings",
+      "detail": "In the app's settings, add the URL your app returns users to after they approve access.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Copy the client ID and client secret into environment variables",
+      "detail": "Copy the client ID and client secret into environment variables.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Write the OAuth code",
+      "detail": "Write the authorization code flow to send users to the authorize URL, exchange the returned code for tokens, and refresh tokens before they expire.",
+      "who": "agent",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Test on a development store",
+      "detail": "Test your app on a development store before review to check for any bugs or errors.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://shopify.dev/docs/apps/launch/app-store-review/review-process",
+      "quote": "Before you submit your app for review, you need to test it on a development store to check for any bugs or errors."
+    },
+    {
+      "phase": "launch",
+      "title": "Submit for app review",
+      "detail": "Create your Shopify App Store listing and submit your app for review when it's ready.",
+      "who": "you",
+      "evidence": "Uncertain"
+    }
+  ],
+  "approval": [
+    {
+      "name": "Protected customer data approval",
+      "status": "Required",
+      "detail": "Required for protected customer data.",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "App review",
+      "status": "Required",
+      "detail": "Required for public apps.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "scopes": [
+    {
+      "name": "write_products",
+      "purpose": "Manages products (write scope includes read).",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "A write scope includes read."
+    },
+    {
+      "name": "read_orders",
+      "purpose": "Manages orders limited to the last 60 days.",
+      "sensitivity": "Not stated",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "read_all_orders",
+      "purpose": "Reaches older orders.",
+      "sensitivity": "restricted · triggers review",
+      "evidence": "Uncertain"
+    }
+  ],
+  "scopesSource": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
+  "blockers": [
+    {
+      "title": "Protected customer data requirements",
+      "fix": "Follow the approval requirements for your app if declaring read_all_orders.",
+      "evidence": "Sourced",
+      "source": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
+      "quote": "To reach older orders, declare read_all_orders alongside either scope and follow the approval requirements for your app."
+    },
+    {
+      "title": "App Store review requirements",
+      "fix": "Meet all requirements on the App Store review page before your app is reviewed.",
+      "evidence": "Uncertain"
+    },
+    {
+      "title": "Store owner installation",
+      "fix": "Store owner must install the app via an install link.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on shopify.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Manage access scopes",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes"
+    },
+    {
+      "title": "About the app review process",
+      "url": "https://shopify.dev/docs/apps/launch/app-store-review/review-process"
+    }
+  ],
+  "uncertain": [
+    "What is the review wait time?",
+    "Is a paid plan or partner program approval required to register?",
+    "Is a security assessment required to launch?"
+  ],
+  "agentDrafts": [],
+  "handoffEmail": "Hi Shopify Developer Support,\n\nI am registering an OAuth app for an AI agent integration. Could you please clarify if a paid plan, a partner program approval, or a security assessment is required before we can launch publicly? Also, is there any user cap before approval, and what is the current expected wait time for app review?\n\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "Manage your app credentials",
+        "url": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-credentials"
+      },
+      {
+        "title": "About the app review process",
+        "url": "https://shopify.dev/docs/apps/launch/app-store-review/review-process"
+      },
+      {
+        "title": "Manage access scopes",
+        "url": "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes"
+      },
+      {
+        "title": "Select a distribution method",
+        "url": "https://shopify.dev/docs/apps/launch/distribution/select-distribution-method"
+      },
+      {
+        "title": "REST Admin API rate limits",
+        "url": "https://shopify.dev/docs/api/admin-rest/usage/rate-limits"
+      }
+    ],
+    "claimsTotal": 16,
+    "claimsSourced": 5,
+    "log": [
+      "Searched the web and mapped shopify.dev and community.shopify.com: 40 candidate pages about OAuth.",
+      "Identified Shopify (shopify.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 8 of 12 checklist questions with 11 quoted facts.",
+      "Difficulty by the fixed rules: Moderate. Needs a provider review before other users can connect and separate approval for the scopes an agent needs. Couldn't confirm whether it needs a security assessment to launch or a paid plan or an approved partner program to register. Also: each customer's adm…",
+      "Wrote the guide: 6 steps, 3 approvals, 3 scopes.",
+      "Tested: Looked for an OpenID discovery document on shopify.com — None found.",
+      "Verifier: 9 claims only partly or not supported by the quote; marked Unverified. [Protected customer data approval — status \"Required\": Requi…: Quote mentions approval requirements but doesn't explicitly state status is req…] [App review — status \"Required\": Required for public apps.: Quote explain…",
+      "Fact-check: 5 of 16 claims backed by a quote from an official page; 11 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  },
+  "spotCheck": {
+    "at": "Dec 7, 2026",
+    "verdict": "partly",
+    "note": "Moderate matches for a public app. Two statuses are too strong: protected customer data approval applies only if your app reads customer data (names, emails, addresses), and App Store review applies only to apps listed publicly. A custom app for a single store needs neither. Merchants approve scopes when they install."
+  }
+}

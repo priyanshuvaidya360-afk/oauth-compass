@@ -1,0 +1,166 @@
+{
+  "id": "hubspot",
+  "name": "HubSpot",
+  "website": "hubspot.com",
+  "category": "CRM",
+  "icon": "hubspot",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Moderate",
+  "difficultyNote": "Couldn't confirm whether it needs a security assessment to launch or a paid plan or partner program to register. Also: each customer's admin may need to approve",
+  "summary": "HubSpot is moderate: you can configure the app yourself, but user installations may require specific admin permissions and private distribution is capped at 10 accounts. Most of the timeline is dominated by unconfirmed review waits and publishing requirements.",
+  "testing": {
+    "effort": "1–2 days",
+    "note": ""
+  },
+  "live": {
+    "effort": "1–2 days",
+    "wait": "Not published",
+    "note": "",
+    "evidence": "Uncertain"
+  },
+  "startHere": "Find your client ID on your app's settings page in your HubSpot account.",
+  "startToday": [],
+  "flow": "authorization code flow",
+  "pkce": "Not stated",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Find client ID",
+      "detail": "Find your client ID on your app's settings page.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/oauth-quickstart-guide",
+      "quote": "The client ID identifies your app. Find it on your app’s settings page."
+    },
+    {
+      "phase": "build",
+      "title": "Configure OAuth endpoints",
+      "detail": "Set up the authorization code flow using https://app.hubspot.com/oauth/authorize and token endpoint https://api.hubapi.com/oauth/v3/token.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/oauth-quickstart-guide",
+      "quote": "const authUrl = \"https://app.hubspot.com/oauth/authorize\" + `?client_id=${encodeURIComponent(CLIENT_ID)}` + `&scope=${encodeURIComponent(SCOPES)}` + `&redirect_uri=${encodeURIComponent(REDIRECT_URI)}` + `&state=${encodeURIComponent(STATE)}`;"
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URIs",
+      "detail": "Ensure production redirect URIs use HTTPS and a domain, while localhost can use HTTP.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "quote": "Note: For security reasons, this URL must use https in production. (When testing using localhost, http can be used.) You also must use a domain, as IP addresses are not supported."
+    },
+    {
+      "phase": "build",
+      "title": "Add required scopes",
+      "detail": "Include crm.objects.contacts.read and crm.objects.contacts.write scopes as required.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "quote": "requiredScopes: [\"crm.objects.contacts.read\", \"crm.objects.contacts.write\"],"
+    }
+  ],
+  "approval": [
+    {
+      "name": "Org admin approval",
+      "status": "Required",
+      "detail": "Users installing apps in their HubSpot account must either be a Super Admin or have HubSpot Marketplace Access permissions.",
+      "evidence": "Sourced",
+      "source": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "quote": "Users installing apps in their HubSpot account must either be a Super Admin or have HubSpot Marketplace Access permissions."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "crm.objects.contacts.read",
+      "purpose": "grants access to read contact objects",
+      "sensitivity": "low",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "crm.objects.contacts.write",
+      "purpose": "grants access to write contact objects",
+      "sensitivity": "low",
+      "evidence": "Uncertain"
+    }
+  ],
+  "blockers": [
+    {
+      "title": "User cap before approval",
+      "fix": "Private distribution limits installation to a maximum of 10 accounts at a time.",
+      "evidence": "Sourced",
+      "source": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview",
+      "quote": "If you choose this option, you can install your app in a maximum of 10 accounts at a time."
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on hubspot.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "OAuth Quickstart Guide - HubSpot docs",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/oauth-quickstart-guide"
+    },
+    {
+      "title": "Working with OAuth - HubSpot docs",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+    },
+    {
+      "title": "Authentication overview - HubSpot docs",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview"
+    }
+  ],
+  "uncertain": [
+    "What are the exact review requirements and wait times for public distribution?",
+    "Does the app require a security assessment or paid plan to launch?"
+  ],
+  "agentDrafts": [],
+  "handoffEmail": "mailto:developer-support@hubspot.com?subject=Inquiry%20regarding%20HubSpot%20OAuth%20app%20requirements&body=Hello%2C%20I%20am%20developing%20an%20OAuth%20app%20on%20HubSpot%20and%20have%20questions%20regarding%20review%20requirements%2C%20review%20wait%20times%2C%20and%20security%20assessments.%20Could%20you%20please%20clarify%20these%20for%20us%3F%20Thank%20you.",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "OAuth Quickstart Guide - HubSpot docs",
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/oauth-quickstart-guide"
+      },
+      {
+        "title": "Working with OAuth - HubSpot docs",
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+      },
+      {
+        "title": "Scopes - HubSpot docs",
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/scopes"
+      },
+      {
+        "title": "Create an app listing setup guide - HubSpot docs",
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/create-an-app-listing-setup-guide"
+      },
+      {
+        "title": "Authentication overview - HubSpot docs",
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview"
+      }
+    ],
+    "claimsTotal": 9,
+    "claimsSourced": 6,
+    "log": [
+      "Searched the web and mapped developers.hubspot.com and hubspot.com: 40 candidate pages about OAuth.",
+      "Identified HubSpot (hubspot.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 6 of 12 checklist questions with 10 quoted facts.",
+      "Difficulty by the fixed rules: Moderate. Needs approval to lift a user cap or unverified-app warning. Couldn't confirm whether it needs a security assessment to launch or a paid plan or partner program to register. Also: each customer's admin may need to approve the app.",
+      "Wrote the guide: 4 steps, 1 approvals, 2 scopes.",
+      "Tested: Looked for an OpenID discovery document on hubspot.com — None found.",
+      "Verifier: 2 claims only partly or not supported by the quote; marked Unverified. [Scope crm.objects.contacts.read: grants access to read cont…: Quote only shows the scope name in an array, not its sensitivity or description.] [Scope crm.objects.contacts.write: grants access to write co…: Quote give…",
+      "Fact-check: 6 of 9 claims backed by a quote from an official page; 3 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  }
+}

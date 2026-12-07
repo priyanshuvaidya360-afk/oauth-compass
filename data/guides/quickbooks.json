@@ -1,0 +1,221 @@
+{
+  "id": "quickbooks",
+  "name": "QuickBooks",
+  "website": "quickbooks.intuit.com",
+  "category": "Payments & finance",
+  "icon": "quickbooks",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Hard",
+  "difficultyNote": "Also: setup differs by region or instance.",
+  "summary": "QuickBooks is hard: it requires a security assessment and a review wait of over two weeks to launch publicly. Most of the timeline is dominated by the security review process.",
+  "testing": {
+    "effort": "1–2 days",
+    "note": "You can build and test your integration locally before submitting for review."
+  },
+  "live": {
+    "effort": "Several days",
+    "wait": "Over 14 days",
+    "note": "Security review takes up to 30 business days from the start of the scan.",
+    "evidence": "Uncertain"
+  },
+  "startHere": "Sign in to your developer account and open the app dashboard to configure settings.",
+  "startToday": [
+    {
+      "item": "Prepare the demo video, documentation, and technical details required for the security review and app store listing.",
+      "owner": "You",
+      "evidence": "Sourced",
+      "source": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store",
+      "quote": "Remember, if you don't want to list your app to the QuickBooks App Store, you're free to market your app privately and skip the review."
+    }
+  ],
+  "flow": "authorization_code",
+  "pkce": "Not stated",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Configure app settings in the developer dashboard",
+      "detail": "Sign in to your developer account and select My Hub App dashboard from the upper-right corner of the toolbar to open your app.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/set-redirect-uri",
+      "quote": "1. Sign in to your developer account."
+    },
+    {
+      "phase": "build",
+      "title": "Implement OAuth 2.0 flow and token handling",
+      "detail": "Implement the OAuth 2.0 authorization code flow using the authorization endpoint and token endpoint.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0",
+      "quote": "authorizationCodeUrl = oauth_client.code.get_auth_uri(scopes) # => https://appcenter.intuit.com/connect/oauth2?client_id=clientId&redirect_uri=redirectUrl&response_type=code&scope=com.intuit.quickbooks.accounting&state=rMwcoDITc2N6FJsUGGO9"
+    },
+    {
+      "phase": "build",
+      "title": "Configure and protect redirect URIs",
+      "detail": "Configure redirect URIs ensuring they use HTTPS, do not use IP addresses, and match casing, scheme, and trailing slashes exactly.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/set-redirect-uri",
+      "quote": "HTTP redirect URIs must be protected with TLS security."
+    },
+    {
+      "phase": "launch",
+      "title": "Complete the provider review process",
+      "detail": "Submit the app for technical, security, and marketing reviews if listing on the QuickBooks App Store.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store",
+      "quote": "The app review has three parts: a technical review, a security review, and a marketing review."
+    }
+  ],
+  "approval": [
+    {
+      "name": "QuickBooks App Store listing review",
+      "status": "May be required",
+      "detail": "Required if you want to list your app on the QuickBooks App Store.",
+      "evidence": "Sourced",
+      "source": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store",
+      "quote": "Remember, if you don't want to list your app to the QuickBooks App Store, you're free to market your app privately and skip the review."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "com.intuit.quickbooks.accounting",
+      "purpose": "Grants access to the QuickBooks Online Accounting API, which focuses on accounting data.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "com.intuit.quickbooks.accounting: Grants access to the QuickBooks Online Accounting API, which focuses on accounting data."
+    },
+    {
+      "name": "com.intuit.quickbooks.payment",
+      "purpose": "Grants access to the QuickBooks Payments API, which focuses on payments processing.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "com.intuit.quickbooks.payment: Grants access to the QuickBooks Payments API, which focuses on payments processing."
+    },
+    {
+      "name": "app-foundations.custom-field-definitions.read",
+      "purpose": "Grants access to read Custom Fields definition data.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "app-foundations.custom-field-definitions.read: Grants access to read Custom Fields definition data."
+    },
+    {
+      "name": "app-foundations.custom-field-definitions",
+      "purpose": "Grants access to read and write Custom Fields definitions data.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "app-foundations.custom-field-definitions: Grants access to read and write Custom Fields definitions data."
+    },
+    {
+      "name": "project-management.project",
+      "purpose": "Grants access to read and write Project data.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "project-management.project: Grants access to read and write Project data."
+    },
+    {
+      "name": "indirect-tax.tax-calculation.quickbooks",
+      "purpose": "Grants access to the Sales Tax API.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "indirect-tax.tax-calculation.quickbooks: Grants access to the Sales Tax API."
+    },
+    {
+      "name": "payroll.compensation.read",
+      "purpose": "Grants read access to pay types using the Time API.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "payroll.compensation.read: Grants read access to pay types (i.e., compensation) using the Time API."
+    }
+  ],
+  "scopesSource": "https://static.developer.intuit.com/output_html/qbo/docs/learn/scopes.html",
+  "blockers": [
+    {
+      "title": "Strict redirect URI formatting requirements",
+      "fix": "Ensure redirect URIs use HTTPS, exclude IP addresses, and match casing, scheme, and trailing slash exactly.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on quickbooks.intuit.com, intuit.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Set app redirect URIs · QuickBooks Online",
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/set-redirect-uri"
+    },
+    {
+      "title": "Set up OAuth 2.0 · QuickBooks Online",
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0"
+    },
+    {
+      "title": "List your app on our marketplaces · QuickBooks Online",
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store"
+    },
+    {
+      "title": "https://static.developer.intuit.com/output_html/qbo/docs/learn/scopes.html",
+      "url": "https://static.developer.intuit.com/output_html/qbo/docs/learn/scopes.html"
+    }
+  ],
+  "uncertain": [
+    "What are the specific testing mode capabilities?",
+    "Are there any specific user caps before approval?",
+    "Do limits depend on approval status?",
+    "Are there specific organization admin approval requirements?"
+  ],
+  "agentDrafts": [
+    {
+      "title": "Security review documentation and video demo",
+      "why": "The review requires a link to a video showing how to use the app and passing a security diagnosis."
+    }
+  ],
+  "handoffEmail": "Hello QuickBooks Developer Support,\\n\\nI am setting up an OAuth application for my AI agent and have a few questions regarding the requirements:\\n\\n1. What are the specific testing mode features available during development?\\n2. Are there any specific limits or approval processes for sensitive scopes?\\n3. What are the limits and changes associated with token lifetimes and API usage?\\n\\nThank you for your help!\\n\\nBest regards,",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "Set up OAuth 2.0 · QuickBooks Online",
+        "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0"
+      },
+      {
+        "title": "What to expect during the app review process · QuickBooks Online",
+        "url": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store/what-to-expect-during-the-review"
+      },
+      {
+        "title": "https://static.developer.intuit.com/output_html/qbo/docs/learn/scopes.html",
+        "url": "https://static.developer.intuit.com/output_html/qbo/docs/learn/scopes.html"
+      },
+      {
+        "title": "List your app on our marketplaces · QuickBooks Online",
+        "url": "https://developer.intuit.com/app/developer/qbo/docs/go-live/list-on-the-app-store"
+      },
+      {
+        "title": "Set app redirect URIs · QuickBooks Online",
+        "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/set-redirect-uri"
+      }
+    ],
+    "claimsTotal": 15,
+    "claimsSourced": 13,
+    "log": [
+      "Searched the web and mapped developer.intuit.com and static.developer.intuit.com: 40 candidate pages about OAuth.",
+      "Identified QuickBooks (quickbooks.intuit.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 10 of 12 checklist questions with 26 quoted facts; dropped 1 whose quote wasn’t on the page.",
+      "Difficulty by the fixed rules: Hard. Needs a security assessment to launch and a provider wait of over 2 weeks. Also: setup differs by region or instance.",
+      "Wrote the guide: 4 steps, 1 approvals, 7 scopes.",
+      "Tested: Looked for an OpenID discovery document on quickbooks.intuit.com, intuit.com — None found.",
+      "Verifier: 1 claim only partly or not supported by the quote; marked Unverified. [Waiting on the provider: Over 14 days. Security review take…: Claim adds waiting on the provider and over 14 days which are not in the quote.]",
+      "Fact-check: 13 of 15 claims backed by a quote from an official page; 2 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  }
+}

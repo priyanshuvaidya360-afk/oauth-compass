@@ -19,7 +19,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const guides = (await listGuides())
     .filter((g) => g.status === "ok" || g.status === "no_oauth")
     .map(({ id, name, website, icon, difficulty, generated }) => ({ id, name, website, icon, difficulty, generated }));
-  const ai = process.env.AI_PROVIDER?.trim().toLowerCase() === "gemini" ? "Gemini" : "OpenRouter";
+  const ai = process.env.AI_PROVIDER?.trim().toLowerCase() === "gemini" ? "Gemini + OpenRouter" : "OpenRouter";
 
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>

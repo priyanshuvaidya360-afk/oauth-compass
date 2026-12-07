@@ -1,0 +1,206 @@
+{
+  "id": "spotify",
+  "name": "Spotify",
+  "website": "spotify.com",
+  "category": "Social & media",
+  "icon": "spotify",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Moderate",
+  "difficultyNote": "Couldn't confirm whether it needs a security assessment to launch or a paid plan or partner program to register.",
+  "summary": "Spotify is moderate: new apps start in Development Mode with limits that require approval to lift. Most of the time is the review wait for extended quota mode, which is not published.",
+  "testing": {
+    "effort": "1–2 days",
+    "note": "Development mode allows testing with limited users."
+  },
+  "live": {
+    "effort": "Several days",
+    "wait": "Not published",
+    "note": "Review wait time is not published.",
+    "evidence": "Uncertain"
+  },
+  "startHere": "Create an app in the Developer Dashboard by entering an app name and description and clicking create.",
+  "startToday": [
+    {
+      "item": "Apply for extended quota mode early since the review wait is not published",
+      "owner": "You",
+      "evidence": "Uncertain"
+    }
+  ],
+  "flow": "Authorization code, authorization code with PKCE, and client credentials",
+  "pkce": "Supported",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Register your application",
+      "detail": "Enter an app name and description, check the Developer Terms of Service checkbox, and click create in the Developer Dashboard.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Configure Redirect URIs",
+      "detail": "Configure your redirect URIs in the Redirect URI allowlist ensuring they match your application values exactly.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developer.spotify.com/documentation/web-api/tutorials/code-flow",
+      "quote": "This URI needs to have been entered in the Redirect URI allowlist that you specified when you registered your application (See the app guide)."
+    },
+    {
+      "phase": "build",
+      "title": "Implement authorization flow",
+      "detail": "Implement the authorization code or authorization code with PKCE flow using the /authorize endpoint.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developer.spotify.com/documentation/web-api/concepts/authorization",
+      "quote": "Spotify implements the following ones: - Authorization code - Authorization code with PKCE extension - Client credentials"
+    },
+    {
+      "phase": "build",
+      "title": "Handle tokens",
+      "detail": "Handle access and refresh tokens to maintain authentication.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developer.spotify.com/documentation/web-api/tutorials/code-flow",
+      "quote": "The time period (in seconds) for which the access token is valid."
+    },
+    {
+      "phase": "launch",
+      "title": "Apply for extended quota mode",
+      "detail": "Request a quota extension by opening your app detail page in the Developer Dashboard and tapping on the Request Extension link.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developer.spotify.com/documentation/web-api/concepts/rate-limits",
+      "quote": "You can apply for a quota extension by opening your app detail page in the Developer Dashboard and tapping on the Request Extension link."
+    }
+  ],
+  "approval": [
+    {
+      "name": "User cap limit increase",
+      "status": "Required",
+      "detail": "Development mode limits the number of users who can install the app.",
+      "evidence": "Sourced",
+      "source": "https://developer.spotify.com/documentation/web-api/concepts/apps",
+      "quote": "By default, your app will be in Development Mode with limits on the number of users who can install it, and the number of API requests it can make."
+    },
+    {
+      "name": "Extended quota mode API access",
+      "status": "Required",
+      "detail": "Extended quota mode allows the app to be used by many users.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "scopes": [
+    {
+      "name": "user-read-playback-state",
+      "purpose": "Spotify Connect",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "user-read-playback-state"
+    },
+    {
+      "name": "playlist-read-private",
+      "purpose": "Playlists",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "playlist-read-private"
+    },
+    {
+      "name": "user-read-playback-state",
+      "purpose": "Library",
+      "sensitivity": "Not stated",
+      "evidence": "Uncertain"
+    }
+  ],
+  "scopesSource": "https://developer.spotify.com/documentation/web-api/concepts/scopes",
+  "blockers": [
+    {
+      "title": "Development mode user and request limits",
+      "fix": "Apply for extended quota mode in the Developer Dashboard to support many users.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on spotify.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Authorization Code Flow | Spotify for Developers",
+      "url": "https://developer.spotify.com/documentation/web-api/tutorials/code-flow"
+    },
+    {
+      "title": "Authorization | Spotify for Developers",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/authorization"
+    },
+    {
+      "title": "Rate Limits | Spotify for Developers",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/rate-limits"
+    },
+    {
+      "title": "Apps | Spotify for Developers",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/apps"
+    },
+    {
+      "title": "Scopes | Spotify for Developers",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/scopes"
+    }
+  ],
+  "uncertain": [
+    "What is the exact review wait time for extended quota mode?",
+    "Are there security assessment requirements for public launch?",
+    "Is a paid plan or partner program required for registration?"
+  ],
+  "agentDrafts": [],
+  "handoffEmail": "Hi Spotify Developer Support,\n\nI am preparing our Spotify integration and have a few questions regarding our launch process:\n1. What is the review wait time for extended quota mode?\n2. Are there any specific security assessment requirements before launching?\n3. Do we need any organization or admin approval for public distribution?\n\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "Authorization | Spotify for Developers",
+        "url": "https://developer.spotify.com/documentation/web-api/concepts/authorization"
+      },
+      {
+        "title": "Authorization Code Flow | Spotify for Developers",
+        "url": "https://developer.spotify.com/documentation/web-api/tutorials/code-flow"
+      },
+      {
+        "title": "Scopes | Spotify for Developers",
+        "url": "https://developer.spotify.com/documentation/web-api/concepts/scopes"
+      },
+      {
+        "title": "Rate Limits | Spotify for Developers",
+        "url": "https://developer.spotify.com/documentation/web-api/concepts/rate-limits"
+      },
+      {
+        "title": "Apps | Spotify for Developers",
+        "url": "https://developer.spotify.com/documentation/web-api/concepts/apps"
+      }
+    ],
+    "claimsTotal": 13,
+    "claimsSourced": 7,
+    "log": [
+      "Searched the web and mapped developer.spotify.com and spotify.com: 20 candidate pages about OAuth.",
+      "Identified Spotify (spotify.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 7 of 12 checklist questions with 14 quoted facts; dropped 3 whose quote wasn’t on the page.",
+      "Difficulty by the fixed rules: Moderate. Needs approval to lift a user cap or unverified-app warning and approval to get full rate limits or API access. Couldn't confirm whether it needs a security assessment to launch or a paid plan or partner program to register.",
+      "Wrote the guide: 5 steps, 2 approvals, 3 scopes.",
+      "Tested: Looked for an OpenID discovery document on spotify.com — None found.",
+      "Verifier: 6 claims only partly or not supported by the quote; marked Unverified. [Extended quota mode API access — status \"Required\": Extende…: Quote says you should apply if meant for many users, not that it allows it.] [Waiting on the provider: Not published. Review wait time is…: Quote says noth…",
+      "Fact-check: 7 of 13 claims backed by a quote from an official page; 6 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  },
+  "spotCheck": {
+    "at": "Dec 7, 2026",
+    "verdict": "agrees",
+    "note": "Moderate matches: apps start in Development Mode, where only users you add can connect, until Spotify grants extended quota. Not in the guide: Spotify has tightened who can get extended quota, so check its current criteria before planning a public launch. For a small team that may make it Hard. The scope list repeats one scope."
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "id": "airtable",
+  "name": "Airtable",
+  "website": "airtable.com",
+  "category": "Databases",
+  "icon": "airtable",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Easy",
+  "difficultyNote": "Couldn't confirm whether it needs a security assessment to launch or separate approval for the scopes an agent needs.",
+  "summary": "Airtable is easy: you can create the app yourself and any user can connect right away. There is no provider review, so setup takes under an hour.",
+  "testing": {
+    "effort": "Under 1 hour",
+    "note": "You can test immediately with up to 20 authorizations per single user for the same integration."
+  },
+  "live": {
+    "effort": "Under 1 hour",
+    "wait": "Not published",
+    "note": "No provider review or verification is required before other users can connect.",
+    "evidence": "Sourced",
+    "source": "https://airtable.com/developers/web/guides/oauth-integrations",
+    "quote": "You can access the OAuth integrations panel at [/create/oauth](https://airtable.com/create/oauth)."
+  },
+  "startHere": "Create an app at https://airtable.com/create/oauth.",
+  "startToday": [
+    {
+      "item": "Prepare a privacy policy URL, terms of service URL, and support email address.",
+      "owner": "Legal",
+      "evidence": "Sourced",
+      "source": "https://airtable.com/developers/web/guides/oauth-integrations",
+      "quote": "Most properties are optional, but note that the Privacy policy URL and Terms of service URL must be provided before sharing your OAuth integration with other users - if you have not provided them, other users will not be able to authorize your integration."
+    }
+  ],
+  "flow": "authorization code flow with PKCE",
+  "pkce": "Supported",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Register your OAuth integration",
+      "detail": "Access the OAuth integrations panel at https://airtable.com/create/oauth to register a new integration.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://airtable.com/developers/web/guides/oauth-integrations",
+      "quote": "You can access the OAuth integrations panel at [/create/oauth](https://airtable.com/create/oauth)."
+    },
+    {
+      "phase": "build",
+      "title": "Configure required metadata",
+      "detail": "Add a support email, privacy policy URL, and terms of service URL to enable other users to authorize your integration.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://airtable.com/developers/web/guides/oauth-integrations",
+      "quote": "Most properties are optional, but note that the Privacy policy URL and Terms of service URL must be provided before sharing your OAuth integration with other users - if you have not provided them, other users will not be able to authorize your integration."
+    },
+    {
+      "phase": "build",
+      "title": "Implement OAuth flow with PKCE",
+      "detail": "Implement the authorization code flow with PKCE support, using code_challenge and code_challenge_method S256.",
+      "who": "agent",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URIs",
+      "detail": "Ensure redirect URIs exactly match a registered URI and use the HTTPS scheme, with HTTP allowed for localhost.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://airtable.com/developers/web/api/oauth-reference",
+      "quote": "redirect_uri | The URI for the authorize response redirect. Must exactly match a redirect URI associated with your integration.."
+    },
+    {
+      "phase": "launch",
+      "title": "Test the integration",
+      "detail": "Test the integration, keeping in mind that a single user can authorize the same integration no more than 20 times.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://support.airtable.com/articles/6811769763-third-party-integrations-via-oauth-overview",
+      "quote": "In other words, a single user can authorize the same integration no more than 20 times."
+    }
+  ],
+  "approval": [],
+  "scopes": [],
+  "blockers": [
+    {
+      "title": "Required metadata before sharing",
+      "fix": "Provide a support email, privacy policy URL, and terms of service URL via the management page at /create/oauth before sharing the integration.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on airtable.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "OAuth integrations - Airtable Web API",
+      "url": "https://airtable.com/developers/web/guides/oauth-integrations"
+    },
+    {
+      "title": "OAuth reference - Airtable Web API",
+      "url": "https://airtable.com/developers/web/api/oauth-reference"
+    },
+    {
+      "title": "Third-party integrations via OAuth overview | Airtable Help Center",
+      "url": "https://support.airtable.com/articles/6811769763-third-party-integrations-via-oauth-overview"
+    }
+  ],
+  "uncertain": [
+    "What specific scopes are available for third-party integrations via OAuth?",
+    "Are there any security assessments required to launch?",
+    "Are there any org admin approval requirements?"
+  ],
+  "agentDrafts": [
+    {
+      "title": "Privacy policy and terms of service text",
+      "why": "Required before sharing your OAuth integration with other users."
+    }
+  ],
+  "handoffEmail": "Hi Airtable Support,\n\nI am building an integration using your OAuth API and have a few quick questions:\n1. What scopes are available for our integration, and do any require special approval?\n2. Are there any security assessments required before launching publicly?\n3. What are the limits on user authorizations and API requests?\n\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "OAuth integrations - Airtable Web API",
+        "url": "https://airtable.com/developers/web/guides/oauth-integrations"
+      },
+      {
+        "title": "Airtable Web API",
+        "url": "https://airtable.com/developers/web/guides/oauth-scopes"
+      },
+      {
+        "title": "OAuth reference - Airtable Web API",
+        "url": "https://airtable.com/developers/web/api/oauth-reference"
+      },
+      {
+        "title": "Airtable Web API",
+        "url": "https://airtable.com/developers/web/guides/oauth-faq"
+      },
+      {
+        "title": "Third-party integrations via OAuth overview | Airtable Help Center",
+        "url": "https://support.airtable.com/articles/6811769763-third-party-integrations-via-oauth-overview"
+      }
+    ],
+    "claimsTotal": 8,
+    "claimsSourced": 6,
+    "log": [
+      "Searched the web and mapped airtable.com and support.airtable.com: 40 candidate pages about OAuth.",
+      "Identified Airtable (airtable.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 7 of 12 checklist questions with 12 quoted facts.",
+      "Difficulty by the fixed rules: Easy. Self-serve registration, and no required approval was found before users can connect. Couldn't confirm whether it needs a security assessment to launch or separate approval for the scopes an agent needs.",
+      "Wrote the guide: 5 steps, 0 approvals, 0 scopes.",
+      "Tested: Looked for an OpenID discovery document on airtable.com — None found.",
+      "Verifier: 1 claim only partly or not supported by the quote; marked Unverified. [Implement OAuth flow with PKCE: Implement the authorization…: Quote only mentions code_challenge and base64 sha256, omitting flow details.]",
+      "Fact-check: 6 of 8 claims backed by a quote from an official page; 2 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  }
+}

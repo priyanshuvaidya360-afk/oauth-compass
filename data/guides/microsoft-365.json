@@ -1,0 +1,165 @@
+{
+  "id": "microsoft-365",
+  "name": "Microsoft 365",
+  "website": "microsoft.com",
+  "category": "Productivity suite",
+  "icon": "microsoft365",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Moderate",
+  "difficultyNote": "Couldn't confirm whether it needs a security assessment to launch or contacting the provider to get credentials. Also: each customer's admin may need to approve",
+  "summary": "Microsoft 365 is moderate: the app works for you right away, but other tenants need publisher verification due to risk-based step-up consent. Most of the time is spent on completing publisher verification and account setup.",
+  "testing": {
+    "effort": "Half a day",
+    "note": ""
+  },
+  "live": {
+    "effort": "1–2 days",
+    "wait": "Under 1 day",
+    "note": "",
+    "evidence": "Uncertain"
+  },
+  "startHere": "Create an app at the Microsoft Entra admin center app registrations experience.",
+  "startToday": [
+    {
+      "item": "Set up a Microsoft Entra work or school account and associate a verified Microsoft AI Cloud Partner Program account.",
+      "owner": "You",
+      "evidence": "Uncertain"
+    }
+  ],
+  "flow": "authorization code flow",
+  "pkce": "Supported",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Register the app",
+      "detail": "Create the app registration in the Microsoft Entra admin center app registrations experience.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+      "quote": "The **Application (client) ID** that the [Microsoft Entra admin center – App registrations](https://go.microsoft.com/fwlink/?linkid=2083908) experience assigned to your app."
+    },
+    {
+      "phase": "build",
+      "title": "Implement OAuth flow",
+      "detail": "Implement the OAuth 2.0 authorization code flow with PKCE, supporting plain and S256 code challenges.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+      "quote": "The Microsoft identity platform supports both `plain` and `S256`."
+    },
+    {
+      "phase": "build",
+      "title": "Configure scopes and tokens",
+      "detail": "Request the offline_access scope if refresh tokens are needed.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+      "quote": "**Note:** Only provided if `offline_access` scope was requested."
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URIs",
+      "detail": "Ensure redirect URIs exactly match those registered in the admin center and are URL-encoded.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+      "quote": "It must exactly match one of the redirect URIs you registered in the Microsoft Entra admin center, except it must be URL-encoded."
+    },
+    {
+      "phase": "launch",
+      "title": "Complete publisher verification",
+      "detail": "Complete publisher verification using a verified Microsoft AI Cloud Partner Program account.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+      "quote": "Verifying an app includes using a Microsoft AI Cloud Partner Program (CPP), formerly known as Microsoft Partner Network (MPN), account that's been [verified](https://learn.microsoft.com/en-us/partner-center/verification-responses) and associating the verified PartnerID with an app registration."
+    }
+  ],
+  "approval": [
+    {
+      "name": "Publisher verification",
+      "status": "Required",
+      "detail": "Publisher verification is required for multitenant apps requesting permissions beyond basic sign-in.",
+      "evidence": "Sourced",
+      "source": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+      "quote": "The app that's to be publisher verified must be registered by using a Microsoft Entra work or school account."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "Files.ReadWrite.All",
+      "purpose": "Delegated permission grant for file access.",
+      "sensitivity": "sensitive · triggers review",
+      "evidence": "Uncertain"
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Verified Partner account required",
+      "fix": "Ensure a verified Microsoft AI Cloud Partner Program account is available and associated with the app registration.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on microsoft.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Microsoft identity platform and OAuth 2.0 authorization code flow - Microsoft identity platform | Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow"
+    },
+    {
+      "title": "Publisher verification overview - Microsoft identity platform | Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview"
+    }
+  ],
+  "uncertain": [],
+  "agentDrafts": [],
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "Microsoft identity platform and OAuth 2.0 authorization code flow - Microsoft identity platform | Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow"
+      },
+      {
+        "title": "Publisher verification overview - Microsoft identity platform | Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview"
+      },
+      {
+        "title": "Certification for apps and agents on Microsoft Marketplace - Marketplace publisher | Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/partner-center/marketplace-offers/artificial-intelligence-app-agent-certification"
+      },
+      {
+        "title": "List oAuth2PermissionGrants (delegated permission grants) - Microsoft Graph v1.0 | Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/graph/api/oauth2permissiongrant-list"
+      },
+      {
+        "title": "Publisher Attestation overview - Microsoft 365 App Certification | Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/microsoft-365-app-certification/docs/attestation"
+      }
+    ],
+    "claimsTotal": 10,
+    "claimsSourced": 6,
+    "log": [
+      "Searched the web and mapped learn.microsoft.com and microsoft.com: 40 candidate pages about OAuth.",
+      "Identified Microsoft 365 (microsoft.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 12 of 12 checklist questions with 13 quoted facts.",
+      "Difficulty by the fixed rules: Moderate. Needs a provider review before other users can connect and separate approval for the scopes an agent needs and approval to lift a user cap or unverified-app warning. Couldn't confirm whether it needs a security assessment to launch or contacting the provider…",
+      "Wrote the guide: 5 steps, 1 approvals, 1 scopes.",
+      "Tested: Looked for an OpenID discovery document on microsoft.com — None found.",
+      "Verifier: 2 claims only partly or not supported by the quote; marked Unverified. [Waiting on the provider: Under 1 day.: Quote mentions CPP account requirements, but does not state the timeline is und…] [Scope Files.ReadWrite.All: Delegated permission grant for f…: Quote lists Files.ReadWrite.All b…",
+      "Fact-check: 6 of 10 claims backed by a quote from an official page; 4 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  }
+}

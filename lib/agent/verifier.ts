@@ -3,6 +3,7 @@
 //   appear in the docs; schema valid. Safe tests with no account ("Tested").
 //   AI call 4 (a different model family from the Writer): does each quote support its claim?
 //   yes → Sourced; partly or no → Uncertain.
+import { flowLabel, pkceLabel } from "../format";
 import { Guide, type Evidence } from "../schema";
 import { slugify, today } from "../slug";
 import { AiUnavailable, ask } from "./llm";
@@ -15,6 +16,10 @@ import type { AgentResult, AgentStateT, Fact } from "./state";
 type Update = Partial<AgentStateT>;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const safe = (s: string, max = 600) => s.replace(/[<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+
+/** The model that answered for this agent, or "not reached" if it never ran or every try failed. */
+const usedBy = (s: AgentStateT, role: "Researcher" | "Writer" | "Verifier") =>
+  (s.usage.byRole?.[role] ?? "not reached").replace(/^models\//, "");
 
 function clip(s: string, max = 600) {
   const t = (s ?? "").trim();
@@ -39,10 +44,14 @@ export async function verify(s: AgentStateT): Promise<Update> {
   };
 
   const steps = d.steps.slice(0, 10);
-  const approval = d.approval.slice(0, 8);
-  // Code check: a scope name must appear word for word in the docs read.
-  const scopes = d.scopes.slice(0, 10);
-  const blockers = d.blockers.slice(0, 8);
+  // Code check: a user, store owner or admin installing or consenting isn't a provider approval
+  // (the Writer is told so, but free models slip). Keep it as a pitfall instead.
+  const notApproval = (name: string) => /(install|consent)/i.test(name);
+  const approval = d.approval.filter((x) => !notApproval(x.name)).slice(0, 8);
+  // Code check: a scope name must appear word for word in the docs read (below), and be one
+  // identifier: "Sensitive scopes" is a category, not a scope you can request.
+  const scopes = d.scopes.filter((x) => !/\s/.test(x.name.trim())).slice(0, 10);
+  const blockers = [...d.blockers, ...d.approval.filter((x) => notApproval(x.name)).map((x) => ({ title: x.name, fix: x.detail, facts: x.facts }))].slice(0, 8);
   const startToday = d.startToday.slice(0, 6);
   const scopeSensitivity = (x: (typeof scopes)[number]) =>
     [x.sensitivity && x.sensitivity !== "not stated" ? x.sensitivity : "Not stated", x.triggersReview === "yes" ? "triggers review" : ""]
@@ -160,9 +169,9 @@ export async function verify(s: AgentStateT): Promise<Update> {
     live,
     startHere: clip(d.startHere),
     startToday: gStartToday,
-    flow: clip(d.flow || "Authorization code", 120),
+    flow: clip(flowLabel(d.flow), 120),
     // Only a positive discovery result counts as tested.
-    pkce: disc.found?.pkceS256 ? "Supported (S256)" : clip(d.pkce || "Not stated", 80),
+    pkce: disc.found?.pkceS256 ? "Supported (S256)" : clip(pkceLabel(d.pkce), 80),
     pkceEvidence: disc.found?.pkceS256 ? "Tested" : undefined,
     steps: gSteps,
     approval: gApproval,
@@ -175,7 +184,8 @@ export async function verify(s: AgentStateT): Promise<Update> {
     agentDrafts: d.agentDrafts.slice(0, 3).map((x) => ({ title: clip(x.title, 160), why: clip(x.why, 300) })),
     handoffEmail: d.uncertain.length && d.handoffEmail.trim() ? clip(d.handoffEmail, 1200) : undefined,
     research: {
-      model: clip(`Researcher ${s.models.researcher} · Writer ${s.models.writer} · Verifier ${s.models.verifier}`, 300),
+      // The models that actually answered (after any fallback), not just the configured ones.
+      model: clip(`Researcher ${usedBy(s, "Researcher")} · Writer ${usedBy(s, "Writer")} · Verifier ${usedBy(s, "Verifier")}`, 300),
       aiCalls: s.usage.calls,
       pagesRead: s.pages.map((p) => ({ title: clip(p.title, 200), url: p.url })),
       claimsTotal: total,
@@ -189,6 +199,15 @@ export async function verify(s: AgentStateT): Promise<Update> {
     throw new Error(`The guide didn't pass the format check (${issue?.path.join(".")}: ${issue?.message}).`);
   }
   return { result: { status: "ok", guide: parsed.data }, log: doneLines };
+}
+
+/** Pages were read but no fact survived the quote check. Hint at API keys when that's all the pages mention. */
+function noFactsReason(s: AgentStateT): string {
+  const text = s.pages.map((p) => p.fullText).join(" ").toLowerCase();
+  const n = plural(s.pages.length, "official page");
+  if (/api[ -]?key/.test(text) && !text.includes("oauth"))
+    return `Read ${n}, which describe signing in with an API key but say nothing about OAuth. ${s.identity?.name ?? "This app"} may not offer OAuth for other apps; check its developer docs before planning an OAuth integration.`;
+  return `Read ${n}, but none described how to set up OAuth, so no guide was made rather than guess.`;
 }
 
 /* Early stop: ambiguous, no OAuth, unknown, or no official pages found. */
@@ -215,15 +234,19 @@ export async function finish(s: AgentStateT): Promise<Update> {
         startHere: "",
         flow: "None",
         pkce: "Not applicable",
-        research: { model: clip(`Researcher ${s.models.researcher}`, 300), aiCalls: s.usage.calls, pagesRead: [], claimsTotal: 0, claimsSourced: 0, log: s.log.slice(-30) },
+        research: { model: clip(`Researcher ${usedBy(s, "Researcher")}`, 300), aiCalls: s.usage.calls, pagesRead: [], claimsTotal: 0, claimsSourced: 0, log: s.log.slice(-30) },
       }),
     };
   } else {
     result = {
       status: "unknown",
       reason:
-        id?.status === "ok"
-          ? s.picked.length
+        id?.status === "ok" && s.researchBusy
+          ? "The free AI models are busy right now, so the docs couldn’t be read. Nothing was saved; please try again in a few minutes."
+          : id?.status === "ok"
+          ? s.pages.length
+            ? noFactsReason(s)
+            : s.picked.length
             ? "No official OAuth documentation could be read for this app."
             : id.reason || "No official OAuth documentation was found for this app."
           : id?.reason || "Couldn’t identify the app.",

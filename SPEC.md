@@ -62,10 +62,14 @@ Evidence labels:
 | `FALLBACK_MODEL` | No | Used once when a model fails. Default `openrouter/free` (OpenRouter picks a free model). |
 | `GOOGLE_API_KEY` | No | Google Gemini's free tier, a backup with its own daily limit, separate from OpenRouter's 50. |
 | `BACKUP_MODEL` | No | Tried last when OpenRouter fails. Default `gemini/gemini-3.5-flash-lite`. |
-| `AI_PROVIDER` | No | `gemini` sends every AI call to Gemini, to save OpenRouter's daily limit while testing. |
+| `AI_PROVIDER` | No | `gemini` tries Gemini first and falls back to OpenRouter's free models only when Gemini is busy, so OpenRouter's 50 a day last. |
 | `FIRECRAWL_API_KEY` | Yes | Search, Map and Scrape of the provider's official docs. |
 | `SUPABASE_URL` | No (yes when deployed) | Supabase project address, for storing guides online. |
 | `SUPABASE_SECRET_KEY` | No (yes when deployed) | Server-only Supabase key (`sb_secret_…`). Never sent to the browser. |
+| `GUIDE_STORE` | No | `supabase` or `files`: where new guides are saved. Default: Supabase on Vercel, files locally. |
+| `LIMITS` | No | `on`/`off`: daily generation limits. Default: on when deployed on Vercel. |
+| `DAILY_LIMIT_PER_VISITOR` | No | New guides per visitor per day (default 3). |
+| `DAILY_LIMIT_TOTAL` | No | New guides per day for the whole site (default 25). |
 | `LANGSMITH_API_KEY` | No | Records agent runs and quality-test experiments. |
 | `LANGSMITH_TRACING` | No | `true` to record every agent run. |
 | `LANGSMITH_PROJECT` | No | LangSmith project name. |
@@ -96,7 +100,8 @@ model is listed), so the default is Baidu ERNIE, a third model family.
   calling for structured answers. Firecrawl's API called directly (no SDK).
 - zod — every guide is validated against one schema (`lib/schema.ts`).
 - LangSmith — tracing and the quality-test dataset (`oauth-compass-gold`).
-- Storage: JSON files in `data/guides/` locally; Supabase (free Postgres) when deployed (M5).
+- Storage: JSON files in `data/guides/` (shipped with the site); agent guides made on the live
+  site go to a private Supabase Storage bucket (`lib/online.ts`), which needs no table setup.
 - Hosting: Vercel free plan (M5).
 
 ## 5. The agents (LangGraph)
@@ -205,7 +210,8 @@ its page counts as unknown.
 Code sets difficulty from the signals (`lib/agent/rules.ts`), not the AI. Only things required
 for every app count.
 
-- **Hard** if any: paid plan or partner program to register; credentials only on request
+- **Hard** if any: paid plan, or a partner program you must apply to, to register (a free
+  developer or partner sign-up doesn't count); credentials only on request
   (manual_registration); a security assessment to launch; or a wait over 2 weeks for a
   required approval.
 - **Moderate** if any: a provider review before other users can connect; separate approval
@@ -214,7 +220,9 @@ for every app count.
   approval.
 - **Easy** otherwise.
 - A wait only counts when something must be approved (so an optional Marketplace review
-  doesn't make an app Hard).
+  doesn't make an app Hard). Requirements that only apply to an optional marketplace or
+  app-directory listing (partner agreement, listing review, listing security review) are not
+  signals at all; the Researcher records them as facts instead (added Dec 7 after spot-checks).
 - Per-customer admin approval and regions don't change difficulty; they're mentioned in
   the note ("Also: …").
 - An unconfirmed signal never raises difficulty. The note lists up to two, most telling
@@ -236,13 +244,15 @@ Target: 4 of 5 pass. `npm run eval -- --rescore` re-scores saved answers without
 
 ## 10. Screens
 
-- **Library** `/` — table of guides; filter. (M4: coverage counter "N of 100".)
-- **Guide** `/guide/[id]` — at a glance, the four questions, sources. (M4: checklist,
-  coding-agent prompt, copy link / Markdown, research log.)
+- **Library** `/` — table of guides; filter; coverage counter "N of 100 target apps" and the
+  uncovered apps as one-click "research it" links (list in `data/apps.json`).
+- **Guide** `/guide/[id]` — verdict, start today, step checklist (saved in the browser),
+  coding-agent prompt, copy link / Markdown, research log, and a person's spot-check note.
 - **Generate** `/generate` — name + website, live progress, "which app did you mean?".
 - **Method** `/method` — what each evidence label means.
 
-API: `GET /api/guides`, `GET /api/guides/[id]`, `POST /api/generate` (M3b, streams progress).
+API: `GET /api/guides`, `GET /api/guides/[id]` (`?format=md` for Markdown), `POST /api/generate`
+(streams progress; limited per visitor per day when deployed, `lib/limits.ts`).
 
 ## 11. Out of scope
 
@@ -260,9 +270,11 @@ lib/
   agent/        graph (wiring), researcher, writer, verifier, llm (OpenRouter), tools (Firecrawl),
                 schemas (AI answer formats), rules (difficulty), prompts (loader), probe (safe
                 tests), sources (quote check), state
-scripts/        generate.ts (npm run agent), eval.ts (npm run eval), check-keys.ts (npm run check-keys)
+scripts/        generate.ts (npm run agent), eval.ts (npm run eval), check-keys.ts (npm run check-keys),
+                batch.ts (npm run batch: fill the library from data/apps.json)
 prompts/        system.md (shared rules for every AI call), researcher-pick.md (AI 1),
                 researcher-checklist.md (AI 2), writer-skill.md (AI 3), verifier-judge.md (AI 4)
+data/apps.json  the 100 target apps
 data/guides/    one JSON file per guide
 evals/results/  latest quality-test answers and scores
 ```
@@ -275,8 +287,8 @@ evals/results/  latest quality-test answers and scores
 | M2 ✅ | Library, guide and method pages; 5 starter guides | Guides browsable |
 | M3a ✅ | Agent, fact-check + support check, safe tests, quality test | 4 of 5 pass |
 | M3b ✅ | Generate page: live progress, "which app?" picker, save + refresh library | A guide is generated in the browser |
-| M3c | Switch to OpenRouter and the three agents (Researcher, Writer, Verifier), writer-skill.md, reliability rules, 7-day cache | Quality test still passes 4 of 5 within 4 AI calls per guide |
-| M4 | Checklist, coding-agent prompt, copy link/Markdown, research log, batch tool + list of 100 apps, ~15 varied guides, coverage counter | Varied library, spot-checked |
+| M3c ✅ | Switch to OpenRouter and the three agents (Researcher, Writer, Verifier), writer-skill.md, reliability rules, 7-day cache | Quality test still passes 4 of 5 within 4 AI calls per guide |
+| M4 ✅ | Checklist, coding-agent prompt, copy link/Markdown, research log, batch tool + list of 100 apps, ~15 varied guides, coverage counter | Varied library, spot-checked |
 | M5 | Supabase database, Vercel deploy, per-visitor daily limit, reviewer write-up | A stranger can open the link and generate a guide |
 
 Demo apps to add in M4: Linear, Dropbox, Microsoft 365, Atlassian, HubSpot, Zoom, Shopify,

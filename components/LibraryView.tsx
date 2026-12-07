@@ -15,6 +15,8 @@ export type LibRow = Pick<Guide, "id" | "name" | "website" | "icon" | "category"
   effortRank: number;
   required: number;
   maybe: number;
+  /** A person's spot-check verdict on an agent guide, if any. */
+  spot?: "agrees" | "partly" | "disagrees";
 };
 
 type Diff = "all" | Guide["difficulty"];
@@ -24,7 +26,9 @@ const RANK = { Easy: 1, Moderate: 2, Hard: 3 } as const;
 const DIFFS: Guide["difficulty"][] = ["Easy", "Moderate", "Hard"];
 const TONE_VAR = { Easy: "var(--grn)", Moderate: "var(--amb)", Hard: "var(--red)" } as const;
 
-export function LibraryView({ rows }: { rows: LibRow[] }) {
+export type MissingApp = { name: string; website: string };
+
+export function LibraryView({ rows, target, missing }: { rows: LibRow[]; target: number; missing: MissingApp[] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [d, setD] = useState<Diff>("all");
@@ -104,6 +108,8 @@ export function LibraryView({ rows }: { rows: LibRow[] }) {
         <button className="stat" aria-pressed={d === "all"} onClick={() => setD("all")}>
           <span className="label">All guides</span>
           <span className="v">{rows.length}</span>
+          <span className="xs t2">{target - missing.length} of {target} target apps covered</span>
+          <span className="prog" aria-hidden="true"><i style={{ width: `${((target - missing.length) / target) * 100}%` }} /></span>
         </button>
         {DIFFS.map((x) => (
           <button key={x} className="stat" aria-pressed={d === x} style={vars({ "--c": TONE_VAR[x] })} onClick={() => setD(d === x ? "all" : x)}>
@@ -192,7 +198,10 @@ export function LibraryView({ rows }: { rows: LibRow[] }) {
                   </td>
                   <td data-l="Source">
                     {g.generated ? <Badge tone="amb" square>AI · unverified</Badge> : <Badge tone="grn" square>Hand-checked</Badge>}
-                    <span className="xs t3" style={{ display: "block", marginTop: 2 }}>{g.checkedAt}</span>
+                    <span className="xs t3" style={{ display: "block", marginTop: 2 }}>
+                      {g.checkedAt}
+                      {g.spot && ` · spot-check: ${g.spot === "agrees" ? "agrees" : g.spot === "partly" ? "partly agrees" : "disagrees"}`}
+                    </span>
                   </td>
                   <td className="hide-m" style={{ width: 32 }}><ArrowRight size={15} className="go" /></td>
                 </tr>
@@ -214,6 +223,22 @@ export function LibraryView({ rows }: { rows: LibRow[] }) {
             <button className="btn" onClick={() => { setQ(""); setD("all"); setSrc("all"); }}>Clear filters</button>
           </div>
         </div>
+      )}
+
+      {missing.length > 0 && (
+        <section className="sec" aria-labelledby="todo-h">
+          <div className="sec-h">
+            <h2 id="todo-h">Not covered yet</h2>
+            <span className="sm t3">{missing.length} of the {target} target apps · click one to research it now</span>
+          </div>
+          <div className="row wrap" style={{ gap: 6 }}>
+            {missing.map((a) => (
+              <Link key={a.name} className="chip row" style={{ gap: 4 }} href={`/generate?${new URLSearchParams({ name: a.name, url: a.website })}`}>
+                <Sparkles size={11} /> {a.name}
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
     </>
   );

@@ -1,76 +1,76 @@
 {
-  "at": "2026-12-06T16:39:48.890Z",
-  "model": "nvidia/nemotron-3-ultra-550b-a55b:free, google/gemma-4-31b-it:free, baidu/ernie-5.5-flash-preview:free, openrouter/free",
+  "at": "2026-12-06T19:41:11.819Z",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free, nvidia/nemotron-3.5-super-vl:free, particle-ai/particle-1:free, openrouter/free, gemini/gemini-3.5-flash-lite",
   "rule": "difficulty matches exactly AND approval path scores ≥ 0.5",
   "rows": [
     {
       "id": "github",
-      "secs": 281,
-      "s": {
-        "diff": 0,
-        "review": 0.5,
-        "got": "depends",
-        "scopeRecall": 0.6,
-        "madeUpLinks": 0,
-        "sourcedShare": 0.65,
-        "tests": 1,
-        "pass": false
-      }
-    },
-    {
-      "id": "google-drive",
-      "secs": 377,
+      "secs": 34,
       "s": {
         "diff": 1,
         "review": 1,
-        "got": "depends",
-        "scopeRecall": 0,
+        "got": "no",
+        "scopeRecall": 0.4,
         "madeUpLinks": 0,
-        "sourcedShare": 0.10526315789473684,
+        "sourcedShare": 0.8888888888888888,
         "tests": 1,
         "pass": true
       }
     },
     {
-      "id": "notion",
-      "secs": 248,
+      "id": "google-drive",
+      "secs": 37,
       "s": {
         "diff": 0.5,
-        "review": 1,
-        "got": "depends",
-        "scopeRecall": null,
+        "review": 0.5,
+        "got": "yes",
+        "scopeRecall": 0,
         "madeUpLinks": 0,
-        "sourcedShare": 0.18181818181818182,
+        "sourcedShare": 0.6,
         "tests": 1,
         "pass": false
       }
     },
     {
-      "id": "slack",
-      "secs": 309,
+      "id": "notion",
+      "secs": 21,
       "s": {
-        "diff": 0,
+        "diff": 1,
+        "review": 0.5,
+        "got": "no",
+        "scopeRecall": null,
+        "madeUpLinks": 0,
+        "sourcedShare": 0.6666666666666666,
+        "tests": 1,
+        "pass": true
+      }
+    },
+    {
+      "id": "slack",
+      "secs": 28,
+      "s": {
+        "diff": 1,
         "review": 1,
         "got": "depends",
         "scopeRecall": 0.5,
         "madeUpLinks": 0,
-        "sourcedShare": 0.3333333333333333,
+        "sourcedShare": 0.8181818181818182,
         "tests": 2,
-        "pass": false
+        "pass": true
       }
     },
     {
       "id": "webflow",
-      "secs": 388,
+      "secs": 25,
       "s": {
-        "diff": 0.5,
+        "diff": 1,
         "review": 1,
         "got": "yes",
         "scopeRecall": 0.75,
         "madeUpLinks": 0,
-        "sourcedShare": 0.17857142857142858,
-        "tests": 2,
-        "pass": false
+        "sourcedShare": 0.4090909090909091,
+        "tests": 1,
+        "pass": true
       }
     }
   ]

@@ -2,151 +2,114 @@
   "id": "slack",
   "name": "Slack",
   "website": "slack.com",
-  "category": "Team communication",
+  "category": "Team collaboration",
   "icon": "slack",
   "status": "ok",
   "generated": true,
-  "checkedAt": "Dec 6, 2026",
+  "checkedAt": "Dec 7, 2026",
   "candidates": [],
-  "difficulty": "Hard",
-  "summary": "Hard — Needs a provider wait of over 2 weeks. The longest wait is up to 10 weeks for Slack Marketplace review if pursuing commercial listing; otherwise unlisted distribution has no review wait.",
+  "difficulty": "Easy",
+  "difficultyNote": "Couldn't confirm whether it needs a security assessment to launch or contacting the provider to get credentials. Also: setup differs by region or instance.",
+  "summary": "Slack is easy: self-serve registration lets any user connect without required approval. The timeline is dominated by review wait if you submit to the Marketplace.",
   "testing": {
-    "effort": "Test OAuth flow with a single workspace using one‑click install (F11)",
-    "note": ""
+    "effort": "Under 1 hour",
+    "note": "Unlisted apps can be installed immediately to the associated workspace without code for handling authorization."
   },
   "live": {
-    "effort": "Prepare distribution choice and, if needed, Marketplace submission package",
-    "wait": "Up to 10 weeks for Slack Marketplace functional review; no wait for unlisted distribution",
-    "note": "",
-    "evidence": "Uncertain"
+    "effort": "1–2 days",
+    "wait": "up to 10 weeks",
+    "note": "Feedback from the functional review takes up to 10 weeks for new submissions.",
+    "evidence": "Sourced",
+    "source": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+    "quote": "Feedback from this part of the review generally takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes (though we try to handle small changes like copy/URL edits much faster)."
   },
-  "startHere": "Create an app at https://api.slack.com/apps/new",
+  "startHere": "Create a new app at the Slack API apps page.",
   "startToday": [
-    "Create a new Slack app at https://api.slack.com/apps/new (F1)",
-    "Ensure you have a development workspace with install permissions (F2)",
-    "Set up an HTTPS redirect URI with no anchor that matches or is a subdirectory of a configured Redirect URL (F4‑F7)",
-    "Choose typical AI‑agent bot scopes: channels:read, groups:read, channels:manage, chat:write (F5, F8)",
-    "If targeting Slack Marketplace, prepare a video demo and listing documentation (F19, F20)"
+    {
+      "item": "Ensure you have a development workspace with permissions to install apps",
+      "owner": "You",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/tools/python-slack-sdk/tutorial/understanding-oauth-scopes",
+      "quote": "Before we get started, ensure you have a development workspace with permissions to install apps."
+    }
   ],
-  "flow": "Authorization code",
-  "pkce": "Not stated",
+  "flow": "authorization code flow",
+  "pkce": "Supported",
   "steps": [
     {
       "phase": "build",
-      "title": "Create app and set basic info",
-      "detail": "Register a new Slack app at the API apps page (F1) and add a development workspace with install permissions (F2).",
+      "title": "Create your Slack app",
+      "detail": "Sign in to your Slack account and create a new application.",
       "who": "you",
-      "evidence": "Uncertain"
+      "evidence": "Sourced",
+      "source": "https://api.slack.com/apps/",
+      "quote": "You'll need to sign in to your Slack account to create an application."
     },
     {
       "phase": "build",
-      "title": "Configure redirect URI",
-      "detail": "Set a HTTPS redirect URI that contains no anchor (#) and matches or is a subdirectory of a Redirect URL configured under App Management (F4‑F7).",
-      "who": "you",
-      "evidence": "Uncertain"
-    },
-    {
-      "phase": "build",
-      "title": "Choose bot scopes",
-      "detail": "Select typical AI‑agent bot scopes: channels:read, groups:read, channels:manage, chat:write (F5, F8).",
+      "title": "Configure redirect URIs",
+      "detail": "Configure the OAuth redirect URI using HTTPS without anchors.",
       "who": "agent",
-      "evidence": "Uncertain"
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/authentication/installing-with-oauth",
+      "quote": "The redirect_uri must use HTTPS."
     },
     {
       "phase": "build",
-      "title": "Test OAuth flow",
-      "detail": "Use the authorize URL https://slack.com/oauth/v2/authorize (F3) and exchange the code via POST https://slack.com/api/oauth.v2.access (F4) to obtain a token for the associated workspace (F11).",
+      "title": "Implement OAuth flow",
+      "detail": "Implement the OAuth authorization code flow and exchange the temporary code via the oauth.v2.access API endpoint.",
       "who": "agent",
-      "evidence": "Uncertain"
-    },
-    {
-      "phase": "launch",
-      "title": "Decide distribution method",
-      "detail": "Enable unlisted distribution for pilot customers (F13) or prepare for Slack Marketplace listing if the app is commercial (F14).",
-      "who": "you",
-      "evidence": "Uncertain"
-    },
-    {
-      "phase": "launch",
-      "title": "Submit for Marketplace review (if needed)",
-      "detail": "Provide a short video demo (F19), listing information, documentation and scope justifications (F20) and wait up to 10 weeks for review (F21).",
-      "who": "you",
-      "evidence": "Uncertain"
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/authentication/installing-with-oauth",
+      "quote": "OAuth allows a user in any Slack workspace to install your app."
     }
   ],
   "approval": [
     {
-      "name": "Slack Marketplace listing",
+      "name": "Slack Marketplace review",
       "status": "May be required",
-      "detail": "Only if you want a public listing",
-      "evidence": "Uncertain"
+      "detail": "Required for commercial distribution in the Slack Marketplace.",
+      "evidence": "Sourced",
+      "source": "https://docs.slack.dev/app-management/distribution",
+      "quote": "Distributing your unlisted app is perfect for when you want to test out your app by running a pilot for early customers; however, apps intended for commercial distribution should be submitted and approved for listing in the Slack Marketplace."
     }
   ],
   "scopes": [
     {
       "name": "channels:read",
-      "purpose": "Read channel list",
-      "sensitivity": "Standard",
-      "evidence": "Sourced",
-      "quote": "The redirect_uri must use HTTPS."
+      "purpose": "used to get the names of public and private channels",
+      "sensitivity": "low",
+      "evidence": "Uncertain"
     },
     {
       "name": "groups:read",
-      "purpose": "Read private user groups",
-      "sensitivity": "Standard",
-      "evidence": "Sourced",
-      "quote": "The redirect_uri must use HTTPS."
+      "purpose": "used to get the names of public and private channels",
+      "sensitivity": "low",
+      "evidence": "Uncertain"
     },
     {
       "name": "channels:manage",
-      "purpose": "Manage channels",
-      "sensitivity": "Standard",
+      "purpose": "required to create a channel",
+      "sensitivity": "low",
       "evidence": "Sourced",
-      "quote": "The redirect_uri must use HTTPS."
+      "quote": "Looking through the list of API methods leads us to the conversations.create API method, which needs the scope channels:manage."
     },
     {
       "name": "chat:write",
-      "purpose": "Post messages",
-      "sensitivity": "Standard",
+      "purpose": "required to send a direct message",
+      "sensitivity": "low",
       "evidence": "Sourced",
-      "quote": "The redirect_uri must use HTTPS."
+      "quote": "Now to send a direct message, we need to use the chat.postMessage API method, which requires the chat:write scope."
     }
   ],
-  "scopesSource": "https://docs.slack.dev/authentication/installing-with-oauth",
+  "scopesSource": "https://docs.slack.dev/tools/python-slack-sdk/tutorial/understanding-oauth-scopes",
   "blockers": [
     {
-      "title": "Redirect URI must use HTTPS",
-      "fix": "Configure a HTTPS endpoint as the redirect URI",
+      "title": "Marketplace review prerequisites",
+      "fix": "Ensure the app is installed on 10 or more active workspaces and prepare a short video demo.",
       "evidence": "Sourced",
-      "source": "https://docs.slack.dev/authentication/installing-with-oauth",
-      "quote": "The redirect_uri must use HTTPS."
-    },
-    {
-      "title": "Redirect URI cannot contain an anchor (#)",
-      "fix": "Remove any fragment identifier from the redirect URI",
-      "evidence": "Sourced",
-      "source": "https://docs.slack.dev/authentication/installing-with-oauth",
-      "quote": "A Redirect URL can not contain an anchor (#)."
-    },
-    {
-      "title": "Scope not approved for published app",
-      "fix": "Either avoid restricted/legacy scopes or submit the requested scopes for Marketplace review",
-      "evidence": "Uncertain"
-    },
-    {
-      "title": "Apps using scopes beyond bot/incoming-webhook/commands/identify auto‑uninstall if installer leaves",
-      "fix": "Limit scope set to the minimal required or accept the risk",
-      "evidence": "Uncertain"
-    },
-    {
-      "title": "Non‑Marketplace apps face reduced rate limits on conversations.history and conversations.replies (1 request/min, 15 objects max)",
-      "fix": "Optimize API calls or distribute via Slack Marketplace to retain Tier‑3 limits",
-      "evidence": "Uncertain"
-    },
-    {
-      "title": "Enterprise org scope compatibility error",
-      "fix": "Ensure requested scopes are org‑compatible before installing in an Enterprise workspace",
-      "evidence": "Uncertain"
+      "source": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "quote": "A short video demo is required for new submissions and for updates that add functionality or scopes."
     }
   ],
   "tested": [
@@ -163,24 +126,39 @@
   ],
   "sources": [
     {
+      "title": "Slack API: Applications | Slack",
+      "url": "https://api.slack.com/apps/"
+    },
+    {
       "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
       "url": "https://docs.slack.dev/authentication/installing-with-oauth"
+    },
+    {
+      "title": "App lifecycle & distribution | Slack Developer Docs",
+      "url": "https://docs.slack.dev/app-management/distribution"
+    },
+    {
+      "title": "Understanding OAuth scopes for bots | Slack Developer Docs",
+      "url": "https://docs.slack.dev/tools/python-slack-sdk/tutorial/understanding-oauth-scopes"
+    },
+    {
+      "title": "Slack Marketplace review process | Slack Developer Docs",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
     }
   ],
   "uncertain": [
-    "Does org‑wide deployment (settings.org_deploy_enabled) require any additional approval beyond the config flag?"
+    "What are the exact limits that depend on approval?",
+    "Is manual registration required for any specific workspace configurations?"
   ],
+  "agentDrafts": [],
+  "handoffEmail": "support@slack.com",
   "research": {
-    "model": "Researcher nvidia/nemotron-3-ultra-550b-a55b:free · Writer google/gemma-4-31b-it:free · Verifier baidu/ernie-5.5-flash-preview:free",
-    "aiCalls": 6,
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
     "pagesRead": [
       {
-        "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
-        "url": "https://docs.slack.dev/authentication/installing-with-oauth"
-      },
-      {
-        "title": "Understanding OAuth scopes for bots | Slack Developer Docs",
-        "url": "https://docs.slack.dev/tools/python-slack-sdk/tutorial/understanding-oauth-scopes"
+        "title": "Slack API: Applications | Slack",
+        "url": "https://api.slack.com/apps/"
       },
       {
         "title": "App lifecycle & distribution | Slack Developer Docs",
@@ -191,28 +169,28 @@
         "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
       },
       {
-        "title": "Rate limit changes for non-Marketplace apps | Slack Developer Docs",
-        "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps"
+        "title": "Understanding OAuth scopes for bots | Slack Developer Docs",
+        "url": "https://docs.slack.dev/tools/python-slack-sdk/tutorial/understanding-oauth-scopes"
       },
       {
-        "title": "oauth.v2.access method | Slack Developer Docs",
-        "url": "https://docs.slack.dev/reference/methods/oauth.v2.access"
+        "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+        "url": "https://docs.slack.dev/authentication/installing-with-oauth"
       }
     ],
-    "claimsTotal": 18,
-    "claimsSourced": 6,
+    "claimsTotal": 11,
+    "claimsSourced": 9,
     "log": [
       "Searched the web and mapped docs.slack.dev and api.slack.com: 40 candidate pages about OAuth.",
-      "Identified Slack (slack.com). Picked 6 official pages to read.",
-      "Read 6 official pages.",
-      "Answered 12 of 12 checklist questions with 29 quoted facts; dropped 1 whose quote wasn’t on the page.",
-      "Difficulty by the fixed rules: Hard. Needs a provider wait of over 2 weeks.",
-      "Wrote the guide: 6 steps, 1 approvals, 4 scopes.",
+      "Identified Slack (slack.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 11 of 12 checklist questions with 22 quoted facts.",
+      "Difficulty by the fixed rules: Easy. Self-serve registration, and no required approval was found before users can connect. Couldn't confirm whether it needs a security assessment to launch or contacting the provider to get credentials. Also: setup differs by region or instance.",
+      "Wrote the guide: 3 steps, 1 approvals, 4 scopes.",
       "Tested: Fetched slack.com/.well-known/openid-configuration — Live.",
       "Tested: Requested slack.com/openid/connect/authorize with an invalid client_id — Not tested — the site’s robots.txt asks automated clients not to request this page.",
-      "Verifier: 6 claims only partly or not supported by the quote; marked Unverified.",
-      "Fact-check: 6 of 18 claims backed by a quote from an official page; 12 marked Unverified.",
-      "Used 6 AI calls for this guide."
+      "Verifier: 2 claims only partly or not supported by the quote; marked Unverified.",
+      "Fact-check: 9 of 11 claims backed by a quote from an official page; 2 marked Unverified.",
+      "Used 4 AI calls for this guide."
     ]
   }
 }

@@ -1,0 +1,191 @@
+{
+  "id": "discord",
+  "name": "Discord",
+  "website": "discord.com",
+  "category": "Communication",
+  "icon": "discord",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Easy",
+  "difficultyNote": "Couldn't confirm whether it needs a security assessment to launch or a paid plan or an approved partner program to register.",
+  "summary": "Discord is easy: you can create the app yourself and users can connect right away. Most of the time is spent on initial setup, taking under an hour.",
+  "testing": {
+    "effort": "Under 1 hour",
+    "note": ""
+  },
+  "live": {
+    "effort": "Under 1 hour",
+    "wait": "Not published",
+    "note": "",
+    "evidence": "Uncertain"
+  },
+  "startHere": "Create an app and bot user in the Discord Developer Portal.",
+  "startToday": [],
+  "flow": "Authorization code flow",
+  "pkce": "Supported (S256)",
+  "pkceEvidence": "Tested",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create an app and bot user",
+      "detail": "Create a bot user in the Developer Portal, which generates a bot token.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.discord.com/developers/platform/oauth2-and-permissions",
+      "quote": "When you create a bot user in the Developer Portal, Discord generates a bot token."
+    },
+    {
+      "phase": "build",
+      "title": "Register redirect URI",
+      "detail": "Register your redirect URI when creating your application.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Install app to test server",
+      "detail": "Copy the default Install Link for your app from the Installation page to install your app to your test server.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.discord.com/developers/tutorials/developing-a-user-installable-app",
+      "quote": "To install your app to your test server, copy the default Install Link for your app from the Installation page."
+    },
+    {
+      "phase": "launch",
+      "title": "Configure public distribution",
+      "detail": "Ensure your bot is marked as public so that anyone with your bot’s URL can add it to guilds in which they have proper permissions.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.discord.com/developers/topics/oauth2",
+      "quote": "If marked as public, anyone with your bot’s URL can add it to guilds in which they have proper permissions."
+    }
+  ],
+  "approval": [
+    {
+      "name": "Privileged Intent review",
+      "status": "May be required",
+      "detail": "Privileged Intent review is required for apps exceeding 10,000 unique users.",
+      "evidence": "Sourced",
+      "source": "https://docs.discord.com/developers/gateway/getting-started-with-privileged-intent-review",
+      "quote": "If that number exceeds 10,000, your app needs to apply for Privileged Intent access."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "identify",
+      "purpose": "Read the user’s basic profile (e.g., id, username, avatar)",
+      "sensitivity": "low",
+      "evidence": "Sourced",
+      "quote": "identify Read the user’s basic profile (e.g., id, username, avatar)"
+    },
+    {
+      "name": "guilds",
+      "purpose": "List the guilds the user belongs to",
+      "sensitivity": "low",
+      "evidence": "Sourced",
+      "quote": "guilds List the guilds the user belongs to"
+    },
+    {
+      "name": "email",
+      "purpose": "Read the user’s email address",
+      "sensitivity": "sensitive",
+      "evidence": "Sourced",
+      "quote": "email Read the user’s email address"
+    },
+    {
+      "name": "applications.builds.upload",
+      "purpose": "allows your app to upload/update builds for a user’s applications - only available to approved partners",
+      "sensitivity": "restricted · triggers review",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "dm_channels.read",
+      "purpose": "allows your app to see information about the user’s DMs and group DMs - only available to approved partners",
+      "sensitivity": "restricted · triggers review",
+      "evidence": "Uncertain"
+    }
+  ],
+  "scopesSource": "https://docs.discord.com/developers/platform/oauth2-and-permissions",
+  "blockers": [
+    {
+      "title": "Review wait isn't published",
+      "fix": "Contact Discord support to confirm review timelines and requirements.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Fetched discord.com/.well-known/openid-configuration",
+      "result": "Live. Authorization endpoint discord.com/api/oauth2/authorize, token endpoint discord.com/api/oauth2/token; PKCE methods: S256. (These are the OpenID Connect sign-in endpoints; an app-install flow can use different ones.)",
+      "ok": true
+    },
+    {
+      "what": "Requested discord.com/api/oauth2/authorize with an invalid client_id",
+      "result": "Not tested — the site’s robots.txt asks automated clients not to request this page.",
+      "ok": false
+    }
+  ],
+  "sources": [
+    {
+      "title": "OAuth2 and Permissions - Documentation - Discord",
+      "url": "https://docs.discord.com/developers/platform/oauth2-and-permissions"
+    },
+    {
+      "title": "Developing A User-Installable App - Documentation - Discord",
+      "url": "https://docs.discord.com/developers/tutorials/developing-a-user-installable-app"
+    },
+    {
+      "title": "OAuth2 - Documentation - Discord",
+      "url": "https://docs.discord.com/developers/topics/oauth2"
+    },
+    {
+      "title": "Getting Started with Privileged Intent Review - Documentation - Discord",
+      "url": "https://docs.discord.com/developers/gateway/getting-started-with-privileged-intent-review"
+    }
+  ],
+  "uncertain": [],
+  "agentDrafts": [],
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "OAuth2 - Documentation - Discord",
+        "url": "https://docs.discord.com/developers/topics/oauth2"
+      },
+      {
+        "title": "OAuth2 and Permissions - Documentation - Discord",
+        "url": "https://docs.discord.com/developers/platform/oauth2-and-permissions"
+      },
+      {
+        "title": "Developing A User-Installable App - Documentation - Discord",
+        "url": "https://docs.discord.com/developers/tutorials/developing-a-user-installable-app"
+      },
+      {
+        "title": "Rate Limits - Documentation - Discord",
+        "url": "https://docs.discord.com/developers/topics/rate-limits"
+      },
+      {
+        "title": "Getting Started with Privileged Intent Review - Documentation - Discord",
+        "url": "https://docs.discord.com/developers/gateway/getting-started-with-privileged-intent-review"
+      }
+    ],
+    "claimsTotal": 12,
+    "claimsSourced": 7,
+    "log": [
+      "Searched the web and mapped docs.discord.com and discord-api-types.dev: 40 candidate pages about OAuth.",
+      "Identified Discord (discord.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 9 of 12 checklist questions with 15 quoted facts.",
+      "Difficulty by the fixed rules: Easy. Self-serve registration, and no required approval was found before users can connect. Couldn't confirm whether it needs a security assessment to launch or a paid plan or an approved partner program to register.",
+      "Wrote the guide: 4 steps, 1 approvals, 5 scopes.",
+      "Tested: Fetched discord.com/.well-known/openid-configuration — Live.",
+      "Tested: Requested discord.com/api/oauth2/authorize with an invalid client_id — Not tested — the site’s robots.txt asks automated clients not to request this page.",
+      "Verifier: 4 claims only partly or not supported by the quote; marked Unverified. [Waiting on the provider: Not published.: Quote is about being marked public, not publishing status.] [Scope applications.builds.upload: allows your app to upload…: Quote supports scope description but not the sensitiv…",
+      "Fact-check: 7 of 12 claims backed by a quote from an official page; 5 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  }
+}

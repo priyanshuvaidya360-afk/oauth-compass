@@ -1,0 +1,213 @@
+{
+  "id": "figma",
+  "name": "Figma",
+  "website": "figma.com",
+  "category": "Design & whiteboards",
+  "icon": "figma",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Moderate",
+  "difficultyNote": "Couldn't confirm whether it needs a security assessment to launch or a paid plan or an approved partner program to register. Also: each customer's admin may…",
+  "summary": "Figma is moderate: you can test in draft mode right away, but public apps need Figma's review before other users can connect. Most of the time is the review wait, which Figma doesn't publish.",
+  "testing": {
+    "effort": "Under 1 hour",
+    "note": "Testing can be done immediately in draft state with the developer and plan admins."
+  },
+  "live": {
+    "effort": "1–2 days",
+    "wait": "Not published",
+    "note": "Requires Figma review and approval before other users can connect.",
+    "evidence": "Sourced",
+    "source": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+    "quote": "When Figma approves your public OAuth app, you can then start authorizing users."
+  },
+  "startHere": "Create an app at figma.com/developers/apps",
+  "startToday": [
+    {
+      "item": "Prepare testing instructions and steps for the Figma app review",
+      "owner": "You",
+      "evidence": "Sourced",
+      "source": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+      "quote": "Enter all the steps that are required for in order for the OAuth app reviewer to successfully test your application and understand its features."
+    }
+  ],
+  "flow": "Authorization code",
+  "pkce": "Supported",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create the app in the developer console",
+      "detail": "Go to figma.com/developers/apps and click an OAuth app to go through the configuration flow.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+      "quote": "To configure and publish your OAuth app, you go to figma.com/developers/apps and click an OAuth app to go through the configuration flow."
+    },
+    {
+      "phase": "build",
+      "title": "Add your redirect URL",
+      "detail": "Add your redirect URL to the app settings so token exchange is allowed.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+      "quote": "The Figma REST API will only allow token exchange with the redirect URLs you specify."
+    },
+    {
+      "phase": "build",
+      "title": "Copy client credentials",
+      "detail": "Copy your client ID and client secret into environment variables.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Write the OAuth code",
+      "detail": "Send users to the authorization URL using the authorization code flow with PKCE, exchange the returned code for tokens, and use refresh tokens to get replacement access tokens.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+      "quote": "Currently we only support the authorization code flow for OAuth 2, so the only valid value here is code."
+    },
+    {
+      "phase": "build",
+      "title": "Test with draft state users",
+      "detail": "Test your app while it is in draft state with you and plan admins.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+      "quote": "While in draft, you and admins for your plan can test your OAuth app."
+    },
+    {
+      "phase": "launch",
+      "title": "Publish and request review",
+      "detail": "Publish your public OAuth app to submit it for Figma review.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+      "quote": "When you publish a public OAuth app, Figma reviews it."
+    }
+  ],
+  "approval": [
+    {
+      "name": "Figma public app review and approval",
+      "status": "Required",
+      "detail": "Required before other users can authorize the app.",
+      "evidence": "Sourced",
+      "source": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+      "quote": "When Figma approves your public OAuth app, you can then start authorizing users."
+    },
+    {
+      "name": "Organization admin approval",
+      "status": "May be required",
+      "detail": "Organization admins may need to approve the permissions each app needs.",
+      "evidence": "Sourced",
+      "source": "https://developers.figma.com/docs/rest-api/oauth-apps/",
+      "quote": "While in draft, you and admins for your plan can test your OAuth app."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "file_content:read",
+      "purpose": "Read the contents of files, such as nodes and the editor type.",
+      "sensitivity": "low",
+      "evidence": "Sourced",
+      "quote": "Read the contents of files, such as nodes and the editor type."
+    },
+    {
+      "name": "file_comments:write",
+      "purpose": "Post and delete comments and comment reactions in files.",
+      "sensitivity": "low",
+      "evidence": "Sourced",
+      "quote": "Post and delete comments and comment reactions in files."
+    }
+  ],
+  "scopesSource": "https://developers.figma.com/docs/rest-api/scopes",
+  "blockers": [
+    {
+      "title": "Review wait isn't published",
+      "fix": "Submit the app for review and contact support to ask for the expected review timeline.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Fetched figma.com/.well-known/openid-configuration",
+      "result": "Live. Authorization endpoint www.figma.com/oauth, token endpoint api.figma.com/v1/oauth/token; PKCE methods: not listed. (These are the OpenID Connect sign-in endpoints; an app-install flow can use different ones.)",
+      "ok": true
+    },
+    {
+      "what": "Requested www.figma.com/oauth with an invalid client_id",
+      "result": "Live. Responded 302 → www.figma.com/login.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "OAuth apps | Developer Docs",
+      "url": "https://developers.figma.com/docs/rest-api/oauth-apps/"
+    },
+    {
+      "title": "Scopes | Developer Docs",
+      "url": "https://developers.figma.com/docs/rest-api/scopes"
+    }
+  ],
+  "uncertain": [
+    "Are there specific account or plan restrictions for registering an app?",
+    "What is the expected review wait time for public apps?",
+    "Are any specific security assessments or sensitive scope approvals required?"
+  ],
+  "agentDrafts": [
+    {
+      "title": "Testing instructions and steps for app review",
+      "why": "Figma review requires testing instructions and steps so the reviewer can test the application and understand its features."
+    }
+  ],
+  "handoffEmail": "Hi Figma Developer Support,\\n\\nI am preparing an OAuth app for our AI agent. Could you please clarify if there are any specific account or plan restrictions for registering an app, what the typical review wait time is for public apps, and whether any specific security assessments or sensitive scope approvals are required?\\n\\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 8,
+    "pagesRead": [
+      {
+        "title": "OAuth apps | Developer Docs",
+        "url": "https://developers.figma.com/docs/rest-api/oauth-apps/"
+      },
+      {
+        "title": "Re-publish OAuth Apps | Developer Docs",
+        "url": "https://developers.figma.com/docs/rest-api/republish-oauth-apps"
+      },
+      {
+        "title": "Scopes | Developer Docs",
+        "url": "https://developers.figma.com/docs/rest-api/scopes"
+      },
+      {
+        "title": "Manage OAuth apps and MCP clients for your organization – Figma Learn - Help Center",
+        "url": "https://help.figma.com/hc/en-us/articles/44716871463319-Manage-OAuth-apps-and-MCP-clients-for-your-organization"
+      },
+      {
+        "title": "Changelog | Developer Docs",
+        "url": "https://developers.figma.com/docs/rest-api/changelog"
+      },
+      {
+        "title": "Rate Limits | Developer Docs",
+        "url": "https://developers.figma.com/docs/rest-api/rate-limits"
+      }
+    ],
+    "claimsTotal": 13,
+    "claimsSourced": 11,
+    "log": [
+      "Searched the web and mapped developers.figma.com and figma.com: 40 candidate pages about OAuth.",
+      "Identified Figma (figma.com). Picked 6 official pages to read.",
+      "Read 6 official pages.",
+      "Answered 10 of 12 checklist questions with 14 quoted facts.",
+      "Difficulty by the fixed rules: Moderate. Needs a provider review before other users can connect and approval to lift a user cap or unverified-app warning. Couldn't confirm whether it needs a security assessment to launch or a paid plan or an approved partner program to register. Also: each customer…",
+      "Wrote the guide: 6 steps, 2 approvals, 2 scopes.",
+      "Tested: Fetched figma.com/.well-known/openid-configuration — Live.",
+      "Tested: Requested www.figma.com/oauth with an invalid client_id — Live.",
+      "Verifier: every quoted claim is supported by its quote.",
+      "Fact-check: 11 of 13 claims backed by a quote from an official page; 2 marked Unverified.",
+      "Used 8 AI calls for this guide."
+    ]
+  }
+}

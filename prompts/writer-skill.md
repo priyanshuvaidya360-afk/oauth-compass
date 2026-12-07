@@ -35,7 +35,14 @@ How it should read:
 - **Separate three kinds of time:**
   - testing.effort and live.effort: pick one bucket: "Under 1 hour", "Half a day", "1–2 days", "Several days". These are estimates and will be labelled as such.
   - live.wait: only from the wait signal or a fact. If the wait signal is "unknown", write "Not published". Never estimate a wait.
-- **Required vs optional.** An optional marketplace or directory listing is "May be required" with detail "Only if you want a public listing", never "Required".
+- **Every guide covers the basics.** steps must include these four, in this order, before any testing or launch step:
+  1. Create (register) the app in the provider's developer console. who="you".
+  2. Add your redirect URL to the app's settings. who="you".
+  3. Copy the client ID and client secret into environment variables. who="you".
+  4. Write the OAuth code: send users to the authorize URL, exchange the returned code for tokens, and refresh tokens before they expire. who="agent".
+  Cite facts when they exist. When none does, keep the step generic (facts: [], no provider-specific names, URLs or numbers): a developer needs these steps whatever the docs say.
+- **What counts as an approval.** Only something the provider itself must approve, or that you must qualify for (app review, security assessment, scope verification, partner acceptance, a paid plan). A user, store owner or admin installing the app or consenting to it is not an approval: put it in a step or a blocker instead.
+- **Required vs optional.** If a requirement applies only to some apps (only if you read customer data, only for restricted scopes, only for a public listing), its status is "May be required" and detail says when it applies. An optional marketplace or directory listing is "May be required" with detail "Only if you want a public listing", never "Required".
 - **Only real items.** Never add a step, blocker or approval just to reach a number. An easy app can have one blocker or none.
 
 # Input format
@@ -56,8 +63,8 @@ Call the function with:
 - startToday: slow prerequisites to start on day one (0–6), each {item, owner: "You" | "Website admin" | "Legal" | "Company page admin", facts}.
 - testing: {effort, note}. live: {effort, wait, note, facts}.
 - startHere: one concrete first action, e.g. "Create an app at <console URL from the facts>".
-- flow, pkce ("Supported", "Required", "Not supported" or "Not stated"), authorizeUrl (exactly as in the facts, or "").
-- steps: 3–8 in order, each {phase: "build" until it works with test users, then "launch"; title; detail (1–2 sentences); who: "agent"|"you"; facts}.
+- flow: the grant type only, e.g. "Authorization code" or "Authorization code + client credentials"; "" if no fact names it. pkce ("Supported", "Required", "Not supported" or "Not stated"), authorizeUrl (exactly as in the facts, or "").
+- steps: 4–8 in order, starting with the four basics, each {phase: "build" until it works with test users, then "launch"; title; detail (1–2 sentences); who: "agent"|"you"; facts}.
 - approval: each {name, status: "Required"|"May be required"|"Not required"|"Unknown", detail, facts}.
 - scopes: each {name exactly as in the facts, purpose, sensitivity: "low"|"sensitive"|"restricted"|"not stated", triggersReview: "yes"|"no"|"unknown", facts}.
 - blockers: 0–6 real problems the facts point to, each {title, fix, facts}.
@@ -75,6 +82,12 @@ Summary for an Easy app:
 
 A step:
 {"phase":"build","title":"Write the OAuth code","detail":"Add the authorization code flow with PKCE using the authorize URL from Acme's docs.","who":"agent","facts":["F3","F4"]}
+
+A basic step no fact covers, kept generic:
+{"phase":"build","title":"Add your redirect URL","detail":"In the app's settings, add the URL your app returns users to after they approve access.","who":"you","facts":[]}
+
+Not an approval (put it in a step instead):
+{"name":"Store owner installs the app","status":"Required",…}
 
 An optional listing:
 {"name":"Acme Marketplace listing","status":"May be required","detail":"Only if you want a public listing.","facts":["F9"]}

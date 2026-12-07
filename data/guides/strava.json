@@ -1,0 +1,225 @@
+{
+  "id": "strava",
+  "name": "Strava",
+  "website": "strava.com",
+  "category": "Health & fitness",
+  "icon": "strava",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Moderate",
+  "difficultyNote": "Couldn't confirm whether it needs a security assessment to launch or a paid plan or an approved partner program to register.",
+  "summary": "Strava is moderate: the app works for up to 10 athletes right away, but scaling further requires a provider review. Most of the time is the review wait, which Strava doesn't publish.",
+  "testing": {
+    "effort": "Half a day",
+    "note": "You can test with up to 10 athletes before review is required."
+  },
+  "live": {
+    "effort": "1–2 days",
+    "wait": "Not published",
+    "note": "Unreviewed apps are capped at 10 athletes until review is completed.",
+    "evidence": "Sourced",
+    "source": "https://developers.strava.com/docs/rate-limits",
+    "quote": "If you want to scale beyond 10 connected athletes you’ll need to submit your app for review."
+  },
+  "startHere": "Register your application and configure your callback domain for redirect URIs.",
+  "startToday": [
+    {
+      "item": "Prepare screenshots of all places Strava data is shown and the Connect with Strava button for the Developer Program form",
+      "owner": "You",
+      "evidence": "Sourced",
+      "source": "https://developers.strava.com/docs/rate-limits",
+      "quote": "Please complete our Developer Program form for review and be sure to include screenshots of all the places Strava data is shown and the “Connect with Strava” button in your application."
+    }
+  ],
+  "flow": "authorization code",
+  "pkce": "Not stated",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Configure OAuth2 authentication and token handling",
+      "detail": "Set up OAuth2 authentication using Strava's V3 API endpoints, handling access tokens that expire in six hours and rotating refresh tokens.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.strava.com/docs/authentication/",
+      "quote": "Strava uses OAuth2 for authentication to the V3 API."
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URIs",
+      "detail": "Configure redirect URIs within your specified callback domain, noting that localhost and 127.0.0.1 are white-listed.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.strava.com/docs/authentication/",
+      "quote": "Must be within the callback domain specified by the application."
+    },
+    {
+      "phase": "build",
+      "title": "Integrate API scopes",
+      "detail": "Implement the required scopes such as read, read_all, and activity:read to access user data.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.strava.com/docs/authentication/",
+      "quote": "read: read public segments, public routes, public profile data, public posts, public events, club feeds, and leaderboards"
+    },
+    {
+      "phase": "build",
+      "title": "Test with initial athlete capacity",
+      "detail": "Test your application with up to 10 connected athletes before submitting for review.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.strava.com/docs/rate-limits",
+      "quote": "Athlete capacity of 10"
+    },
+    {
+      "phase": "launch",
+      "title": "Submit app for provider review",
+      "detail": "Complete the Developer Program form and submit screenshots of your UI and the Connect with Strava button to scale beyond 10 athletes.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.strava.com/docs/rate-limits",
+      "quote": "If you want to scale beyond 10 connected athletes you’ll need to submit your app for review."
+    }
+  ],
+  "approval": [
+    {
+      "name": "Provider review",
+      "status": "Required",
+      "detail": "Required to scale beyond 10 connected athletes.",
+      "evidence": "Sourced",
+      "source": "https://developers.strava.com/docs/rate-limits",
+      "quote": "If you want to scale beyond 10 connected athletes you’ll need to submit your app for review."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read",
+      "purpose": "Read public segments, public routes, public profile data, public posts, public events, club feeds, and leaderboards",
+      "sensitivity": "low",
+      "evidence": "Sourced",
+      "quote": "read: read public segments, public routes, public profile data, public posts, public events, club feeds, and leaderboards"
+    },
+    {
+      "name": "read_all",
+      "purpose": "Read private routes, private segments, and private events for the user",
+      "sensitivity": "sensitive",
+      "evidence": "Sourced",
+      "quote": "read_all:read private routes, private segments, and private events for the user"
+    },
+    {
+      "name": "profile:read_all",
+      "purpose": "Read all profile information even if the user has set their profile visibility to Followers or Only You",
+      "sensitivity": "sensitive",
+      "evidence": "Sourced",
+      "quote": "profile:read_all: read all profile information even if the user has set their profile visibility to Followers or Only You"
+    },
+    {
+      "name": "profile:write",
+      "purpose": "Update the user's weight and Functional Threshold Power (FTP), and access to star or unstar segments on their behalf",
+      "sensitivity": "sensitive",
+      "evidence": "Sourced",
+      "quote": "profile:write: update the user's weight and Functional Threshold Power (FTP), and access to star or unstar segments on their behalf"
+    },
+    {
+      "name": "activity:read",
+      "purpose": "Read the user's activity data for activities that are visible to Everyone and Followers, excluding privacy zone data",
+      "sensitivity": "low",
+      "evidence": "Sourced",
+      "quote": "activity:read: read the user's activity data for activities that are visible to Everyone and Followers, excluding privacy zone data"
+    },
+    {
+      "name": "activity:read_all",
+      "purpose": "Provide the same access as activity:read, plus privacy zone data and access to read the user's activities with visibility set to Only You",
+      "sensitivity": "sensitive",
+      "evidence": "Sourced",
+      "quote": "activity:read_all: the same access as `activity:read`, plus privacy zone data and access to read the user's activities with visibility set to Only You"
+    },
+    {
+      "name": "activity:write",
+      "purpose": "Access to create manual activities and uploads, and access to edit any activities that are visible to the app, based on activity read access level",
+      "sensitivity": "sensitive",
+      "evidence": "Sourced",
+      "quote": "activity:write: access to create manual activities and uploads, and access to edit any activities that are visible to the app, based on activity read access level"
+    }
+  ],
+  "scopesSource": "https://developers.strava.com/docs/authentication/",
+  "blockers": [
+    {
+      "title": "Athlete capacity capped at 10 before review",
+      "fix": "Limit initial testing to 10 athletes or submit for review to scale further.",
+      "evidence": "Sourced",
+      "source": "https://developers.strava.com/docs/rate-limits",
+      "quote": "Athlete capacity of 10"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on strava.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Strava Developers",
+      "url": "https://developers.strava.com/docs/authentication/"
+    },
+    {
+      "title": "Strava Developers",
+      "url": "https://developers.strava.com/docs/rate-limits"
+    }
+  ],
+  "uncertain": [
+    "What is the exact review wait time for the Developer Program form?",
+    "Are there any specific registration steps or account requirements not documented in the auth guides?"
+  ],
+  "agentDrafts": [
+    {
+      "title": "Developer Program form review answers and screenshots",
+      "why": "Strava review requires completing the Developer Program form and including screenshots of all the places Strava data is shown and the Connect with Strava button."
+    }
+  ],
+  "handoffEmail": "Hi Strava Developer Support,\n\nI am preparing to launch an integration using the Strava V3 API and have a few questions regarding the review process. \n\n1. What is the typical review wait time after submitting the Developer Program form?\n2. Are there any specific regional or instance requirements we should be aware of for our app registration?\n\nThank you for your help!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "Strava Developers",
+        "url": "https://developers.strava.com/docs/authentication/"
+      },
+      {
+        "title": "Force Login for www.strava.com/oauth/authorize | Community",
+        "url": "https://communityhub.strava.com/developers-api-7/force-login-for-www-strava-com-oauth-authorize-12199"
+      },
+      {
+        "title": "Strava Developers",
+        "url": "https://developers.strava.com/docs/oauth-updates"
+      },
+      {
+        "title": "Strava Developers",
+        "url": "https://developers.strava.com/docs/rate-limits"
+      }
+    ],
+    "claimsTotal": 16,
+    "claimsSourced": 16,
+    "log": [
+      "Searched the web and mapped developers.strava.com and communityhub.strava.com: 40 candidate pages about OAuth.",
+      "Identified Strava (strava.com). Picked 4 official pages to read.",
+      "Read 4 official pages.",
+      "Answered 8 of 12 checklist questions with 19 quoted facts.",
+      "Difficulty by the fixed rules: Moderate. Needs a provider review before other users can connect and approval to lift a user cap or unverified-app warning and approval to get full rate limits or API access. Couldn't confirm whether it needs a security assessment to launch or a paid plan or an approv…",
+      "Wrote the guide: 5 steps, 1 approvals, 7 scopes.",
+      "Tested: Looked for an OpenID discovery document on strava.com — None found.",
+      "Verifier: every quoted claim is supported by its quote.",
+      "Fact-check: 16 of 16 claims backed by a quote from an official page.",
+      "Used 4 AI calls for this guide."
+    ]
+  },
+  "spotCheck": {
+    "at": "Dec 7, 2026",
+    "verdict": "agrees",
+    "note": "Moderate matches: a new Strava app can connect a small number of athletes right away, and going beyond that needs Strava's review. The scope list matches Strava's docs."
+  }
+}

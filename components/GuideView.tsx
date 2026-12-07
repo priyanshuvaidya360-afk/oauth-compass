@@ -2,10 +2,12 @@
 // header + actions, verdict strip, start today, setup checklist, config, scopes, approvals,
 // pitfalls, sources and research log. Every claim carries an evidence chip with its quote.
 import {
-  AlertTriangle, Bot, ChevronRight, Clock, FileText, Hourglass, KeyRound, ListChecks, Mail,
-  RefreshCw, ShieldAlert, Sparkles, Terminal, Wrench,
+  AlertTriangle, Bot, ChevronRight, Clock, FileDown, FileText, Hourglass, KeyRound, ListChecks, Mail,
+  RefreshCw, ShieldAlert, Sparkles, Terminal, UserCheck, Wrench,
 } from "lucide-react";
 import { Fragment, type CSSProperties } from "react";
+import { flowLabel, pkceLabel } from "@/lib/format";
+import { guideMarkdown } from "@/lib/markdown";
 import { APPROVAL_TONE, EVIDENCE, MANAGED_SRC, TONE, host } from "@/lib/labels";
 import type { Evidence, Guide } from "@/lib/schema";
 import { Checklist, Rail } from "./GuideClient";
@@ -27,7 +29,7 @@ function agentPrompt(g: Guide) {
   const lines = [
     `Help me set up OAuth for ${g.name} (${g.website}) in my app, for an AI agent that acts on behalf of my users.`,
     "",
-    `Flow: ${g.flow}. PKCE: ${g.pkce}.`,
+    `Flow: ${flowLabel(g.flow, g.generated)}. PKCE: ${pkceLabel(g.pkce)}.`,
     `Start here: ${g.startHere}`,
     "",
     "Steps (do the ones marked [agent]; tell me when I must act):",
@@ -61,6 +63,7 @@ export function GuideView({ g }: { g: Guide }) {
         </div>
         <div className="acts">
           <CopyLinkButton />
+          <CopyTextButton text={guideMarkdown(g)}><FileDown size={14} /> Copy Markdown</CopyTextButton>
           <a className="btn" href={recheck}><RefreshCw size={14} /> Re-check</a>
           {g.status === "ok" && (
             <CopyTextButton className="btn acc" text={agentPrompt(g)}>
@@ -69,15 +72,27 @@ export function GuideView({ g }: { g: Guide }) {
           )}
         </div>
       </div>
+      {g.spotCheck && (
+        <div className={`callout ${g.spotCheck.verdict === "agrees" ? "info" : "warn"}`} style={{ marginBottom: 12 }}>
+          <UserCheck size={16} />
+          <div>
+            <b>
+              Spot-checked by a person on {g.spotCheck.at}:{" "}
+              {g.spotCheck.verdict === "agrees" ? "agrees with the agent." : g.spotCheck.verdict === "partly" ? "partly agrees." : "disagrees with the agent."}
+            </b>{" "}
+            {g.spotCheck.note}
+          </div>
+        </div>
+      )}
       {g.generated && (
         <div className="callout warn" style={{ marginBottom: 20 }}>
           <Bot size={16} />
           <div>
             <b>Researched by an AI agent</b> on {g.checkedAt}
             {g.research
-              ? ` from ${plural(g.research.pagesRead.length, "official page")}. ${g.research.claimsSourced} of ${g.research.claimsTotal} claims are backed by a quote from the cited page${g.research.aiCalls ? ", checked by a second AI model" : ""}.`
+              ? ` from ${plural(g.research.pagesRead.length, "official page")}. ${g.research.claimsSourced} of ${g.research.claimsTotal} claims are backed by a quote from the cited page${g.research.aiCalls ? ", then checked by a separate Verifier AI call" : ""}.`
               : "."}{" "}
-            No person has reviewed it yet — check anything marked <b>Unverified</b> before relying on it.{" "}
+            {g.spotCheck ? "A person has spot-checked it (see the note above), but not line by line" : "No person has reviewed it yet"} — check anything marked <b>Unverified</b> before relying on it.{" "}
             {g.research && <a href="#sources">See the research log</a>}
           </div>
         </div>
@@ -207,9 +222,9 @@ export function GuideView({ g }: { g: Guide }) {
           <SectionHead id="config" icon={<KeyRound size={16} className="t3" />} title="Flow & config" />
           <dl className="kv">
             <dt>OAuth flow</dt>
-            <dd><span className="mono">{g.flow}</span><CopyButton text={g.flow} label="Copy flow" /></dd>
+            <dd><span className="mono">{flowLabel(g.flow, g.generated)}</span><CopyButton text={flowLabel(g.flow, g.generated)} label="Copy flow" /></dd>
             <dt>PKCE</dt>
-            <dd><span>{g.pkce}</span>{g.pkceEvidence && ev(g.pkceEvidence)}</dd>
+            <dd><span>{pkceLabel(g.pkce)}</span>{g.pkceEvidence && ev(g.pkceEvidence)}</dd>
             <dt>Time to working</dt>
             <dd><span>{g.testing.effort}{g.testing.note && <span className="t2"> — {g.testing.note}</span>}</span>{ev(effortEv)}</dd>
             <dt>Launch</dt>

@@ -1,5 +1,5 @@
 // Difficulty from the checklist signals, by fixed rules (SPEC.md section 8). Code decides, not AI.
-//   Hard:     paid plan or partner program, credentials only on request, security assessment,
+//   Hard:     paid plan or approved partner program (a free sign-up doesn't count), credentials only on request, security assessment,
 //             or a provider wait over 2 weeks for a required approval.
 //   Moderate: required provider review, separate approval for sensitive scopes, a user cap or
 //             unverified-app warning before approval, lower limits until approval,
@@ -24,7 +24,7 @@ export function difficultyFrom(s: Signals): { difficulty: Level; reason: string;
   const flag = (k: Flag, label: string): Trigger => ({ hit: yes(k), unknown: unk(k), label });
 
   const hard: Trigger[] = [
-    flag("paid_or_partner", "a paid plan or partner program to register"),
+    flag("paid_or_partner", "a paid plan or an approved partner program to register"),
     flag("manual_registration", "contacting the provider to get credentials"),
     flag("security_assessment", "a security assessment to launch"),
     { hit: gated && s.wait.value === "over_14_days", unknown: gated && waitUnknown, label: "a provider wait of over 2 weeks" },
@@ -61,5 +61,12 @@ export function difficultyFrom(s: Signals): { difficulty: Level; reason: string;
     extras.length && `Also: ${extras.join("; ")}.`,
   ].filter(Boolean) as string[];
   const note = parts.join(" ");
-  return note ? { difficulty: level, reason: `${reason} ${note}`, note: note.slice(0, 160) } : { difficulty: level, reason };
+  return note ? { difficulty: level, reason: `${reason} ${note}`, note: shorten(note, 160) } : { difficulty: level, reason };
+}
+
+/** Cut at a word boundary, with "…", so a long note never ends mid-word. */
+function shorten(s: string, max: number): string {
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  return cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : cut.length).replace(/[\s.,:;]+$/, "") + "…";
 }

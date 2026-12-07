@@ -200,8 +200,8 @@ export async function checklist(s: AgentStateT): Promise<Update> {
     return {
       checklist: out,
       difficulty: difficultyFrom(out.signals),
-      notices: ["The research model was busy, so the checklist couldn’t be answered. Everything below is unverified."],
-      log: ["The Researcher's AI model was unavailable; continuing with an unverified guide."],
+      researchBusy: true,
+      log: [`The Researcher's AI models were all busy (${e.message.replace(/^.*: /, "")}); stopping rather than guessing.`],
     };
   }
 

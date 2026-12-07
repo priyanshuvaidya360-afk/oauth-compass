@@ -132,7 +132,7 @@ async function main() {
 
   // Scorecard
   const pct = (n: number | null) => (n == null ? "  —  " : `${Math.round(n * 100)}%`.padStart(5));
-  console.log(`\nModels tried: ${model}\nModels used:  ${[...modelsUsed].join(", ") || "—"}\nPass rule:    ${PASS_RULE}\n`);
+  console.log(`\nConfigured:   ${model}${process.env.AI_PROVIDER?.trim() === "gemini" ? " (AI_PROVIDER=gemini: Gemini first, OpenRouter when Gemini is busy)" : ""}\nModels used:  ${[...modelsUsed].join(", ") || "—"}\nPass rule:    ${PASS_RULE}\n`);
   console.log("App            Pass  Difficulty  Approval path      Scopes  Sourced  Made-up links  Tests  Time");
   for (const r of rows.sort((a, b) => a.id.localeCompare(b.id))) {
     if (!r.s) {

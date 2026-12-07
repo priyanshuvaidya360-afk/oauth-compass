@@ -1,0 +1,185 @@
+{
+  "id": "stripe",
+  "name": "Stripe",
+  "website": "stripe.com",
+  "category": "Payments & finance",
+  "icon": "stripe",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Moderate",
+  "difficultyNote": "Couldn't confirm whether it needs a security assessment to launch or a paid plan or an approved partner program to register.",
+  "summary": "Stripe is moderate: other users can connect after app review and a 4 business days wait. Most of the time goes to the provider review wait.",
+  "testing": {
+    "effort": "1–2 days",
+    "note": ""
+  },
+  "live": {
+    "effort": "1–2 days",
+    "wait": "4 business days",
+    "note": "",
+    "evidence": "Sourced",
+    "source": "https://docs.stripe.com/stripe-apps/publish-app",
+    "quote": "Submit your app for review (then wait 4 business days)"
+  },
+  "startHere": "Activate your Stripe account.",
+  "startToday": [
+    {
+      "item": "Prepare and submit your app for review (takes 4 business days).",
+      "owner": "You",
+      "evidence": "Uncertain"
+    }
+  ],
+  "flow": "authorization code with PKCE",
+  "pkce": "Supported",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Activate Stripe account",
+      "detail": "Activate your Stripe account to publish apps.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Configure app and distribution type",
+      "detail": "Configure OAuth in the app manifest and settings, ensuring distribution_type is set to public.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.stripe.com/stripe-apps/api-authentication/oauth",
+      "quote": "Set distribution_type to public."
+    },
+    {
+      "phase": "build",
+      "title": "Implement OAuth with PKCE",
+      "detail": "Implement PKCE OAuth workflows and handle token expiration and rolling refresh tokens.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.stripe.com/stripe-apps/api-authentication/oauth",
+      "quote": "Access tokens expire in 1 hour, and refresh tokens expire after 1 year."
+    },
+    {
+      "phase": "build",
+      "title": "Configure secure redirect URIs",
+      "detail": "Ensure redirect URIs strictly match manifest values, use secure HTTPS for live mode, and avoid localhost or dummy URLs.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.stripe.com/stripe-apps/api-authentication/oauth",
+      "quote": "To protect yourself from certain man-in-the-middle attacks, the live mode redirect_uri must use a secure HTTPS connection."
+    },
+    {
+      "phase": "build",
+      "title": "Test app installations",
+      "detail": "Test your app using external testing for a small number of accounts.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.stripe.com/stripe-apps/publish-app",
+      "quote": "If you’re only looking to install your app in a small number of accounts, see external testing."
+    },
+    {
+      "phase": "launch",
+      "title": "Submit for app review",
+      "detail": "Submit your app for review and wait 4 business days.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.stripe.com/stripe-apps/publish-app",
+      "quote": "Use this guide if you’ve authored an app and want to make it publicly available."
+    }
+  ],
+  "approval": [
+    {
+      "name": "App review",
+      "status": "Required",
+      "detail": "Use this guide if you’ve authored an app and want to make it publicly available.",
+      "evidence": "Sourced",
+      "source": "https://docs.stripe.com/stripe-apps/publish-app",
+      "quote": "Use this guide if you’ve authored an app and want to make it publicly available."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "stripe_apps",
+      "purpose": "Stripe apps permission",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "\"scope\": \"stripe_apps\","
+    }
+  ],
+  "scopesSource": "https://docs.stripe.com/stripe-apps/api-authentication/oauth",
+  "blockers": [
+    {
+      "title": "App review required for public availability",
+      "fix": "Submit your app for review and wait 4 business days.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on stripe.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "OAuth 2.0 | Stripe Documentation",
+      "url": "https://docs.stripe.com/stripe-apps/api-authentication/oauth"
+    },
+    {
+      "title": "How to publish an app to the Stripe App Marketplace | Stripe Documentation",
+      "url": "https://docs.stripe.com/stripe-apps/publish-app"
+    },
+    {
+      "title": "Connect OAuth reference | Stripe Documentation",
+      "url": "https://docs.stripe.com/connect/oauth-reference"
+    }
+  ],
+  "uncertain": [
+    "Is a security assessment required to launch?",
+    "Is a paid plan or approved partner program required to register?",
+    "Are there any user caps before approval?"
+  ],
+  "agentDrafts": [],
+  "handoffEmail": "Hi Stripe Developer Support,\n\nI am preparing my Stripe App for public distribution. Could you please clarify if a paid developer plan, security assessment, or specific partner program is required before submitting for review? Additionally, are there any user caps before approval?\n\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "OAuth 2.0 | Stripe Documentation",
+        "url": "https://docs.stripe.com/stripe-apps/api-authentication/oauth"
+      },
+      {
+        "title": "Stripe Apps quality requirements | Stripe Documentation",
+        "url": "https://docs.stripe.com/stripe-apps/review-requirements"
+      },
+      {
+        "title": "How to publish an app to the Stripe App Marketplace | Stripe Documentation",
+        "url": "https://docs.stripe.com/stripe-apps/publish-app"
+      },
+      {
+        "title": "Add authorization flows | Stripe Documentation",
+        "url": "https://docs.stripe.com/stripe-apps/pkce-oauth-flow"
+      },
+      {
+        "title": "Connect OAuth reference | Stripe Documentation",
+        "url": "https://docs.stripe.com/connect/oauth-reference"
+      }
+    ],
+    "claimsTotal": 12,
+    "claimsSourced": 9,
+    "log": [
+      "Searched the web and mapped docs.stripe.com and stripe.com: 40 candidate pages about OAuth.",
+      "Identified Stripe (stripe.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 12 of 12 checklist questions with 19 quoted facts.",
+      "Difficulty by the fixed rules: Moderate. Needs a provider review before other users can connect and a provider wait of 1 day to 2 weeks. Couldn't confirm whether it needs a security assessment to launch or a paid plan or an approved partner program to register.",
+      "Wrote the guide: 6 steps, 1 approvals, 2 scopes.",
+      "Tested: Looked for an OpenID discovery document on stripe.com — None found.",
+      "Verifier: 3 claims only partly or not supported by the quote; marked Unverified. [Start today: Prepare and submit your app for review (takes…: The claim adds a duration not explicitly stated as taking today.] [Activate Stripe account: Activate your Stripe account to pu…: The claim adds context abou…",
+      "Fact-check: 9 of 12 claims backed by a quote from an official page; 3 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  }
+}

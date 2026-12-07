@@ -40,7 +40,7 @@ From the pages below, answer these 12 questions, then fill in the difficulty sig
 - If two pages disagree, include both facts and say in answer which page looks newer.
 
 Difficulty signals: each {value: "yes"|"no"|"unknown", page, quote}, with the quote that decides it.
-- paid_or_partner: registering needs a paid plan or a partner program.
+- paid_or_partner: registering an OAuth app needs a paid plan, or a partner program you must apply to and be accepted into. A free developer or partner account anyone can sign up for is "no".
 - manual_registration: credentials are only given after contacting the provider or applying.
 - review_required: a provider review or verification is required before other users can connect (not an optional listing).
 - security_assessment: launch requires a security assessment or audit.
@@ -52,6 +52,7 @@ Difficulty signals: each {value: "yes"|"no"|"unknown", page, quote}, with the qu
 - wait: {value: "none" | "under_1_day" | "1_to_14_days" | "over_14_days" | "unknown", page, quote}.
 
 Rules for signals:
+- Signals are about letting other people connect through OAuth, not about being listed in a store. A requirement that applies only to an optional marketplace, app store or app-directory listing (a partner agreement, a listing review, a security review for listed apps, a listing wait) is NOT a signal: set paid_or_partner, review_required, security_assessment and wait from the OAuth path alone, and record the listing requirement as a fact under question 7 or 8. Example: "All new publicly listed apps need to be approved" is about listing; if another page says an OAuth app can be shared without listing, review_required is "no".
 - Use "no" only when a page supports it (for example "Any user can authorize your app"). If the pages are silent, use "unknown" with empty page and quote.
 - Map wait wording exactly: "a few days", "up to 10 business days" → "1_to_14_days"; "several weeks", "4 to 6 weeks" → "over_14_days"; "may take longer", "varies", or nothing stated → "unknown". Never estimate a wait yourself.
 

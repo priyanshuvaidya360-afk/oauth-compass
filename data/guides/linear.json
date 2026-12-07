@@ -1,0 +1,200 @@
+{
+  "id": "linear",
+  "name": "Linear",
+  "website": "linear.app",
+  "category": "Project management",
+  "icon": "linear",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Easy",
+  "difficultyNote": "Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch.",
+  "summary": "Linear is easy: you can create the app yourself and no required approval was found before users can connect. Most of the time is the review wait, which is not published.",
+  "testing": {
+    "effort": "Under 1 hour",
+    "note": ""
+  },
+  "live": {
+    "effort": "Under 1 hour",
+    "wait": "Not published",
+    "note": "",
+    "evidence": "Uncertain"
+  },
+  "startHere": "Create a pre-populated OAuth application using the creation form URL.",
+  "startToday": [],
+  "flow": "authorization code and client credentials",
+  "pkce": "Supported",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create OAuth application",
+      "detail": "Create a pre-populated OAuth application by adding allowed URL parameters to the workspace+agnostic version of the OAuth application creation form.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://linear.app/developers/oauth-app-manifests",
+      "quote": "Create a pre-populated OAuth application by adding allowed URL parameters to the workspace+agnostic version of the OAuth application creation form:"
+    },
+    {
+      "phase": "build",
+      "title": "Implement OAuth flow and PKCE",
+      "detail": "Implement the authorization code flow supporting PKCE and handle token exchange with refresh tokens.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "Authorization code | user or app | 24 hours by default | Exchange the refresh token for a new token pair."
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URIs",
+      "detail": "Configure redirect URIs, repeating the parameter as needed, and support localhost for testing.",
+      "who": "agent",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Map scopes",
+      "detail": "Select required scopes such as read, write, or issues:create according to your application needs.",
+      "who": "agent",
+      "evidence": "Uncertain"
+    }
+  ],
+  "approval": [
+    {
+      "name": "admin scope",
+      "status": "May be required",
+      "detail": "Required for admin-level endpoints.",
+      "evidence": "Sourced",
+      "source": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "- admin - User actor only. Grants access to admin-level endpoints. Request it only when needed."
+    },
+    {
+      "name": "customer:read scope",
+      "status": "May be required",
+      "detail": "App actor only.",
+      "evidence": "Sourced",
+      "source": "https://linear.app/developers/oauth-2-0-authentication",
+      "quote": "- customer:read - App actor only. Allows reading customer data."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "read",
+      "purpose": "Default read access for the user's account.",
+      "sensitivity": "low",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "write",
+      "purpose": "Write access for the user's account.",
+      "sensitivity": "low",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "issues:create",
+      "purpose": "Allows creating and updating issues, creating their attachments, subscribing and unsubscribing from issues, and uploading files and images.",
+      "sensitivity": "low",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "comments:create",
+      "purpose": "Allows creating new issue comments and uploading files and images.",
+      "sensitivity": "low",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "timeSchedule:write",
+      "purpose": "Allows creating and modifying time schedules.",
+      "sensitivity": "low",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "admin",
+      "purpose": "Grants access to admin-level endpoints.",
+      "sensitivity": "sensitive",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "oauth:create",
+      "purpose": "Allows creating OAuth applications.",
+      "sensitivity": "sensitive",
+      "evidence": "Uncertain"
+    },
+    {
+      "name": "customer:read",
+      "purpose": "Allows reading customer data.",
+      "sensitivity": "low",
+      "evidence": "Uncertain"
+    }
+  ],
+  "blockers": [],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on linear.app",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "OAuth application manifests – Linear Developers",
+      "url": "https://linear.app/developers/oauth-app-manifests"
+    },
+    {
+      "title": "OAuth 2.0 authentication – Linear Developers",
+      "url": "https://linear.app/developers/oauth-2-0-authentication"
+    }
+  ],
+  "uncertain": [
+    "Is a provider review required before other workspaces can install the app?",
+    "What is the review wait time for public distribution?"
+  ],
+  "agentDrafts": [
+    {
+      "title": "OAuth manifest configuration",
+      "why": "The facts mention pre-populated OAuth application creation using URL parameters."
+    }
+  ],
+  "handoffEmail": "Hi Linear Support,\n\nI am integrating Linear OAuth for our AI agent and had a quick question regarding the review and verification process for public distribution across multiple workspaces. Since these details are not currently published in the developer docs, could you please clarify if a provider review or approval is required before other workspaces can install our app?\n\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "OAuth 2.0 authentication – Linear Developers",
+        "url": "https://linear.app/developers/oauth-2-0-authentication"
+      },
+      {
+        "title": "OAuth application manifests – Linear Developers",
+        "url": "https://linear.app/developers/oauth-app-manifests"
+      },
+      {
+        "title": "Rate limiting – Linear Developers",
+        "url": "https://linear.app/developers/rate-limiting"
+      },
+      {
+        "title": "OAuth actor authorization – Linear Developers",
+        "url": "https://linear.app/developers/oauth-actor-authorization"
+      }
+    ],
+    "claimsTotal": 15,
+    "claimsSourced": 4,
+    "log": [
+      "Searched the web and mapped linear.app: 40 candidate pages about OAuth.",
+      "Identified Linear (linear.app). Picked 4 official pages to read.",
+      "Read 4 official pages.",
+      "Answered 6 of 12 checklist questions with 18 quoted facts.",
+      "Difficulty by the fixed rules: Easy. Self-serve registration, and no required approval was found before users can connect. Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch.",
+      "Wrote the guide: 4 steps, 2 approvals, 8 scopes.",
+      "Tested: Looked for an OpenID discovery document on linear.app — None found.",
+      "Verifier: 10 claims only partly or not supported by the quote; marked Unverified. [Scope read: Default read access for the user's account. (se…: Claim adds sensitivity level not in quote.] [Scope write: Write access for the user's account. (sensitiv…: Claim adds sensitivity level not in quote.] [Sc…",
+      "Fact-check: 4 of 15 claims backed by a quote from an official page; 11 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  },
+  "spotCheck": {
+    "at": "Dec 7, 2026",
+    "verdict": "agrees",
+    "note": "Easy matches: Linear OAuth apps are self-serve and any workspace can authorize them without a review. Ignore the summary's line about a review wait; no review was found."
+  }
+}

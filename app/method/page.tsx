@@ -15,7 +15,7 @@ const FLOW: { icon: ReactNode; name: string; text: string }[] = [
   { icon: <FileSearch size={16} />, name: "Researcher", text: "Reads only the provider’s official docs and answers a 12-question checklist, quoting the page for every fact." },
   { icon: <Code2 size={16} />, name: "Quote check", text: "Code, not AI: any quote that isn’t really on the cited page is thrown away." },
   { icon: <PenLine size={16} />, name: "Writer", text: "Arranges the surviving facts into the guide. It cites fact IDs and can’t add new facts." },
-  { icon: <ShieldCheck size={16} />, name: "Verifier", text: "A different AI model checks each quote supports its claim, and runs safe tests against the provider." },
+  { icon: <ShieldCheck size={16} />, name: "Verifier", text: "A separate AI call (a different model family when the free quota allows) checks each quote supports its claim, and code runs safe tests against the provider." },
   { icon: <Gauge size={16} />, name: "Rules", text: "Difficulty comes from fixed rules over the checklist signals — never an AI’s opinion." },
 ];
 
@@ -60,7 +60,7 @@ export default function MethodPage() {
           cols={["Level", "Any one of these", "Example"]}
           widths={["14%", undefined, "22%"]}
           rows={[
-            [<Badge key="b" tone="red">Hard</Badge>, <span key="t" className="t2">A paid plan or partner program to register · credentials only on request · a security assessment to launch · a provider wait over 2 weeks for a required approval</span>, "Google Drive (restricted scopes)"],
+            [<Badge key="b" tone="red">Hard</Badge>, <span key="t" className="t2">A paid plan or a partner program you must be accepted into · credentials only on request · a security assessment to launch · a provider wait over 2 weeks for a required approval</span>, "Google Drive (restricted scopes)"],
             [<Badge key="b" tone="amb">Moderate</Badge>, <span key="t" className="t2">A required provider review · separate approval for the scopes an agent needs · a user cap or unverified-app warning before approval · lower limits until approval · a 1-day to 2-week wait</span>, "Webflow"],
             [<Badge key="b" tone="grn">Easy</Badge>, <span key="t" className="t2">None of the above: self-serve registration and no required approval before users can connect</span>, "GitHub, Slack"],
           ]}

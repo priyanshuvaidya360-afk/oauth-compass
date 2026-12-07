@@ -1,0 +1,173 @@
+{
+  "id": "asana",
+  "name": "Asana",
+  "website": "asana.com",
+  "category": "Project management",
+  "icon": "asana",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Hard",
+  "summary": "Asana is hard: an app can be tested internally right away, but making it available to other workspaces requires review and a security assessment. Most of the time is the review wait, which is aimed within one week.",
+  "testing": {
+    "effort": "Half a day",
+    "note": ""
+  },
+  "live": {
+    "effort": "1–2 days",
+    "wait": "within one week",
+    "note": "",
+    "evidence": "Sourced",
+    "source": "https://developers.asana.com/docs/publish-your-app",
+    "quote": "We aim to provide an initial response on app submissions within one week."
+  },
+  "startHere": "Create an application from the developer console (My apps).",
+  "startToday": [
+    {
+      "item": "Draft a privacy policy and prepare the app icon for app review.",
+      "owner": "You",
+      "evidence": "Uncertain"
+    }
+  ],
+  "flow": "authorization code grant flow",
+  "pkce": "Supported",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create application",
+      "detail": "Create an application from the developer console.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.asana.com/docs/oauth",
+      "quote": "Applications can be created from the developer console (i.e., \"My apps\")"
+    },
+    {
+      "phase": "build",
+      "title": "Implement OAuth flow",
+      "detail": "Implement the authorization code grant flow.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.asana.com/docs/oauth",
+      "quote": "Asana supports the authorization code grant flow"
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URI and PKCE",
+      "detail": "Ensure redirect URI matches the redirect URL specified in application settings, and use PKCE for localhost.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.asana.com/docs/oauth",
+      "quote": "This must match the redirect URL specified in the application settings"
+    },
+    {
+      "phase": "launch",
+      "title": "Submit app for review",
+      "detail": "Submit your app for review including an app icon, redirect URL, and privacy policy URL.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.asana.com/docs/publish-your-app",
+      "quote": "Adding an app icon that uniquely represents your app."
+    }
+  ],
+  "approval": [
+    {
+      "name": "App Review",
+      "status": "Required",
+      "detail": "Required to make your app available to users in any Asana workspace beyond your own organization or development environment.",
+      "evidence": "Sourced",
+      "source": "https://developers.asana.com/docs/publish-your-app",
+      "quote": "You only need to submit your app if you intend to: Make your app available to users in any Asana workspace, beyond your own organization or development environment"
+    }
+  ],
+  "scopes": [
+    {
+      "name": "attachments:write",
+      "purpose": "POST /attachments",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "attachments:write | POST /attachments"
+    }
+  ],
+  "scopesSource": "https://developers.asana.com/docs/oauth-scopes",
+  "blockers": [
+    {
+      "title": "App review required for multi-workspace distribution",
+      "fix": "Submit the app for review including an app icon, redirect URL, and privacy policy URL.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on asana.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "OAuth",
+      "url": "https://developers.asana.com/docs/oauth"
+    },
+    {
+      "title": "Publish your app",
+      "url": "https://developers.asana.com/docs/publish-your-app"
+    },
+    {
+      "title": "OAuth scopes",
+      "url": "https://developers.asana.com/docs/oauth-scopes"
+    }
+  ],
+  "uncertain": [
+    "What account or plan requirements exist for registration?",
+    "What are the specific requirements for the additional QA and security review for apps built with app components?",
+    "Are there specific regional or multi-instance considerations?"
+  ],
+  "agentDrafts": [
+    {
+      "title": "Privacy policy draft",
+      "why": "Required for app submission."
+    }
+  ],
+  "handoffEmail": "Hi Asana Support,\\n\\nI am developing an integration with Asana and have a few questions regarding the review and deployment process:\\n\\n1. What are the account or plan requirements for creating an app in the developer console?\\n2. Are there specific regional or multi-instance considerations for Asana OAuth apps?\\n3. What are the exact requirements for the security assessment mentioned for apps built with app components?\\n\\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "OAuth",
+        "url": "https://developers.asana.com/docs/oauth"
+      },
+      {
+        "title": "Publish your app",
+        "url": "https://developers.asana.com/docs/publish-your-app"
+      },
+      {
+        "title": "App listing guidelines",
+        "url": "https://developers.asana.com/docs/app-listing-guidelines"
+      },
+      {
+        "title": "OAuth scopes",
+        "url": "https://developers.asana.com/docs/oauth-scopes"
+      },
+      {
+        "title": "Rate limits",
+        "url": "https://developers.asana.com/docs/rate-limits"
+      }
+    ],
+    "claimsTotal": 9,
+    "claimsSourced": 7,
+    "log": [
+      "Searched the web and mapped developers.asana.com and forum.asana.com: 40 candidate pages about OAuth.",
+      "Identified Asana (asana.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 10 of 12 checklist questions with 15 quoted facts; dropped 2 whose quote wasn’t on the page.",
+      "Difficulty by the fixed rules: Hard. Needs a security assessment to launch.",
+      "Wrote the guide: 4 steps, 1 approvals, 1 scopes.",
+      "Tested: Looked for an OpenID discovery document on asana.com — None found.",
+      "Verifier: every quoted claim is supported by its quote.",
+      "Fact-check: 7 of 9 claims backed by a quote from an official page; 2 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  }
+}

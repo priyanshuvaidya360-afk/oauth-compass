@@ -38,6 +38,8 @@ export const AgentState = Annotation.Root({
   pages: value<Page[]>([]),
   checklist: value<ChecklistOut | null>(null),
   facts: value<Fact[]>([]),
+  /** The checklist call failed on every model (busy or rate-limited), not for lack of docs. */
+  researchBusy: value<boolean>(false),
   difficulty: value<{ difficulty: Level; reason: string; note?: string } | null>(null),
   draft: value<WriterOut | null>(null),
   /** Friendly notes for the reader when part of the work couldn't be done. */

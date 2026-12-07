@@ -2,13 +2,16 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { LibraryView, type LibRow } from "@/components/LibraryView";
+import { TARGET_APPS, coverage } from "@/lib/apps";
 import { listGuides } from "@/lib/guides";
 import { roughMinutes } from "@/lib/time";
 
 export const metadata = { title: "Library" };
 
 export default async function LibraryPage() {
-  const guides = (await listGuides()).filter((g) => g.status === "ok");
+  const all = await listGuides();
+  const guides = all.filter((g) => g.status === "ok");
+  const missing = coverage(all).filter((a) => !a.guideId).map(({ name, website }) => ({ name, website }));
   const rows: LibRow[] = guides.map((g) => ({
     id: g.id,
     name: g.name,
@@ -24,6 +27,7 @@ export default async function LibraryPage() {
     effortRank: roughMinutes(g.testing.effort),
     required: g.approval.filter((a) => a.status === "Required").length,
     maybe: g.approval.filter((a) => a.status === "May be required").length,
+    spot: g.spotCheck?.verdict,
   }));
 
   return (
@@ -40,7 +44,7 @@ export default async function LibraryPage() {
           <Plus size={15} /> New guide
         </Link>
       </div>
-      <LibraryView rows={rows} />
+      <LibraryView rows={rows} target={TARGET_APPS.length} missing={missing} />
     </>
   );
 }

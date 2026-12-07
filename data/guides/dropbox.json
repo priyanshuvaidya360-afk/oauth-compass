@@ -1,0 +1,167 @@
+{
+  "id": "dropbox",
+  "name": "Dropbox",
+  "website": "dropbox.com",
+  "category": "Files & storage",
+  "icon": "dropbox",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Easy",
+  "difficultyNote": "Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch.",
+  "summary": "Dropbox is easy: you can create the app yourself and any user can connect right away. Since review requirements and wait times are not published, setup takes under an hour.",
+  "testing": {
+    "effort": "Under 1 hour",
+    "note": ""
+  },
+  "live": {
+    "effort": "Under 1 hour",
+    "wait": "Not published",
+    "note": "",
+    "evidence": "Uncertain"
+  },
+  "startHere": "Create a new app in the Developer Console.",
+  "startToday": [],
+  "flow": "authorization code flow",
+  "pkce": "Supported",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Register your app",
+      "detail": "Create a new app in the Developer Console.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.dropboxapi.com/dropbox-api/docs/oauth",
+      "quote": "Before you can get started, you’ll need to register your app with Dropbox by creating a new app in the Developer Console."
+    },
+    {
+      "phase": "build",
+      "title": "Implement authorization code flow",
+      "detail": "Add the authorization code flow to exchange the authorization code for an access token.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.dropboxapi.com/dropbox-api/docs/oauth",
+      "quote": "Your application exchanges the authorization code for an access token that can be used to make secure calls to the Dropbox API"
+    },
+    {
+      "phase": "build",
+      "title": "Implement PKCE",
+      "detail": "Use PKCE as an open extension to OAuth 2.0 to use dynamic codes instead of static client_secret.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.dropboxapi.com/dropbox-api/docs/oauth",
+      "quote": "PKCE is an open extension to OAuth 2.0, and solves this problem using dynamic codes instead of the static client_secret."
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URIs",
+      "detail": "Configure exact redirect URIs on your app's Settings tab in the Developer Console, ensuring they are HTTPS except for localhost.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization",
+      "quote": "This must be the exact URI registered under OAuth 2 on your app’s Settings tab in the Developer Console; even ‘localhost’ must be listed if it is used for testing."
+    },
+    {
+      "phase": "build",
+      "title": "Handle access token expiration",
+      "detail": "Handle short-lived access tokens that will expire after a short period of time.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://docs.dropboxapi.com/dropbox-api/docs/oauth",
+      "quote": "Dropbox access tokens are short lived, and will expire after a short period of time."
+    },
+    {
+      "phase": "build",
+      "title": "Convert legacy permissions if necessary",
+      "detail": "If you are currently using a legacy app permission type, convert to a scoped app in the Developer Console.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://docs.dropboxapi.com/dropbox-api/docs/oauth",
+      "quote": "Currently using a legacy app permission type | Convert to a scoped app in the Developer Console"
+    }
+  ],
+  "approval": [],
+  "scopes": [],
+  "blockers": [
+    {
+      "title": "Approval and review requirements are unknown",
+      "fix": "Check the Developer Console for documentation on user limits or reviews.",
+      "evidence": "Uncertain"
+    }
+  ],
+  "tested": [
+    {
+      "what": "Fetched dropbox.com/.well-known/openid-configuration",
+      "result": "Live. Authorization endpoint www.dropbox.com/oauth2/authorize, token endpoint api.dropboxapi.com/oauth2/token; PKCE methods: not listed. (These are the OpenID Connect sign-in endpoints; an app-install flow can use different ones.)",
+      "ok": true
+    },
+    {
+      "what": "Requested www.dropbox.com/oauth2/authorize with an invalid client_id",
+      "result": "Live. Responded 302 → www.dropbox.com/oauth2/authorize_error.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "OAuth | Dropbox API Documentation",
+      "url": "https://docs.dropboxapi.com/dropbox-api/docs/oauth"
+    },
+    {
+      "title": "Authorization | Dropbox API Documentation",
+      "url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization"
+    }
+  ],
+  "uncertain": [
+    "What are the specific review requirements or wait times?",
+    "Are there any user caps before approval?"
+  ],
+  "agentDrafts": [],
+  "handoffEmail": "Hi Dropbox Support,\n\nWe are registering an OAuth app in the Developer Console and preparing it for our users to connect. Could you please clarify if there are any provider reviews, user caps, or security assessments required before other users can connect or before we launch? \n\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "OAuth | Dropbox API Documentation",
+        "url": "https://docs.dropboxapi.com/dropbox-api/docs/oauth"
+      },
+      {
+        "title": "OAuth | Dropbox API Documentation",
+        "url": "https://developers.dropbox.com/oauth-guide"
+      },
+      {
+        "title": "Authorization | Dropbox API Documentation",
+        "url": "https://docs.dropboxapi.com/dropbox-api/docs/get-started/authorization"
+      },
+      {
+        "title": "Authentication Types | Dropbox API Documentation",
+        "url": "https://docs.dropboxapi.com/dropbox-api/docs/auth-types"
+      },
+      {
+        "title": "OAuth | Dropbox API Documentation",
+        "url": "https://www.dropbox.com/developers/reference/oauth-guide"
+      }
+    ],
+    "claimsTotal": 8,
+    "claimsSourced": 6,
+    "log": [
+      "Searched the web and mapped dropbox.com and docs.dropboxapi.com: 40 candidate pages about OAuth.",
+      "Identified Dropbox (dropbox.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 4 of 12 checklist questions with 7 quoted facts.",
+      "Difficulty by the fixed rules: Easy. Self-serve registration, and no required approval was found before users can connect. Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch.",
+      "Wrote the guide: 6 steps, 0 approvals, 0 scopes.",
+      "Tested: Fetched dropbox.com/.well-known/openid-configuration — Live.",
+      "Tested: Requested www.dropbox.com/oauth2/authorize with an invalid client_id — Live.",
+      "Verifier: every quoted claim is supported by its quote.",
+      "Fact-check: 6 of 8 claims backed by a quote from an official page; 2 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  },
+  "spotCheck": {
+    "at": "Dec 7, 2026",
+    "verdict": "partly",
+    "note": "Likely Moderate, not Easy. As far as I know, Dropbox apps start in development status, which caps how many users can link the app until you apply for production status. The agent didn't find that page. Check the Dropbox App Console's production-approval rules before launch."
+  }
+}

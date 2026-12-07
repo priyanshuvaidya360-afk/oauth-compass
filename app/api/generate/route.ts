@@ -1,6 +1,7 @@
 // POST /api/generate — runs the research agent and streams its progress.
 // Body: { name: string, url?: string, recheck?: boolean }
 // A saved guide is reused for 7 days (hand-checked guides always) unless recheck is true.
+// New research runs are limited per visitor and per day when deployed (lib/limits.ts).
 // Response: one JSON object per line (NDJSON):
 //   { type: "log", line }                         a progress line
 //   { type: "done", status: "ok" | "no_oauth", id, name }   guide saved
@@ -10,6 +11,7 @@
 import { revalidateTag } from "next/cache";
 import { runAgent } from "@/lib/agent/graph";
 import { listGuides } from "@/lib/guides";
+import { takeGeneration } from "@/lib/limits";
 import { slugify } from "@/lib/slug";
 import { saveGuide } from "@/lib/store";
 
@@ -84,6 +86,11 @@ export async function POST(req: Request) {
               : `Using the hand-checked guide from the library (checked ${saved.checkedAt}). Tick “Research again” to generate a new one.`,
           });
           send({ type: "done", status: saved.status === "no_oauth" ? "no_oauth" : "ok", id: saved.id, name: saved.name });
+          return;
+        }
+        const blocked = await takeGeneration(req);
+        if (blocked) {
+          send({ type: "error", message: blocked });
           return;
         }
         const result = await runAgent(

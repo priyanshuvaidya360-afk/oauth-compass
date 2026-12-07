@@ -1,0 +1,229 @@
+{
+  "id": "zoom",
+  "name": "Zoom",
+  "website": "zoom.us",
+  "category": "Communication",
+  "icon": "zoom",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Hard",
+  "difficultyNote": "Also: each customer's admin may need to approve the app.",
+  "summary": "Zoom is hard: it requires a security assessment and admin pre-approval to launch. Most of the timeline is dominated by the review process and security review wait time.",
+  "testing": {
+    "effort": "1–2 days",
+    "note": "Development credentials can be used immediately for building and testing."
+  },
+  "live": {
+    "effort": "Several days",
+    "wait": "Not published",
+    "note": "Review is required for public and unlisted apps, and admin pre-approval is needed.",
+    "evidence": "Sourced",
+    "source": "https://developers.zoom.us/docs/distribute/app-review-process",
+    "quote": "Public and unlisted apps undergo a dedicated review process."
+  },
+  "startHere": "Log in to the Zoom App Marketplace with an account that has developer permissions.",
+  "startToday": [
+    {
+      "item": "Prepare technical design documentation and security information for the app review.",
+      "owner": "You",
+      "evidence": "Uncertain"
+    },
+    {
+      "item": "Set up development redirect URLs and OAuth allow lists.",
+      "owner": "You",
+      "evidence": "Uncertain"
+    }
+  ],
+  "flow": "authorization_code",
+  "pkce": "Supported (S256)",
+  "pkceEvidence": "Tested",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create app and generate credentials",
+      "detail": "Use an account with developer permissions to create the app and generate credentials.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/integrations/create/",
+      "quote": "The build flow automatically generates app credentials (client ID & client secret) for your app."
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URLs and allow lists",
+      "detail": "Enter the development redirect URL and add OAuth allow lists.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/integrations/create/",
+      "quote": "OAuth redirect URL (required): Enter your development redirect URL or endpoint to set up OAuth between your app and Zoom."
+    },
+    {
+      "phase": "build",
+      "title": "Implement OAuth flow",
+      "detail": "Implement standard OAuth 2.0 flows and handle refresh tokens expiring after 90 days.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/integrations/oauth/",
+      "quote": "Zoom supports industry-standard OAuth 2.0 (RFC 6749) flows to handle authorization and access tokens."
+    },
+    {
+      "phase": "build",
+      "title": "Test with development credentials",
+      "detail": "Use development credentials for building and testing while keeping beta access limited to the developer account.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/integrations/create/",
+      "quote": "Use development credentials while you are building and testing your app."
+    },
+    {
+      "phase": "launch",
+      "title": "Submit for app review",
+      "detail": "Submit the app for the dedicated public and unlisted app review process, providing required documentation and metadata.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/distribute/app-review-process",
+      "quote": "Public and unlisted apps undergo a dedicated review process."
+    },
+    {
+      "phase": "launch",
+      "title": "Obtain admin pre-approval",
+      "detail": "Ensure an account admin or user with Marketplace permissions pre-approves the app to enable it for end-users.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview",
+      "quote": "To enable apps for end-users, an account admin, or user with Marketplace permissions for their Zoom Account, must pre-approve the app."
+    }
+  ],
+  "approval": [
+    {
+      "name": "Provider app review",
+      "status": "Required",
+      "detail": "Required for public and unlisted apps.",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/distribute/app-review-process",
+      "quote": "Public and unlisted apps undergo a dedicated review process."
+    },
+    {
+      "name": "Org admin approval",
+      "status": "Required",
+      "detail": "An account admin or user with Marketplace permissions must pre-approve the app to enable it for end-users.",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview",
+      "quote": "To enable apps for end-users, an account admin, or user with Marketplace permissions for their Zoom Account, must pre-approve the app."
+    },
+    {
+      "name": "Security Review",
+      "status": "Required",
+      "detail": "Adding a scope submits a request to the Zoom Security Review team.",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/integrations/create/",
+      "quote": "When you add a scope, you are actually submitting a request to the Zoom Security Review team to allow your app to access specific Zoom API endpoints."
+    }
+  ],
+  "scopes": [],
+  "blockers": [
+    {
+      "title": "Beta app access is limited",
+      "fix": "Use development credentials and limit testing to members of the developer's Zoom account until review is complete.",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/integrations/create/",
+      "quote": "For security reasons, we limit the sharing of beta apps. We don't allow beta apps to be published to the Zoom Marketplace, and we allow beta app access only to members of the developer's Zoom account."
+    },
+    {
+      "title": "Scope additions trigger security review",
+      "fix": "Submit a request to the Zoom Security Review team when adding scopes.",
+      "evidence": "Sourced",
+      "source": "https://developers.zoom.us/docs/integrations/create/",
+      "quote": "When you add a scope, you are actually submitting a request to the Zoom Security Review team to allow your app to access specific Zoom API endpoints."
+    }
+  ],
+  "tested": [
+    {
+      "what": "Fetched zoom.us/.well-known/openid-configuration",
+      "result": "Live. Authorization endpoint zoom.us/oauth/authorize, token endpoint zoom.us/oauth/token; PKCE methods: plain, S256. (These are the OpenID Connect sign-in endpoints; an app-install flow can use different ones.)",
+      "ok": true
+    },
+    {
+      "what": "Requested zoom.us/oauth/authorize with an invalid client_id",
+      "result": "Live. Responded 302 → zoom.us/oauth/signin.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Create an OAuth app - Integrations - Zoom Developer Docs",
+      "url": "https://developers.zoom.us/docs/integrations/create/"
+    },
+    {
+      "title": "OAuth 2.0 - Integrations - Zoom Developer Docs",
+      "url": "https://developers.zoom.us/docs/integrations/oauth/"
+    },
+    {
+      "title": "App Review Process - Distribute - Zoom Developer Docs",
+      "url": "https://developers.zoom.us/docs/distribute/app-review-process"
+    },
+    {
+      "title": "Integrations - OAuth scopes - Integrations - Zoom Developer Docs",
+      "url": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview"
+    }
+  ],
+  "uncertain": [
+    "What is the expected wait time for the app review and security review?",
+    "Are there specific multi-region or instance requirements?",
+    "What are the limits and change policies for API usage?"
+  ],
+  "agentDrafts": [
+    {
+      "title": "Technical design documentation and security information",
+      "why": "Required for the app review process."
+    }
+  ],
+  "handoffEmail": "Hi Zoom Developer Support,\n\nI am preparing our OAuth application for integration and have a few questions:\n1. What is the expected duration for the public/unlisted app review process and security review?\n2. Are there any specific multi-region or instance requirements we should be aware of during setup?\n3. What are the specific limits or change policies for API usage once launched?\n\nThank you,\nDeveloper",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "Create an OAuth app - Integrations - Zoom Developer Docs",
+        "url": "https://developers.zoom.us/docs/integrations/create/"
+      },
+      {
+        "title": "App Review Process - Distribute - Zoom Developer Docs",
+        "url": "https://developers.zoom.us/docs/distribute/app-review-process"
+      },
+      {
+        "title": "Integrations - OAuth scopes - Integrations - Zoom Developer Docs",
+        "url": "https://developers.zoom.us/docs/integrations/oauth-scopes-overview"
+      },
+      {
+        "title": "OAuth 2.0 - Integrations - Zoom Developer Docs",
+        "url": "https://developers.zoom.us/docs/integrations/oauth/"
+      },
+      {
+        "title": "Controlling app access on the Marketplace - Distribute - Zoom Developer Docs",
+        "url": "https://developers.zoom.us/docs/distribute/app-submission/app-access"
+      }
+    ],
+    "claimsTotal": 14,
+    "claimsSourced": 12,
+    "log": [
+      "Searched the web and mapped developers.zoom.us and zoom.us: 40 candidate pages about OAuth.",
+      "Identified Zoom (zoom.us). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 9 of 12 checklist questions with 14 quoted facts; dropped 3 whose quote wasn’t on the page.",
+      "Difficulty by the fixed rules: Hard. Needs a security assessment to launch. Also: each customer's admin may need to approve the app.",
+      "Wrote the guide: 6 steps, 3 approvals, 0 scopes.",
+      "Tested: Fetched zoom.us/.well-known/openid-configuration — Live.",
+      "Tested: Requested zoom.us/oauth/authorize with an invalid client_id — Live.",
+      "Verifier: every quoted claim is supported by its quote.",
+      "Fact-check: 12 of 14 claims backed by a quote from an official page; 2 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  },
+  "spotCheck": {
+    "at": "Dec 7, 2026",
+    "verdict": "partly",
+    "note": "Hard is defensible for a public app on the Zoom App Marketplace, which goes through app review and a security review of the scopes you request. For an app used only within your own Zoom account the path is lighter. The scope table is empty: pick scopes from Zoom's scope list."
+  }
+}

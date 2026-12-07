@@ -1,0 +1,204 @@
+{
+  "id": "jira",
+  "name": "Jira",
+  "website": "atlassian.com",
+  "category": "Project management",
+  "icon": "jira",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Hard",
+  "difficultyNote": "Hard (Needs a paid plan or partner program to register and a security assessment to launch.)",
+  "summary": "Jira is hard: it needs a paid plan or partner program to register and a security assessment to launch. Most of the timeline is dominated by the provider review wait.",
+  "testing": {
+    "effort": "1–2 days",
+    "note": "Resource-restricted tokens are available for new 3LO apps."
+  },
+  "live": {
+    "effort": "Several days",
+    "wait": "10 to 15 business days",
+    "note": "Approvals take 10-15 business days.",
+    "evidence": "Sourced",
+    "source": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+    "quote": "Approvals take 10-15 business days, but approval times vary depending on current volume and the Marketplace team’s availability."
+  },
+  "startHere": "Create the OAuth app in the developer console.",
+  "startToday": [
+    {
+      "item": "Fulfill the security requirements outlined in the security workflow",
+      "owner": "You",
+      "evidence": "Uncertain"
+    },
+    {
+      "item": "Accept the Marketplace Partner Agreement upon submission",
+      "owner": "Legal",
+      "evidence": "Sourced",
+      "source": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+      "quote": "Accept the Marketplace Partner Agreement: Upon submission, accept the Marketplace Partner Agreement."
+    }
+  ],
+  "flow": "Authorization code grant (3LO)",
+  "pkce": "Not stated",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Enable OAuth 3LO in the developer console",
+      "detail": "Before you can implement OAuth 2.0 (3LO) for your app, you need to enable it for your app using the developer console.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developer.atlassian.com/cloud/oauth/getting-started/enabling-oauth-3lo",
+      "quote": "Before you can implement OAuth 2.0 (3LO) for your app, you need to enable it for your app using the developer console."
+    },
+    {
+      "phase": "build",
+      "title": "Configure redirect URI",
+      "detail": "When you implement OAuth 2.0 (3LO) in your app, the redirect_uri must match this URL.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developer.atlassian.com/cloud/oauth/getting-started/enabling-oauth-3lo",
+      "quote": "When you implement OAuth 2.0 (3LO) in your app (see next section), the redirect_uri must match this URL."
+    },
+    {
+      "phase": "build",
+      "title": "Implement scopes like manage:jira-webhook",
+      "detail": "Fetch, register, refresh, and delete dynamically declared Jira webhooks.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3LO-and-forge-apps",
+      "quote": "Fetch, register, refresh, and delete dynamically declared Jira webhooks."
+    },
+    {
+      "phase": "launch",
+      "title": "Submit app for Atlassian approval",
+      "detail": "All new publicly listed apps need to be approved by Atlassian.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+      "quote": "All new publicly listed apps need to be approved by Atlassian."
+    }
+  ],
+  "approval": [
+    {
+      "name": "Atlassian approval",
+      "status": "Required",
+      "detail": "All new publicly listed apps need to be approved by Atlassian.",
+      "evidence": "Sourced",
+      "source": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+      "quote": "All new publicly listed apps need to be approved by Atlassian."
+    },
+    {
+      "name": "Marketplace Partner Agreement",
+      "status": "Required",
+      "detail": "Accept the Marketplace Partner Agreement: Upon submission, accept the Marketplace Partner Agreement.",
+      "evidence": "Sourced",
+      "source": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+      "quote": "Accept the Marketplace Partner Agreement: Upon submission, accept the Marketplace Partner Agreement."
+    }
+  ],
+  "scopes": [
+    {
+      "name": "manage:jira-webhook",
+      "purpose": "Fetch, register, refresh, and delete dynamically declared Jira webhooks.",
+      "sensitivity": "Not stated",
+      "evidence": "Sourced",
+      "quote": "Fetch, register, refresh, and delete dynamically declared Jira webhooks."
+    }
+  ],
+  "scopesSource": "https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3LO-and-forge-apps",
+  "blockers": [
+    {
+      "title": "App approval required for public listing",
+      "fix": "Fulfill security requirements and submit for approval.",
+      "evidence": "Sourced",
+      "source": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines",
+      "quote": "All new publicly listed apps need to be approved by Atlassian."
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on atlassian.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Enabling OAuth 2.0 3LO",
+      "url": "https://developer.atlassian.com/cloud/oauth/getting-started/enabling-oauth-3lo"
+    },
+    {
+      "title": "Jira scopes for OAuth 2.0 (3LO) and Forge apps",
+      "url": "https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3LO-and-forge-apps"
+    },
+    {
+      "title": "App approval guidelines",
+      "url": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines"
+    }
+  ],
+  "uncertain": [
+    "What account type is needed?",
+    "What are the exact details of the security assessment?",
+    "Are there specific region or instance requirements?"
+  ],
+  "agentDrafts": [
+    {
+      "title": "Marketplace Partner Agreement acceptance",
+      "why": "Required upon submission for approval."
+    },
+    {
+      "title": "Security requirements fulfillment",
+      "why": "Must be completed for app approval."
+    }
+  ],
+  "handoffEmail": "To Atlassian Developer Support,\\n\\nI am setting up an OAuth 2.0 (3LO) app for Jira and have a few questions regarding our setup:\\n\\n1. What account type is required to register the app?\\n2. What are the specific requirements for the security assessment?\\n3. Are there specific limits or region/instance requirements we should be aware of?\\n\\nThank you for your help.\\n",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "Enabling OAuth 2.0 3LO",
+        "url": "https://developer.atlassian.com/cloud/oauth/getting-started/enabling-oauth-3lo"
+      },
+      {
+        "title": "App approval guidelines",
+        "url": "https://developer.atlassian.com/platform/marketplace/app-approval-guidelines"
+      },
+      {
+        "title": "Jira scopes for OAuth 2.0 (3LO) and Forge apps",
+        "url": "https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3LO-and-forge-apps"
+      },
+      {
+        "title": "Launch, list, and advertise your app on the Atlassian Marketplace",
+        "url": "https://developer.atlassian.com/platform/marketplace/launch-list-advertise-your-app"
+      },
+      {
+        "title": "OAuth 2.0 changelog",
+        "url": "https://developer.atlassian.com/cloud/oauth/changelog"
+      },
+      {
+        "title": "Register Atlassian apps",
+        "url": "https://developer.atlassian.com/platform/marketplace/registering-apps"
+      }
+    ],
+    "claimsTotal": 11,
+    "claimsSourced": 10,
+    "log": [
+      "Searched the web and mapped developer.atlassian.com and community.developer.atlassian.com: 40 candidate pages about OAuth.",
+      "Identified Jira (atlassian.com). Picked 6 official pages to read.",
+      "Read 6 official pages.",
+      "Answered 10 of 12 checklist questions with 11 quoted facts; dropped 5 whose quote wasn’t on the page.",
+      "Difficulty by the fixed rules: Hard. Needs a paid plan or partner program to register and a security assessment to launch.",
+      "Wrote the guide: 4 steps, 2 approvals, 1 scopes.",
+      "Tested: Looked for an OpenID discovery document on atlassian.com — None found.",
+      "Verifier: every quoted claim is supported by its quote.",
+      "Fact-check: 10 of 11 claims backed by a quote from an official page; 1 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  },
+  "spotCheck": {
+    "at": "Dec 7, 2026",
+    "verdict": "disagrees",
+    "note": "Hard is overstated. The agent read Atlassian Marketplace pages: the partner agreement and Atlassian's approval apply to listing an app on the Marketplace, which is optional. An OAuth 2.0 (3LO) app is created in the Atlassian developer console and shared with other sites from its Distribution page. Expect Easy to Moderate; confirm on the 3LO docs."
+  }
+}

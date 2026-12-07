@@ -2,7 +2,7 @@
 //   Researcher: discover → pick (AI 1) → read → answer the checklist (AI 2)
 //   Writer:     write (AI 3)
 //   Verifier:   verify (code checks, safe tests, AI 4)
-//   pick ─not ok→ finish;  read ─no pages→ finish
+//   pick ─not ok→ finish;  read ─no pages→ finish;  answer ─no facts→ finish
 import { END, START, StateGraph } from "@langchain/langgraph";
 import { agentModels } from "../env";
 import type { Usage } from "./llm";
@@ -23,7 +23,8 @@ export const graph = new StateGraph(AgentState)
   .addEdge("discover", "pick")
   .addConditionalEdges("pick", (s) => (s.identity?.status === "ok" && s.picked.length ? "read" : "finish"), ["read", "finish"])
   .addConditionalEdges("read", (s) => (s.pages.length ? "answer" : "finish"), ["answer", "finish"])
-  .addEdge("answer", "write")
+  // No quote-confirmed facts at all: say so rather than write a guide from nothing.
+  .addConditionalEdges("answer", (s) => (s.facts.length ? "write" : "finish"), ["write", "finish"])
   .addEdge("write", "verify")
   .addEdge("verify", END)
   .addEdge("finish", END)

@@ -140,6 +140,15 @@ export const Guide = z.object({
   /** A ready-to-send email asking the provider's support the open questions. */
   handoffEmail: text(1200).optional(),
 
+  /** A person's spot-check of an agent-written guide: whether they agree, and what's off. */
+  spotCheck: z
+    .object({
+      at: text(40),
+      verdict: z.enum(["agrees", "partly", "disagrees"]),
+      note: text(600),
+    })
+    .optional(),
+
   /** How an agent-written guide was researched (shown as the research log). */
   research: z
     .object({

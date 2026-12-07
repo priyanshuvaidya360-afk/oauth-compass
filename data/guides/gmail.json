@@ -1,0 +1,194 @@
+{
+  "id": "gmail",
+  "name": "Gmail",
+  "website": "mail.google.com",
+  "category": "Email",
+  "icon": "gmail",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Hard",
+  "difficultyNote": "Needs a security assessment to launch.",
+  "summary": "Gmail is hard: it needs a security assessment to launch. Most of the time is the review wait, which is not published.",
+  "testing": {
+    "effort": "1–2 days",
+    "note": "Testing mode is limited to 100 test users on the allowlist."
+  },
+  "live": {
+    "effort": "Several days",
+    "wait": "Not published",
+    "note": "App verification and security assessment are required for public apps using sensitive and restricted scopes.",
+    "evidence": "Sourced",
+    "source": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+    "quote": "Any Google user can access. Required for public apps that request sensitive and restricted scopes."
+  },
+  "startHere": "Create the OAuth app in the Google Cloud console via consent screen settings.",
+  "startToday": [
+    {
+      "item": "Prepare documentation and materials for the required app verification and security assessment.",
+      "owner": "Legal",
+      "evidence": "Uncertain"
+    }
+  ],
+  "flow": "Authorization code",
+  "pkce": "Not confirmed",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create (register) the app in the provider's developer console",
+      "detail": "Developers create the OAuth app in the Google Cloud console via consent screen settings.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Add your redirect URL to the app's settings",
+      "detail": "In the app's settings, add the URL your app returns users to after they approve access.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Copy the client ID and client secret into environment variables",
+      "detail": "Copy the client ID and client secret into environment variables.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Write the OAuth code",
+      "detail": "Write the OAuth code: send users to the authorize URL, exchange the returned code for tokens, and refresh tokens before they expire.",
+      "who": "agent",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Test with limited users",
+      "detail": "Testing mode limits access to a hard cap of 100 test users on the allowlist, and users see a warning UI.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+      "quote": "Only users explicitly added to the test user allowlist can access the app (limited to a hard cap of 100 test users)."
+    },
+    {
+      "phase": "launch",
+      "title": "Complete verification and security assessment for public distribution",
+      "detail": "Publish the app and complete verification for public apps requesting sensitive and restricted scopes, and complete a security assessment if storing or transmitting restricted data on servers.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+      "quote": "Any Google user can access. Required for public apps that request sensitive and restricted scopes."
+    }
+  ],
+  "approval": [
+    {
+      "name": "App verification",
+      "status": "Required",
+      "detail": "Required for public apps requesting sensitive and restricted scopes.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+      "quote": "Any Google user can access. Required for public apps that request sensitive and restricted scopes."
+    },
+    {
+      "name": "Security assessment",
+      "status": "May be required",
+      "detail": "If you store or transmit restricted scope data on servers, then you need to complete a security assessment.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "If you store or transmit restricted scope data on servers, then you need to complete a security assessment."
+    }
+  ],
+  "scopes": [],
+  "blockers": [
+    {
+      "title": "Review wait isn't published",
+      "fix": "Submit early and ask provider support for a timeline since the wait is not published.",
+      "evidence": "Uncertain"
+    },
+    {
+      "title": "Testing mode user limit",
+      "fix": "Explicitly add users to the test user allowlist if you want them to test before publishing.",
+      "evidence": "Sourced",
+      "source": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+      "quote": "Only users explicitly added to the test user allowlist can access the app (limited to a hard cap of 100 test users)."
+    }
+  ],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on mail.google.com, google.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "OAuth app state overview  |  App verification to use Google Authorization APIs  |  Google for Developers",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview"
+    },
+    {
+      "title": "Restricted scope verification  |  App verification to use Google Authorization APIs  |  Google for Developers",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"
+    }
+  ],
+  "uncertain": [
+    "What is the exact review wait time for verification?",
+    "What are the exact steps and costs for the security assessment?"
+  ],
+  "agentDrafts": [
+    {
+      "title": "Security assessment documentation",
+      "why": "Required if restricted scope data is stored or transmitted on servers."
+    },
+    {
+      "title": "Scope verification submission details",
+      "why": "Required for public apps requesting sensitive and restricted scopes."
+    }
+  ],
+  "handoffEmail": "Hi Google Developer Support,\\n\\nI am setting up an OAuth app for our AI agent with Gmail. Could you please let me know the expected review wait time for sensitive and restricted scope verification, and whether there are any specific guidelines for the security assessment if we store restricted data on our servers?\\n\\nThank you!",
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 4,
+    "pagesRead": [
+      {
+        "title": "Configure the OAuth consent screen and choose scopes  |  Google Workspace  |  Google for Developers",
+        "url": "https://developers.google.com/workspace/guides/configure-oauth-consent"
+      },
+      {
+        "title": "OAuth app state overview  |  App verification to use Google Authorization APIs  |  Google for Developers",
+        "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview"
+      },
+      {
+        "title": "Restricted scope verification  |  App verification to use Google Authorization APIs  |  Google for Developers",
+        "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"
+      },
+      {
+        "title": "OAuth 2.0 Scopes for Google APIs  |  Google for Developers",
+        "url": "https://developers.google.com/identity/protocols/oauth2/scopes"
+      },
+      {
+        "title": "App review process and requirements for the Google Workspace Marketplace  |  Google for Developers",
+        "url": "https://developers.google.com/workspace/marketplace/about-app-review"
+      }
+    ],
+    "claimsTotal": 14,
+    "claimsSourced": 6,
+    "log": [
+      "Searched the web and mapped developers.google.com and docs.cloud.google.com: 40 candidate pages about OAuth.",
+      "Identified Gmail (mail.google.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 6 of 12 checklist questions with 8 quoted facts.",
+      "Difficulty by the fixed rules: Hard. Needs a security assessment to launch.",
+      "Wrote the guide: 6 steps, 2 approvals, 2 scopes.",
+      "Tested: Looked for an OpenID discovery document on mail.google.com, google.com — None found.",
+      "Verifier: 3 claims only partly or not supported by the quote; marked Unverified. [Scope Sensitive scopes: Grant access to personal user data,…: Claim adds triggers review which is not in the quote.] [Scope Restricted scopes: Grant access to highly-sensitive o…: Claim adds triggers review which is n…",
+      "Fact-check: 6 of 14 claims backed by a quote from an official page; 8 marked Unverified.",
+      "Used 4 AI calls for this guide."
+    ]
+  },
+  "spotCheck": {
+    "at": "Dec 7, 2026",
+    "verdict": "partly",
+    "note": "Hard matches when your agent reads or sends mail: those Gmail scopes are restricted, so Google requires app verification plus a yearly third-party security assessment before public launch. The guide does not name the scopes (for example gmail.readonly or gmail.send). Step 5 is yours, not the agent’s: test users are added in the Google Cloud console. Compare the hand-checked Google Drive guide."
+  }
+}
