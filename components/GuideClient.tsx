@@ -31,7 +31,7 @@ function useTicks(id: string) {
   return { ticks, toggle };
 }
 
-export type StepRow = { title: string; detail: string; who: "agent" | "you"; phase: "build" | "launch"; evidence: ReactNode };
+export type StepRow = { title: string; detail: string; who: "agent" | "you"; phase: "build" | "launch"; evidence: ReactNode; extra?: ReactNode };
 
 export function Checklist({ id, steps }: { id: string; steps: StepRow[] }) {
   const { ticks, toggle } = useTicks(id);
@@ -54,6 +54,7 @@ export function Checklist({ id, steps }: { id: string; steps: StepRow[] }) {
             <div>
               <div className="ttl">{s.title}</div>
               <div className="det">{s.detail}</div>
+              {s.extra}
             </div>
             <div className="side-m">
               <span className="xs t3">{s.phase === "launch" ? "Launch" : "Build"}</span>

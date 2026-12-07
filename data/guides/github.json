@@ -168,6 +168,10 @@
     {
       "title": "Multiple redirect URIs and token refresh for OAuth apps (changelog, Aug 14 2026)",
       "url": "https://github.blog/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps"
+    },
+    {
+      "title": "Differences between GitHub Apps and OAuth apps",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
     }
   ],
   "uncertain": [
@@ -195,6 +199,51 @@
       "now": "GitHub’s 14 Aug 2026 changelog raised it to 10. Corrected.",
       "at": "Dec 7, 2026",
       "source": "https://github.blog/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps"
+    }
+  ],
+  "decision": {
+    "title": "Choose your app type",
+    "options": [
+      {
+        "name": "OAuth App",
+        "text": "Your agent acts as the signed-in user, using scopes.",
+        "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+        "quote": "By contrast, users authorize OAuth apps, which gives the app the ability to act as the authenticated user."
+      },
+      {
+        "name": "GitHub App",
+        "text": "Fine-grained, per-repository permissions and short-lived tokens.",
+        "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+        "quote": "GitHub Apps use fine-grained permissions, give the user more control over which repositories the app can access"
+      }
+    ],
+    "note": "This guide covers the OAuth App path."
+  },
+  "outcome": "a client ID and secret, a working test connection, and a note for org admins.",
+  "scopeUseCases": [
+    {
+      "need": "Read profile",
+      "scopes": [
+        "read:user"
+      ]
+    },
+    {
+      "need": "Read org membership",
+      "scopes": [
+        "read:org"
+      ]
+    },
+    {
+      "need": "Work with public repos",
+      "scopes": [
+        "public_repo"
+      ]
+    },
+    {
+      "need": "Work with private repos",
+      "scopes": [
+        "repo"
+      ]
     }
   ]
 }

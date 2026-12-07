@@ -158,6 +158,11 @@ export function guideIssues(g: Guide): Issue[] {
     if (c.ev === "Estimate") add(c.field, `labelled Estimate, which is for time values only`);
   }
 
+  // The main button may only link where a cited page says to go.
+  if (g.console && !g.sources.some((s) => s.url === g.console!.source)) add("Primary action", "its source isn't one of the guide's cited pages");
+  for (const n of g.scopeUseCases)
+    for (const x of n.scopes) if (!g.scopes.some((s) => s.name === x)) add(`Scope need "${n.need}"`, `maps to ${x}, which isn't in the scope table`);
+
   const texts = [g.summary, g.startHere, g.live.wait, g.live.note, ...g.steps.map((s) => `${s.title} ${s.detail}`)];
   const lower = g.name.toLowerCase();
   // A lowercase name in prose ("no github review"), not in a domain or identifier ("manage:jira-webhook").

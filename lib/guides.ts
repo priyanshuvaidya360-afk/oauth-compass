@@ -78,7 +78,9 @@ export async function listGuides(): Promise<Guide[]> {
   const [files, online] = await Promise.all([fileGuides(folderStamp()), onlineGuides()]);
   const byId = new Map(files.map((g) => [g.id, g]));
   for (const g of online) {
-    if (byId.get(g.id)?.generated === false) continue; // never replace a hand-checked guide
+    const file = byId.get(g.id);
+    // Never replace a guide a person has checked (by hand, or spot-checked) with an unreviewed re-run.
+    if (file && (file.generated === false || (file.spotCheck && !g.spotCheck))) continue;
     byId.set(g.id, g);
   }
   return [...byId.values()].sort((a, b) => RANK[a.difficulty] - RANK[b.difficulty] || a.name.localeCompare(b.name));

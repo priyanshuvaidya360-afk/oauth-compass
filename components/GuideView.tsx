@@ -2,16 +2,17 @@
 // header + actions, verdict strip, start today, setup checklist, config, scopes, approvals,
 // pitfalls, sources and research log. Every claim carries an evidence chip with its quote.
 import {
-  AlertTriangle, Bot, ChevronRight, Clock, FileDown, FileText, Hourglass, KeyRound, ListChecks, Mail,
+  AlertTriangle, ArrowUpRight, Bot, CheckCircle2, ChevronRight, Clock, FileDown, FileText, Hourglass, KeyRound, ListChecks, Mail,
   RefreshCw, ShieldAlert, Sparkles, Terminal, UserCheck, Wrench,
 } from "lucide-react";
 import { Fragment, type CSSProperties } from "react";
 import { flowLabel, pkceLabel } from "@/lib/format";
 import { guideMarkdown } from "@/lib/markdown";
-import { APPROVAL_TONE, EVIDENCE, MANAGED_SRC, OUR_RATING, TONE, host, isOurRating } from "@/lib/labels";
-import { approvalStatus, approvalsCard, launchSentence, launchShort, pkceEvidence, shownEvidence, waitCard } from "@/lib/trust";
+import { APPROVAL_TONE, COMPOSIO_MANAGED, EVIDENCE, MANAGED_SRC, OUR_RATING, OWN_APP_SRC, TONE, host, isOurRating } from "@/lib/labels";
+import { approvalStatus, approvalsCard, isBacked, launchSentence, launchShort, pkceEvidence, shownEvidence, waitCard } from "@/lib/trust";
 import type { Evidence, Guide } from "@/lib/schema";
 import { Checklist, Rail } from "./GuideClient";
+import { FormValues, ScopeAdvisor } from "./GuideTools";
 import { CopyButton, CopyLinkButton, CopyTextButton, EvidenceChip, JudgmentChip } from "./interactive";
 import { Badge, DataTable, DifficultyBadge, Logo, SectionHead, vars } from "./ui";
 
@@ -22,6 +23,26 @@ function sensitivityTone(s: string) {
   if (/non-sensitive|^low|recommended/i.test(s)) return "grn" as const;
   if (/sensitive|review/i.test(s)) return "amb" as const;
   return "mute" as const;
+}
+
+/**
+ * The main "where to create the app" link. Only a link a cited page gives (guide.console, whose
+ * source must be among the guide's sources); otherwise the cited docs page for the register step.
+ * Never a made-up URL.
+ */
+function primaryAction(g: Guide) {
+  const cited = new Set(g.sources.map((s) => s.url));
+  if (g.console && cited.has(g.console.source)) return { href: g.console.url, label: `Open ${g.console.label}`, src: g.console.source, quote: g.console.quote };
+  const reg = g.steps.find((s) => s.phase === "build" && /regist|creat/i.test(s.title) && s.source && isBacked(s.evidence));
+  if (!reg?.source) return null;
+  const title = g.sources.find((x) => x.url === reg.source)?.title ?? reg.title;
+  return { href: reg.source, label: `Open ${g.name}’s steps → ${title}`, src: reg.source, quote: reg.quote };
+}
+
+/** The step that gets the copy-ready form values: registering the app, else adding the redirect URL. */
+function formStep(g: Guide) {
+  const i = g.steps.findIndex((s) => s.phase === "build" && /regist|creat/i.test(s.title));
+  return i >= 0 ? i : g.steps.findIndex((s) => /redirect|callback/i.test(s.title));
 }
 
 /** A prompt the developer can paste into Claude Code or Cursor to do the agent-doable work. */
@@ -128,11 +149,15 @@ export function GuideView({ g }: { g: Guide }) {
   const waitSrc = wait.value === "No review found in docs" ? [undefined, undefined] as const : [g.live.source, g.live.quote] as const;
   const may = g.approval.filter((a) => a.status === "May be required");
   const nAgent = g.steps.filter((s) => s.who === "agent").length;
+  const action = primaryAction(g);
+  const formAt = formStep(g);
+  const managed = COMPOSIO_MANAGED.has(g.id);
   const effortEv: Evidence = g.generated ? "Uncertain" : "Estimate";
 
   const sections = [
     { id: "verdict", label: "Verdict" },
-    ...(g.startToday.length ? [{ id: "start", label: "Start today" }] : []),
+    { id: "start", label: "Start today" },
+    ...(g.decision ? [{ id: "decide", label: "Choose your app type" }] : []),
     { id: "steps", label: "Setup steps" },
     { id: "config", label: "Flow & config" },
     ...(g.scopes.length ? [{ id: "scopes", label: "Scopes" }] : []),
@@ -175,7 +200,17 @@ export function GuideView({ g }: { g: Guide }) {
           <p className="verdict-sum">{g.summary}</p>
         </section>
 
-        {g.startHere && (
+        {action && (
+          <div className="primary-act">
+            <a className="btn acc" href={action.href} target="_blank" rel="noopener noreferrer">
+              {action.label} <ArrowUpRight size={14} />
+              <span className="sr"> (opens in a new tab)</span>
+            </a>
+            <EvidenceChip ev="Sourced" src={action.src} quote={action.quote} />
+          </div>
+        )}
+
+        {!g.decision && g.startHere && (
           <div className="callout info" style={{ marginTop: 16 }}>
             <ChevronRight size={16} />
             <div className="grow"><b>Start here.</b> {g.startHere}</div>
@@ -183,9 +218,14 @@ export function GuideView({ g }: { g: Guide }) {
           </div>
         )}
 
-        {g.startToday.length > 0 && (
-          <section className="sec">
-            <SectionHead id="start" icon={<Clock size={16} className="t3" />} title="Start today" count="these take the longest" />
+        <section className="sec">
+          <SectionHead id="start" icon={<Clock size={16} className="t3" />} title="Start today" count={g.startToday.length ? "these take the longest" : undefined} />
+          {g.startToday.length === 0 ? (
+            <div className="callout info">
+              <CheckCircle2 size={16} />
+              <div><b>Nothing to prepare.</b> No documents or approvals are needed before you start.</div>
+            </div>
+          ) : (
             <div className="list">
               {g.startToday.map((x) => (
                 <div key={x.item} className="li">
@@ -197,6 +237,25 @@ export function GuideView({ g }: { g: Guide }) {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </section>
+
+        {g.decision && (
+          <section className="sec">
+            <SectionHead id="decide" icon={<ChevronRight size={16} className="t3" />} title={g.decision.title} />
+            <div className="decide">
+              {g.decision.options.map((o) => (
+                <div key={o.name}>
+                  <b>{o.name}</b>
+                  <span className="t2">{o.text}</span>
+                  <span>{o.source ? ev("Sourced", o.source, o.quote) : ev("Uncertain")}</span>
+                </div>
+              ))}
+            </div>
+            <div className="row sm" style={{ gap: 8, marginTop: 8 }}>
+              {g.decision.note && <span className="t2 grow">{g.decision.note}</span>}
+              <JudgmentChip kind="guidance" meaning="Our summary to help you choose. Each fact links to the provider’s docs; which option fits is your call." />
             </div>
           </section>
         )}
@@ -211,8 +270,14 @@ export function GuideView({ g }: { g: Guide }) {
           <p className="sec-lead">Tick steps as you go; progress is saved in this browser. An agent can handle drafting, scope mapping and code — the rest need your account, secrets or a submission.</p>
           <Checklist
             id={g.id}
-            steps={g.steps.map((s) => ({ title: s.title, detail: s.detail, who: s.who, phase: s.phase, evidence: ev(s.evidence, s.source, s.quote) }))}
+            steps={g.steps.map((s, i) => ({
+              title: s.title, detail: s.detail, who: s.who, phase: s.phase, evidence: ev(s.evidence, s.source, s.quote),
+              extra: i === formAt ? <FormValues name={g.name} /> : undefined,
+            }))}
           />
+          {g.outcome && (
+            <p className="outcome sm"><b>When you’re done you’ll have:</b> {g.outcome}</p>
+          )}
           {g.agentDrafts.length > 0 && (
             <div className="card" style={{ marginTop: 12 }}>
               <div className="card-h"><Bot size={15} className="t3" /><h3>Your coding agent can draft</h3></div>
@@ -260,23 +325,34 @@ export function GuideView({ g }: { g: Guide }) {
         {g.scopes.length > 0 && (
           <section className="sec">
             <SectionHead id="scopes" icon={<KeyRound size={16} className="t3" />} title={g.scopesLabel ?? "Scopes to request"} count={g.scopes.length} />
-            <DataTable
-              cols={[g.scopesLabel ? "Capability" : "Scope", "What it allows", "Sensitivity", "Evidence"]}
-              widths={["28%", undefined, "22%", "1%"]}
-              rows={g.scopes.map((s) => [
-                /\s/.test(s.name) && !s.name.startsWith("…") ? (
-                  <b key="n">{s.name}</b>
-                ) : (
-                  <span key="n" className="scope"><code>{s.name}</code><CopyButton text={s.name.replace(/^…/, "")} label={`Copy ${s.name}`} /></span>
-                ),
-                <span key="p" className="t2">{s.purpose}</span>,
-                <span key="s" className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-                  <Badge tone={sensitivityTone(s.sensitivity)}>{s.sensitivity}</Badge>
-                  {isOurRating(s.sensitivity) && <JudgmentChip kind="rating" meaning={OUR_RATING} />}
-                </span>,
-                ev(s.evidence, g.scopesSource, s.quote),
-              ])}
-            />
+            {(() => {
+              const cols = [g.scopesLabel ? "Capability" : "Scope", "What it allows", "Sensitivity", "Evidence"];
+              const widths = ["28%", undefined, "22%", "1%"];
+              const rows = g.scopes.map((s) => ({
+                name: s.name,
+                broad: /broad|restricted/i.test(s.sensitivity),
+                cells: [
+                  /\s/.test(s.name) && !s.name.startsWith("…") ? (
+                    <b key="n">{s.name}</b>
+                  ) : (
+                    <span key="n" className="scope"><code>{s.name}</code><CopyButton text={s.name.replace(/^…/, "")} label={`Copy ${s.name}`} /></span>
+                  ),
+                  <span key="p" className="t2">{s.purpose}</span>,
+                  <span key="s" className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+                    <Badge tone={sensitivityTone(s.sensitivity)}>{s.sensitivity}</Badge>
+                    {isOurRating(s.sensitivity) && <JudgmentChip kind="rating" meaning={OUR_RATING} />}
+                  </span>,
+                  ev(s.evidence, g.scopesSource, s.quote),
+                ],
+              }));
+              // Only offer needs whose scopes are all in the table.
+              const needs = g.scopeUseCases.filter((n) => n.scopes.every((x) => rows.some((r) => r.name === x)));
+              return needs.length ? (
+                <ScopeAdvisor needs={needs} scopes={rows} cols={cols} widths={widths} />
+              ) : (
+                <DataTable cols={cols} widths={widths} rows={rows.map((r) => r.cells)} />
+              );
+            })()}
             {g.scopesNote && <p className="sm t3" style={{ marginTop: 8 }}>{g.scopesNote}</p>}
           </section>
         )}
@@ -312,11 +388,20 @@ export function GuideView({ g }: { g: Guide }) {
             widths={["30%", undefined, "1%"]}
             rows={[
               ...g.blockers.map((b) => [<b key="t">{b.title}</b>, <span key="f" className="t2">{b.fix}</span>, ev(b.evidence, b.source, b.quote)]),
-              [
-                <b key="t">Not sure you need your own OAuth app</b>,
-                <span key="f" className="t2">A managed app from your agent platform can work in production. Register your own for your name on the consent screen, your own rate limits, or custom scopes.</span>,
-                ev("Sourced", MANAGED_SRC),
-              ],
+              managed
+                ? [
+                    <b key="t">Not sure you need your own OAuth app</b>,
+                    <span key="f" className="t2">
+                      Composio has a managed {g.name} app you can use now; register your own when you want your name on the consent
+                      screen or your own rate limits (<a href={OWN_APP_SRC} target="_blank" rel="noopener noreferrer">why<span className="sr"> (opens in a new tab)</span></a>).
+                    </span>,
+                    ev("Sourced", MANAGED_SRC),
+                  ]
+                : [
+                    <b key="t">Not sure you need your own OAuth app</b>,
+                    <span key="f" className="t2">A managed app from your agent platform can work in production. Register your own for your name on the consent screen, your own rate limits, or custom scopes.</span>,
+                    ev("Uncertain"),
+                  ],
             ]}
           />
         </section>

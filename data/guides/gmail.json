@@ -99,7 +99,50 @@
       "quote": "If you store or transmit restricted scope data on servers, then you need to complete a security assessment."
     }
   ],
-  "scopes": [],
+  "scopes": [
+    {
+      "name": "https://www.googleapis.com/auth/gmail.labels",
+      "purpose": "See and edit your email labels.",
+      "sensitivity": "Non-sensitive",
+      "evidence": "Sourced",
+      "quote": "See and edit your email labels."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/gmail.send",
+      "purpose": "Send email on your behalf.",
+      "sensitivity": "Sensitive",
+      "evidence": "Sourced",
+      "quote": "Send email on your behalf."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/gmail.readonly",
+      "purpose": "View your email messages and settings.",
+      "sensitivity": "Restricted",
+      "evidence": "Sourced",
+      "quote": "View your email messages and settings."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/gmail.compose",
+      "purpose": "Manage drafts and send emails.",
+      "sensitivity": "Restricted",
+      "evidence": "Sourced",
+      "quote": "Manage drafts and send emails."
+    },
+    {
+      "name": "https://www.googleapis.com/auth/gmail.modify",
+      "purpose": "Read, compose, and send emails from your Gmail account (no permanent deletion).",
+      "sensitivity": "Restricted",
+      "evidence": "Sourced",
+      "quote": "Read, compose, and send emails from your Gmail account."
+    },
+    {
+      "name": "https://mail.google.com/",
+      "purpose": "Read, compose, send, and permanently delete all your email from Gmail.",
+      "sensitivity": "Restricted",
+      "evidence": "Sourced",
+      "quote": "Read, compose, send, and permanently delete all your email from Gmail."
+    }
+  ],
   "blockers": [
     {
       "title": "Review wait isn't published",
@@ -129,6 +172,14 @@
     {
       "title": "Restricted scope verification  |  App verification to use Google Authorization APIs  |  Google for Developers",
       "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"
+    },
+    {
+      "title": "Using OAuth 2.0 for Web Server Applications",
+      "url": "https://developers.google.com/identity/protocols/oauth2/web-server"
+    },
+    {
+      "title": "Choose Gmail API scopes",
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes"
     }
   ],
   "uncertain": [
@@ -190,5 +241,45 @@
     "at": "Dec 7, 2026",
     "verdict": "partly",
     "note": "Hard matches when your agent reads or sends mail: those Gmail scopes are restricted, so Google requires app verification plus a yearly third-party security assessment before public launch. The guide does not name the scopes (for example gmail.readonly or gmail.send). Step 5 is yours, not the agent’s: test users are added in the Google Cloud console. Compare the hand-checked Google Drive guide."
-  }
+  },
+  "console": {
+    "label": "Google Cloud console → Credentials",
+    "url": "https://console.cloud.google.com/apis/credentials",
+    "source": "https://developers.google.com/identity/protocols/oauth2/web-server",
+    "quote": "To get these credentials for your application, visit"
+  },
+  "scopesSource": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+  "scopesNote": "Sensitivity is Google’s own classification. Restricted scopes need restricted-scope verification, and a security assessment if you store or transmit the data on your servers.",
+  "scopeUseCases": [
+    {
+      "need": "Send email for the user",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.send"
+      ]
+    },
+    {
+      "need": "Organise with labels",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.labels"
+      ]
+    },
+    {
+      "need": "Read the user's email",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ]
+    },
+    {
+      "need": "Draft replies",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.compose"
+      ]
+    },
+    {
+      "need": "Read, label and archive email",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.modify"
+      ]
+    }
+  ]
 }

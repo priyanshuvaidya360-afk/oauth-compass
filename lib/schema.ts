@@ -151,6 +151,21 @@ export const Guide = z.object({
   /** A ready-to-send email asking the provider's support the open questions. */
   handoffEmail: text(1200).optional(),
 
+  /** Where to create the app, e.g. label "Slack → App Management". Shown as the main button only when a cited page gives this link. */
+  console: z.object({ label: text(120), url: HttpsUrl, source: HttpsUrl, quote: text(400).optional() }).optional(),
+  /** A choice to make before registering (e.g. GitHub's OAuth app vs GitHub App). Replaces "Start here". */
+  decision: z
+    .object({
+      title: text(120),
+      options: z.array(z.object({ name: text(60), text: text(300), source: HttpsUrl.optional(), quote: text(400).optional() })).min(2).max(4),
+      note: text(300).optional(),
+    })
+    .optional(),
+  /** "What does your agent need to do?": each need maps to scope names in `scopes`. */
+  scopeUseCases: z.array(z.object({ need: text(120), scopes: z.array(text(160)).min(1).max(4) })).max(6).default([]),
+  /** What the developer has once the steps are done. */
+  outcome: text(300).optional(),
+
   /** Earlier claims found wrong and fixed, shown on "How guides are checked". */
   corrections: z
     .array(z.object({ was: text(300), now: text(300), at: text(40), source: HttpsUrl }))

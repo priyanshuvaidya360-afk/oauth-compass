@@ -173,5 +173,37 @@
     "Marketplace review duration (not published)",
     "Whether channels:history alone would fail Marketplace review",
     "PKCE support for the v2 install flow (not checked)"
+  ],
+  "console": {
+    "label": "Slack → App Management",
+    "url": "https://api.slack.com/apps",
+    "source": "https://docs.slack.dev/authentication/installing-with-oauth",
+    "quote": "Include both your app's client ID, which is found in the App Management page, and a comma-separated list of scopes"
+  },
+  "scopeUseCases": [
+    {
+      "need": "Post messages",
+      "scopes": [
+        "chat:write"
+      ]
+    },
+    {
+      "need": "List public channels",
+      "scopes": [
+        "channels:read"
+      ]
+    },
+    {
+      "need": "Reply when someone @mentions your agent",
+      "scopes": [
+        "app_mentions:read"
+      ]
+    },
+    {
+      "need": "Read messages in public channels",
+      "scopes": [
+        "channels:history"
+      ]
+    }
   ]
 }

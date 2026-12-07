@@ -453,3 +453,19 @@ details.disclose > .body { padding: 0 16px 16px; }
   animation: up .18s ease;
 }
 @keyframes up { from { opacity: 0; transform: translate(-50%, 6px); } }
+
+/* guide tools: copy-ready form values, scope advisor, primary action, decision helper */
+.formvals { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--hover); display: grid; gap: 6px; max-width: 560px; }
+.fv-head { gap: 8px; }
+.fv-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.fv-row code { overflow-wrap: anywhere; font-size: 12.5px; }
+.advisor { margin-bottom: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+.adv-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 16px; }
+.dtable tr.hl td { background: color-mix(in srgb, var(--acc) 10%, transparent); }
+.dtable tr.dim td { opacity: .55; }
+.primary-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.primary-act .src-note { font-size: 12px; color: var(--text-3, var(--text-2)); }
+.decide { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.decide > div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); display: grid; gap: 6px; align-content: start; }
+.outcome { margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--grn); background: var(--grn-bg); border-radius: 0 8px 8px 0; }
+@media (max-width: 520px) { .fv-row { grid-template-columns: 1fr auto; } .fv-row > span:first-child { grid-column: 1 / -1; } }
