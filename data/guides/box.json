@@ -1,0 +1,145 @@
+{
+  "id": "box",
+  "name": "Box",
+  "website": "box.com",
+  "category": "Files & storage",
+  "icon": "box",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Easy",
+  "difficultyNote": "Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch. Also: each customer's admin may need to…",
+  "summary": "Box is easy: you can create the app yourself and test it right away using a free developer account. Most of the timeline depends on whether your enterprise admin needs to enable the unpublished application.",
+  "testing": {
+    "effort": "Under 1 hour",
+    "note": "Free developer accounts allow you to start making API calls and test rate limits immediately."
+  },
+  "live": {
+    "effort": "Under 1 hour",
+    "wait": "Not published",
+    "note": "Free developer accounts let you start making API calls immediately.",
+    "evidence": "Sourced",
+    "source": "https://developer.box.com/guides/authorization/platform-app-approval",
+    "quote": "Free developer accounts: Your app is automatically authorized when you create it."
+  },
+  "startHere": "Create a free Box developer account to access the Developer Console.",
+  "startToday": [],
+  "flow": "Authorization code",
+  "pkce": "Not confirmed",
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Create (register) the app in the provider's developer console",
+      "detail": "Sign up for a free developer account or use your Box enterprise account to access the Developer Console and create an application.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developer.box.com/guides/authentication/oauth2/oauth2-setup",
+      "quote": "To set up a Platform App using OAuth 2.0 authentication, you will need to ensure you have access to the Developer Console from your Box enterprise account. Alternatively, you may sign up for a developer account."
+    },
+    {
+      "phase": "build",
+      "title": "Add your redirect URL to the app's settings",
+      "detail": "Add your redirect URIs in the configuration tab, ensuring exact matches and valid HTTPS URIs (or HTTP for localhost).",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://developer.box.com/guides/authentication/oauth2/oauth2-setup",
+      "quote": "Prior to redirecting the user, Box verifies that the redirect_uri parameter passed into the authorization URL matches one of the redirect URIs configured for the application. This will be an exact match check, meaning the URIs must be exactly the same."
+    },
+    {
+      "phase": "build",
+      "title": "Copy the client ID and client secret into environment variables",
+      "detail": "Copy the client ID and client secret from the developer console into your environment variables.",
+      "who": "you",
+      "evidence": "Uncertain"
+    },
+    {
+      "phase": "build",
+      "title": "Write the OAuth code",
+      "detail": "Write the OAuth code: send users to Box, exchange the authorization code from https://api.box.com/oauth2/token for an access token, and handle the 60-day single-use refresh tokens.",
+      "who": "agent",
+      "evidence": "Sourced",
+      "source": "https://developer.box.com/guides/authentication",
+      "quote": "Box follows the same flow: your app sends the user to Box, the user logs in and approves the request, and Box returns an authorization code that your app exchanges for an access token."
+    }
+  ],
+  "approval": [
+    {
+      "name": "Box Admin or Co-Admin enablement",
+      "status": "May be required",
+      "detail": "Unpublished applications using OAuth 2.0 authentication may require enablement by a Box Admin or Co-Admin if they are inactive by default.",
+      "evidence": "Sourced",
+      "source": "https://developer.box.com/guides/authorization/platform-app-approval",
+      "quote": "Unpublished applications using OAuth 2.0 authentication may require enablement by a Box Admin or Co-Admin if they are inactive by default."
+    }
+  ],
+  "scopes": [],
+  "blockers": [],
+  "tested": [
+    {
+      "what": "Looked for an OpenID discovery document on box.com",
+      "result": "None found. The provider doesn’t publish one there, so endpoints come from its docs.",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Setup with OAuth 2.0 - Box Dev Docs",
+      "url": "https://developer.box.com/guides/authentication/oauth2/oauth2-setup"
+    },
+    {
+      "title": "Authentication - Box Dev Docs",
+      "url": "https://developer.box.com/guides/authentication"
+    },
+    {
+      "title": "Platform app approval - Box Dev Docs",
+      "url": "https://developer.box.com/guides/authorization/platform-app-approval"
+    }
+  ],
+  "uncertain": [
+    "What is the exact review wait time if an app requires approval?",
+    "Are security assessments required for publishing?",
+    "Do sensitive scopes require separate approval?"
+  ],
+  "agentDrafts": [],
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer gemini-3.5-flash-lite · Verifier nvidia/nemotron-3-ultra-550b-a55b:free",
+    "aiCalls": 7,
+    "pagesRead": [
+      {
+        "title": "Setup with OAuth 2.0 - Box Dev Docs",
+        "url": "https://developer.box.com/guides/authentication/oauth2/oauth2-setup"
+      },
+      {
+        "title": "Platform app approval - Box Dev Docs",
+        "url": "https://developer.box.com/guides/authorization/platform-app-approval"
+      },
+      {
+        "title": "Box API scopes - Box Dev Docs",
+        "url": "https://developer.box.com/guides/api-calls/permissions-and-errors/scopes"
+      },
+      {
+        "title": "Box API rate limits - Box Dev Docs",
+        "url": "https://developer.box.com/guides/api-calls/permissions-and-errors/rate-limits"
+      },
+      {
+        "title": "Authentication - Box Dev Docs",
+        "url": "https://developer.box.com/guides/authentication"
+      }
+    ],
+    "claimsTotal": 6,
+    "claimsSourced": 5,
+    "log": [
+      "Searched the web and mapped developer.box.com and box.com: 40 candidate pages about OAuth.",
+      "Identified Box (box.com). Picked 5 official pages to read.",
+      "Read 5 official pages.",
+      "Answered 8 of 12 checklist questions with 18 quoted facts.",
+      "Difficulty by the fixed rules: Easy. Self-serve registration, and no required approval was found before users can connect. Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch. Also: each customer's admin may need to approve the app.",
+      "Wrote the guide: 4 steps, 1 approvals, 0 scopes.",
+      "Tested: Looked for an OpenID discovery document on box.com — None found.",
+      "Verifier: every quoted claim is supported by its quote.",
+      "Fact-check: 5 of 6 claims backed by a quote from an official page; 1 marked Unverified.",
+      "Used 7 AI calls for this guide."
+    ]
+  }
+}

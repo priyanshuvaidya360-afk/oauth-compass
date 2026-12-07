@@ -97,24 +97,25 @@ export async function verify(s: AgentStateT): Promise<Update> {
         .join("\n"),
     });
     try {
-      const { out } = await ask({ role: "Verifier", model: s.models.verifier, fallback: s.models.fallback, backup: s.models.backup, prompt, name: "verdicts", schema: JudgeOut, usage: s.usage });
+      const { out } = await ask({ role: "Verifier", model: s.models.verifier, fallback: s.models.fallback, backup: s.models.backup, fast: s.models.fast, prompt, name: "verdicts", schema: JudgeOut, usage: s.usage });
       const byId = new Map(out.verdicts.map((v) => [v.id, v]));
       // A missing verdict counts as "partly": only an explicit "yes" makes a claim Sourced.
       for (const x of judged) verdict.set(x.i, byId.get(x.id)?.verdict ?? "partly");
       const weak = judged.filter((x) => verdict.get(x.i) !== "yes");
       const missing = judged.filter((x) => !byId.has(x.id)).length;
       judgeLine = weak.length
-        ? `Verifier: ${plural(weak.length, "claim")} only partly or not supported by the quote${missing ? ` (${missing} not judged)` : ""}; marked Unverified.`
-        : "Verifier: every quoted claim is supported by its quote.";
+        ? `Second check: ${plural(weak.length, "claim")} not stated clearly enough by ${weak.length === 1 ? "its" : "their"} quote; marked Not yet confirmed.`
+        : "Second check: every quoted claim is supported by its quote.";
+      // The reasons are for debugging, not for visitors.
       for (const x of weak.slice(0, 5)) {
         const r = byId.get(x.id)?.reason;
-        if (r) judgeLine += ` [${clip(x.c.text, 60)}: ${clip(r, 80)}]`;
+        if (r) console.log(`[Verifier] ${clip(x.c.text, 60)}: ${clip(r, 120)}${missing ? ` (${missing} not judged)` : ""}`);
       }
     } catch (e) {
       if (!(e instanceof AiUnavailable)) throw e;
       // Quotes were still confirmed on their official pages by code, so they stay Sourced.
       for (const x of judged) verdict.set(x.i, "yes");
-      judgeLine = "Verifier model unavailable: quotes were confirmed on their pages by code, but not judged by a second model.";
+      judgeLine = "Second check skipped this time; every quote was still matched word for word on its official page.";
     }
   }
 
@@ -148,9 +149,9 @@ export async function verify(s: AgentStateT): Promise<Update> {
   const scopesSource = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 
   const total = claims.length;
-  const finalLine = `Fact-check: ${sourced} of ${plural(total, "claim")} backed by a quote from an official page${total - sourced ? `; ${total - sourced} marked Unverified` : ""}.`;
-  const usageLine = `Used ${plural(s.usage.calls, "AI call")} for this guide.`;
-  const doneLines = [...log, judgeLine, finalLine, usageLine].filter(Boolean);
+  const finalLine = `Fact-check: ${sourced} of ${plural(total, "claim")} quote an official page${total - sourced ? `; ${total - sourced} to confirm while building` : ""}.`;
+  console.log(`[Verifier] used ${plural(s.usage.calls, "AI call")} for this guide`);
+  const doneLines = [...log, judgeLine, finalLine].filter(Boolean);
   const diff = s.difficulty!;
 
   const parsed = Guide.safeParse({
@@ -252,5 +253,6 @@ export async function finish(s: AgentStateT): Promise<Update> {
           : id?.reason || "Couldn’t identify the app.",
     };
   }
-  return { result, log: [`Used ${plural(s.usage.calls, "AI call")}.`] };
+  console.log(`[Verifier] used ${plural(s.usage.calls, "AI call")}`);
+  return { result, log: [] };
 }

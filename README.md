@@ -10,14 +10,14 @@ emailing the provider.
 
 OAuth Compass lets a developer **look up any app and get a guide they can use and share**. The
 guide says how hard setup is, how long it takes, where to start, what to do next, and what to do
-when blocked. An agent researches apps outside the library live, in under two minutes.
+when blocked. An agent researches apps outside the library live, in a few minutes.
 
 ---
 
 ## Try it in two minutes
 
-1. **Open the [Library](https://oauth-compass-khaki.vercel.app).** 25 guides across Easy, Moderate
-   and Hard apps, plus a counter showing coverage of the 100 target apps.
+1. **Open the [Library](https://oauth-compass-khaki.vercel.app).** 10 guides, hand-checked and
+   AI-researched, across Easy, Moderate and Hard apps.
 2. **Open a hard one: [Google Drive](https://oauth-compass-khaki.vercel.app/guide/google-drive)**
    (hand-checked). It shows the verdict, your effort versus the provider's wait, what to start on
    day one, and the restricted-scope security assessment that can take months.
@@ -45,7 +45,7 @@ when blocked. An agent researches apps outside the library live, in under two mi
 | How to proceed when blocked | Each pitfall has a fix; open questions are listed; a ready-to-send email to the provider's developer support asks them | *Pitfalls*, *Sources & research* |
 | What an agent can do vs the developer | Every step is marked **Agent can do** or **You take over**, with a ready-made prompt for a coding agent | Step labels, *Copy prompt for coding agent* |
 | Agent investigates and attempts setup | Three agents read the official docs; code runs safe live tests against the provider (see below) | *Research agent* page |
-| Library goal of 100 apps | A list of 100 target apps, a coverage counter, and a batch tool that fills the library from it | Library counter, `npm run batch` |
+| Library goal of 100 apps | The Library shows 10 varied guides; a list of 100 target apps and a batch tool fill the library from it, and every guide anyone researches is saved and shareable by link | `data/apps.json`, `npm run batch` |
 | Apps outside the library, in real time | Type any name or website; ambiguous names get a "which one did you mean?" picker; apps without OAuth are told so | *Research agent* page |
 
 ---
@@ -78,7 +78,7 @@ and writes. A run takes 30–100 seconds.
 | Quote check | code | Throws away any fact whose quote isn't really on the cited page. If nothing survives, the agent says so instead of writing a guide. |
 | Difficulty | code | Fixed rules over 10 yes/no/unknown signals (for example "needs a security assessment", "user cap before approval"). Not the AI's opinion, so the same facts always give the same level. |
 | **Writer** | AI | Turns the checked facts into the guide. It cites fact IDs and cannot add facts of its own. |
-| **Verifier** | code + AI | Checks every cited fact exists on an official page, runs the live tests below, then asks a separate AI call whether each quote really supports its claim. "Partly" or "no" downgrades the claim to Unverified. |
+| **Verifier** | code + AI | Checks every cited fact exists on an official page, runs the live tests below, then asks a separate AI call whether each quote really supports its claim. "Partly" or "no" downgrades the claim to Not yet confirmed. |
 
 **"Attempting setup."** Registering an OAuth app needs the developer's own account, so the agent
 goes as far as it safely can without one. It fetches the provider's OpenID discovery document,
@@ -98,11 +98,11 @@ from the official page.
 |---|---|
 | **Tested** | We ran it against the provider (discovery document, authorize endpoint) |
 | **From official docs** | The quote is on the official page (checked by code) and supports the claim (checked by a second AI call) |
-| **Unverified** | A lead, not a fact: no quote, or the quote didn't fully support it |
+| **Not yet confirmed** | A lead, not a fact: no quote, or the quote didn't fully support it. Listed under *To confirm* |
 | **Estimate** | Effort estimates, always labelled as such |
 
-Agent-written guides carry a banner saying no person has reviewed them, unless someone has
-spot-checked them.
+Agent-written guides are labelled **AI-researched** and carry a note saying how many claims quote
+the docs and what is left to confirm.
 
 ---
 
@@ -126,9 +126,9 @@ spot-checked them.
   runs on the same app can pick different facts. Every claim shows its quote, so a reader can check.
 - **Hand-checked guides are the most reliable.** Agent guides that no person has spot-checked
   may still contain mistakes.
-- **Only one AI model family on the live site.** It runs on free tiers: Google Gemini Flash-Lite
-  first, then OpenRouter's free models when Gemini is busy. So the Verifier is a separate call,
-  but usually not a different model family.
+- **Free AI models only.** Each call tries two Google Gemini Flash-Lite models and Groq first, then
+  OpenRouter's free models as a last resort. So the Verifier is a separate call, but often not a
+  different model family. A busy free model can make a run take a few minutes.
 - **Some sites can't be read.** Some docs sites block the free search service (X/Twitter, for
   example); the agent then says it couldn't read the official docs rather than guessing.
 - **Approval waits are rarely published.** When they aren't, the guide says so.

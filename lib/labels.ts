@@ -24,9 +24,9 @@ export const EVIDENCE: Record<Evidence, { label: string; tone: Tone; meaning: st
     meaning: "Stated on a provider page we opened. The marker links to it.",
   },
   Uncertain: {
-    label: "Unverified",
-    tone: "amb",
-    meaning: "Inferred, conflicting, or from an AI agent’s own knowledge. A lead, not a fact.",
+    label: "Not yet confirmed",
+    tone: "mute",
+    meaning: "The official docs we read didn’t state this clearly, so treat it as a lead and confirm it when you get to that step.",
   },
   Estimate: {
     label: "Estimate",

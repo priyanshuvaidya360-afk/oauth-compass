@@ -1,7 +1,7 @@
 "use client";
 // App frame: sidebar, top bar with breadcrumbs, ⌘K command palette, theme toggle, mobile menu.
 import {
-  ArrowRight, BookOpen, ChevronRight, Compass, CornerDownLeft, History, LibraryBig, Menu, Moon,
+  ArrowRight, ChevronRight, Compass, CornerDownLeft, History, LibraryBig, Menu, Moon,
   Plus, Search, ShieldCheck, Sparkles, Sun, X,
 } from "lucide-react";
 import Link from "next/link";
@@ -23,7 +23,7 @@ export function rememberRun(r: Recent) {
   } catch {}
 }
 
-export function AppShell({ guides, ai, children }: { guides: GuideIndex[]; ai: string; children: ReactNode }) {
+export function AppShell({ guides, names, children }: { guides: GuideIndex[]; names: Record<string, string>; children: ReactNode }) {
   const path = usePathname();
   // The mobile menu closes itself on navigation: it is open only on the page where it was opened.
   const [menuAt, setMenuAt] = useState<string | null>(null);
@@ -44,14 +44,14 @@ export function AppShell({ guides, ai, children }: { guides: GuideIndex[]; ai: s
 
   return (
     <div className="shell">
-      <Sidebar guides={guides} ai={ai} open={menu} />
+      <Sidebar guides={guides} open={menu} />
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       <div className="main">
         <header className="top">
           <button className="icon-btn menu-btn" aria-label="Open menu" onClick={() => setMenu(true)}>
             <Menu size={18} />
           </button>
-          <Crumbs path={path} guides={guides} />
+          <Crumbs path={path} names={names} />
           <span className="grow" />
           <button className="search-btn" onClick={() => setPal(true)} aria-label="Search guides and commands">
             <Search size={14} />
@@ -67,7 +67,7 @@ export function AppShell({ guides, ai, children }: { guides: GuideIndex[]; ai: s
   );
 }
 
-function Sidebar({ guides, ai, open }: { guides: GuideIndex[]; ai: string; open: boolean }) {
+function Sidebar({ guides, open }: { guides: GuideIndex[]; open: boolean }) {
   const path = usePathname();
   const [recent, setRecent] = useState<Recent[]>([]);
   useEffect(() => {
@@ -113,23 +113,20 @@ function Sidebar({ guides, ai, open }: { guides: GuideIndex[]; ai: string; open:
         )}
       </nav>
       <div className="side-foot">
-        <span className="status" title="The AI provider the research agent is using">
-          <span className="dot live" /> Agent online · {ai}
-        </span>
         <span className="status">
-          <BookOpen size={12} /> Free tiers only · v0.4
+          <span className="dot live" /> Research agent online
         </span>
       </div>
     </aside>
   );
 }
 
-function Crumbs({ path, guides }: { path: string; guides: GuideIndex[] }) {
+function Crumbs({ path, names }: { path: string; names: Record<string, string> }) {
   const parts: { label: string; href?: string }[] = [];
   if (path === "/") parts.push({ label: "Library" });
   else if (path.startsWith("/guide/")) {
     const id = decodeURIComponent(path.split("/")[2] ?? "");
-    parts.push({ label: "Library", href: "/" }, { label: guides.find((g) => g.id === id)?.name ?? id });
+    parts.push({ label: "Library", href: "/" }, { label: names[id] ?? id });
   } else if (path === "/generate") parts.push({ label: "Research agent" });
   else if (path === "/method") parts.push({ label: "How it’s checked" });
   else parts.push({ label: "Not found" });

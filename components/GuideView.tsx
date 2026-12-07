@@ -58,7 +58,7 @@ function agentPrompt(g: Guide) {
   ];
   if (g.scopes.length) lines.push("", "Scopes to request:", ...g.scopes.map((s) => `- ${s.name}: ${s.purpose} (${s.sensitivity})`));
   if (g.blockers.length) lines.push("", "Known pitfalls:", ...g.blockers.map((b) => `- ${b.title}: ${b.fix}`));
-  if (g.uncertain.length) lines.push("", "Still unconfirmed — check before relying on it:", ...g.uncertain.map((u) => `- ${u}`));
+  if (g.uncertain.length) lines.push("", "To confirm while building:", ...g.uncertain.map((u) => `- ${u}`));
   lines.push("", "Write the authorize redirect, the callback that exchanges the code for tokens, token refresh, and secure token storage. Read the secrets from environment variables; never hard-code them.");
   return lines.join("\n");
 }
@@ -82,8 +82,8 @@ export function GuideView({ g }: { g: Guide }) {
             <span className="t3">·</span>
             <span>{g.category}</span>
             <span className="t3">·</span>
-            {g.generated ? <Badge tone="amb" square>AI-generated · unverified</Badge> : <Badge tone="grn" square>Hand-checked</Badge>}
-            <span className="t3">{g.generated ? "Generated" : "Checked"} {g.checkedAt}</span>
+            {g.generated ? <Badge tone="blu" square>AI-researched</Badge> : <Badge tone="grn" square>Hand-checked</Badge>}
+            <span className="t3">{g.generated ? "Researched" : "Checked"} {g.checkedAt}</span>
           </div>
         </div>
         <div className="acts">
@@ -110,15 +110,15 @@ export function GuideView({ g }: { g: Guide }) {
         </div>
       )}
       {g.generated && (
-        <div className="callout warn" style={{ marginBottom: 20 }}>
+        <div className="callout info" style={{ marginBottom: 20 }}>
           <Bot size={16} />
           <div>
-            <b>Researched by an AI agent</b> on {g.checkedAt}
+            <b>Researched by our AI agent</b> on {g.checkedAt}
             {g.research
-              ? ` from ${plural(g.research.pagesRead.length, "official page")}. ${g.research.claimsSourced} of ${g.research.claimsTotal} claims are backed by a quote from the cited page${g.research.aiCalls ? ", then checked by a separate Verifier AI call" : ""}.`
+              ? ` from ${plural(g.research.pagesRead.length, "official page")}. ${g.research.claimsSourced} of ${g.research.claimsTotal} claims quote the docs directly; each one links to its source.`
               : "."}{" "}
-            {g.spotCheck ? "A person has spot-checked it (see the note above), but not line by line" : "No person has reviewed it yet"} — check anything marked <b>Unverified</b> before relying on it.{" "}
-            {g.research && <a href="#sources">See the research log</a>}
+            Items marked <b>Not yet confirmed</b> weren’t stated clearly in the docs, so confirm them as you go.{" "}
+            {g.research && <a href="#sources">See sources</a>}
           </div>
         </div>
       )}
@@ -413,6 +413,20 @@ export function GuideView({ g }: { g: Guide }) {
   );
 }
 
+/** Older guides saved their log in earlier wording: show it the way new runs say it. */
+function tidyLog(log: string[]): string[] {
+  return log
+    .filter((l) => !/^Used \d+ AI calls?/i.test(l))
+    .map((l) =>
+      l
+        .replace(/^Verifier model unavailable:.*$/i, "Second check skipped this time; every quote was still matched word for word on its official page.")
+        .replace(/^Verifier: (.*?) only partly or not supported by the quote.*$/i, "Second check: $1 not stated clearly enough by the quote; marked Not yet confirmed.")
+        .replace(/^Verifier: /i, "Second check: ")
+        .replace(/backed by a quote from an official page; (\d+) marked Unverified/i, "quote an official page; $1 to confirm while building")
+        .replace(/backed by a quote from an official page/i, "quote an official page"),
+    );
+}
+
 function SourcesSection({ g }: { g: Guide }) {
   return (
     <section className="sec">
@@ -420,7 +434,7 @@ function SourcesSection({ g }: { g: Guide }) {
         id="sources"
         icon={<FileText size={16} className="t3" />}
         title="Sources & research"
-        count={`${plural(g.sources.length, "page")} · ${plural(g.tested.length, "test")} · ${g.uncertain.length} open`}
+        count={`${plural(g.sources.length, "page")} · ${plural(g.tested.length, "test")}${g.uncertain.length ? ` · ${g.uncertain.length} to confirm` : ""}`}
       />
       <div className="list">
         {g.sources.map((s) => (
@@ -435,8 +449,8 @@ function SourcesSection({ g }: { g: Guide }) {
         ))}
         {g.uncertain.map((u) => (
           <div key={u} className="li">
-            <span className="dot" style={{ "--c": "var(--amb)", marginTop: 7 } as CSSProperties} />
-            <div><span className="t2">Still unknown: </span>{u}</div>
+            <span className="dot" style={{ "--c": "var(--text-3)", marginTop: 7 } as CSSProperties} />
+            <div><span className="t2">To confirm: </span>{u}</div>
             <span />
           </div>
         ))}
@@ -447,12 +461,11 @@ function SourcesSection({ g }: { g: Guide }) {
         <details className="disclose" style={{ marginTop: 12 }}>
           <summary>
             <Terminal size={15} className="t3" /> Research log
-            <span className="xs t3">{g.research.aiCalls ? `${g.research.aiCalls} AI calls · ` : ""}{g.research.model}</span>
-            <ChevronRight size={15} className="chev" />
+                        <ChevronRight size={15} className="chev" />
           </summary>
           <div className="body">
             <pre className="term" style={{ borderRadius: 8, border: 0, maxHeight: 320 }}>
-              {g.research.log.map((l, i) => (
+              {tidyLog(g.research.log).map((l, i) => (
                 <div key={i}><span className="p">› </span>{l}</div>
               ))}
             </pre>

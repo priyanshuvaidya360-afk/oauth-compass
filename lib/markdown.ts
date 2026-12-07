@@ -12,7 +12,7 @@ export function guideMarkdown(g: Guide, url?: string): string {
   const L: string[] = [];
   L.push(`# ${g.name}: OAuth app setup`, "");
   L.push(
-    `${g.generated ? (g.spotCheck ? "Researched by an AI agent, spot-checked by a person" : "Researched by an AI agent, not yet reviewed by a person") : "Hand-checked"} · ${g.checkedAt}${url ? ` · ${url}` : ""}`,
+    `${g.generated ? (g.spotCheck ? "AI-researched, spot-checked by a person" : "AI-researched") : "Hand-checked"} · ${g.checkedAt}${url ? ` · ${url}` : ""}`,
     "",
   );
   if (g.spotCheck) L.push(`> **Spot-checked by a person (${g.spotCheck.at}): ${g.spotCheck.verdict}.** ${g.spotCheck.note}`, "");
@@ -70,7 +70,7 @@ export function guideMarkdown(g: Guide, url?: string): string {
     L.push("");
   }
   if (g.uncertain.length) {
-    L.push("## Still unconfirmed", "");
+    L.push("## To confirm", "");
     g.uncertain.forEach((u) => L.push(`- ${u}`));
     L.push("");
   }

@@ -2,8 +2,8 @@
 // Research agent page: the form, the agent shown as a live pipeline with timings and a terminal
 // log, then a result card (or app candidates to pick from, or an error with what to do).
 import {
-  AlertTriangle, ArrowRight, Check, CircleSlash, Clock3, Cpu, FileSearch, Globe, Loader2,
-  PenLine, Play, ScanSearch, ShieldCheck, Sparkles, Square, Target,
+  AlertTriangle, ArrowRight, Check, ChevronRight, CircleSlash, Clock3, FileSearch, Globe, Loader2,
+  PenLine, Play, ScanSearch, ShieldCheck, Sparkles, Square, Target, Terminal,
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -36,7 +36,7 @@ const STAGES = [
   { key: "read", name: "Read", hint: "Read the chosen pages in full", icon: FileSearch, re: /^Read \d/i },
   { key: "research", name: "Research", hint: "12-question checklist; every fact needs an exact quote", icon: ScanSearch, re: /checklist|Difficulty by|Researcher's AI/i },
   { key: "write", name: "Write", hint: "Turn verified facts into the guide", icon: PenLine, re: /Wrote the guide|Writer's AI/i },
-  { key: "verify", name: "Verify", hint: "Second model checks each quote; safe endpoint tests", icon: ShieldCheck, re: /^Tested|Verifier|Fact-check|Used \d+ AI call/i },
+  { key: "verify", name: "Verify", hint: "A second check of each quote, plus safe live tests", icon: ShieldCheck, re: /^Tested|Verifier|Second check|Fact-check|Used \d+ AI call/i },
 ] as const;
 
 const EXAMPLES = ["Linear", "Zoom", "HubSpot", "Dropbox", "Asana", "Salesforce"];
@@ -82,7 +82,7 @@ export function GenerateForm() {
     setLines([]);
     setPhase({ kind: "running" });
 
-    let final: Phase = { kind: "failed", message: "The agent stopped without an answer. Try again." };
+    let final: Phase = { kind: "failed", message: "The run was cut off before it finished, usually because the free AI models were slow. Nothing was saved; please try again in a few minutes." };
     let last = -1;
     try {
       const res = await fetch("/api/generate", {
@@ -161,13 +161,14 @@ export function GenerateForm() {
           )}
         </div>
         <div className="xs t3 row wrap" style={{ gap: 12 }}>
-          <span className="row" style={{ gap: 4 }}><Clock3 size={12} /> 1–3 min</span>
-          <span className="row" style={{ gap: 4 }}><Cpu size={12} /> up to 4 AI calls</span>
+          <span className="row" style={{ gap: 4 }}><Clock3 size={12} /> about 2–4 min</span>
           <span className="row" style={{ gap: 4 }}><ShieldCheck size={12} /> official docs only</span>
         </div>
       </form>
 
       <div style={{ display: "grid", gap: 16 }}>
+        {phase.kind === "done" && <ResultCard phase={phase} />}
+
         {!started ? (
           <div className="card idle">
             <div className="row"><Sparkles size={16} style={{ color: "var(--acc)" }} /><h2>What the agent does</h2></div>
@@ -201,7 +202,8 @@ export function GenerateForm() {
             <div className="pipe">
               {STAGES.map((s, i) => {
                 const mine = lines.filter((l) => l.stage === i);
-                const warn = mine.some((l) => /unavailable|partial|couldn.t/i.test(l.text));
+                // Yellow only when something actually went wrong, not when the agent lists what it couldn't confirm.
+                const warn = mine.some((l) => /unavailable|partial|busy|failed|stopping/i.test(l.text));
                 const state = mine.length
                   ? warn ? "warn" : i < reached || finished ? "done" : running ? "active" : "done"
                   : running && i === reached + 1 ? "active" : "pending";
@@ -221,6 +223,11 @@ export function GenerateForm() {
                 );
               })}
             </div>
+            <details className="disclose" style={{ margin: 12 }}>
+              <summary>
+                <Terminal size={15} className="t3" /> Show agent log
+                <ChevronRight size={15} className="chev" />
+              </summary>
             <pre className="term" ref={term} aria-label="Agent log">
               <div><span className="p">$ </span>agent research &quot;{target}&quot;{recheck ? " --fresh" : ""}</div>
               {lines.map((l, i) => (
@@ -231,10 +238,9 @@ export function GenerateForm() {
               {running && <div><span className="cursor" /></div>}
               {finished && <div className="ok">✓ guide saved</div>}
             </pre>
+            </details>
           </div>
         )}
-
-        {phase.kind === "done" && <ResultCard phase={phase} />}
 
         {phase.kind === "pick" && (
           <div className="card card-b" style={{ display: "grid", gap: 12 }}>
@@ -293,9 +299,8 @@ function ResultCard({ phase }: { phase: Extract<Phase, { kind: "done" }> }) {
           <span className="row wrap sm t2" style={{ gap: 10 }}>
             {g && g.status === "ok" && <DifficultyBadge difficulty={g.difficulty} meter />}
             {g?.status === "no_oauth" && <Badge tone="mute" square>No OAuth</Badge>}
-            {r && <span>{r.claimsSourced} of {r.claimsTotal} claims quoted</span>}
-            {r?.aiCalls ? <span>{r.aiCalls} AI calls</span> : null}
-            {g && <span>wait: {g.live.wait}</span>}
+            {r && <span>{r.claimsSourced} of {r.claimsTotal} claims quote the official docs</span>}
+            {g?.status === "ok" && g.live.wait && !/^not (published|stated|found)/i.test(g.live.wait) && <span>Provider wait: {g.live.wait}</span>}
           </span>
         </div>
         <Link className="btn pri big" href={`/guide/${phase.id}`}>Open guide <ArrowRight size={15} /></Link>

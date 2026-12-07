@@ -10,7 +10,10 @@ export const AGENT_MODELS = {
   VERIFIER_MODEL: "particle-ai/particle-1:free",
   FALLBACK_MODEL: "openrouter/free",
   // Google Gemini's own free tier, used when OpenRouter fails. Needs GOOGLE_API_KEY.
-  BACKUP_MODEL: "gemini/gemini-3.5-flash-lite",
+  // Several, comma-separated, each with its own free limit: the second covers when the first is busy.
+  BACKUP_MODEL: "gemini/gemini-3.5-flash-lite,gemini/gemini-flash-lite-latest",
+  // Groq's free plan, tried right after Gemini because it answers in seconds. Needs GROQ_API_KEY.
+  FAST_MODEL: "groq/openai/gpt-oss-120b",
 } as const;
 
 /** The models to use, after checking the two required keys are set. */

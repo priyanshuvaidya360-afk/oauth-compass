@@ -26,9 +26,7 @@ const RANK = { Easy: 1, Moderate: 2, Hard: 3 } as const;
 const DIFFS: Guide["difficulty"][] = ["Easy", "Moderate", "Hard"];
 const TONE_VAR = { Easy: "var(--grn)", Moderate: "var(--amb)", Hard: "var(--red)" } as const;
 
-export type MissingApp = { name: string; website: string };
-
-export function LibraryView({ rows, target, missing }: { rows: LibRow[]; target: number; missing: MissingApp[] }) {
+export function LibraryView({ rows }: { rows: LibRow[] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [d, setD] = useState<Diff>("all");
@@ -108,8 +106,7 @@ export function LibraryView({ rows, target, missing }: { rows: LibRow[]; target:
         <button className="stat" aria-pressed={d === "all"} onClick={() => setD("all")}>
           <span className="label">All guides</span>
           <span className="v">{rows.length}</span>
-          <span className="xs t2">{target - missing.length} of {target} target apps covered</span>
-          <span className="prog" aria-hidden="true"><i style={{ width: `${((target - missing.length) / target) * 100}%` }} /></span>
+          <span className="xs t2">{rows.filter((r) => !r.generated).length} hand-checked · {rows.filter((r) => r.generated).length} AI-researched</span>
         </button>
         {DIFFS.map((x) => (
           <button key={x} className="stat" aria-pressed={d === x} style={vars({ "--c": TONE_VAR[x] })} onClick={() => setD(d === x ? "all" : x)}>
@@ -149,7 +146,7 @@ export function LibraryView({ rows, target, missing }: { rows: LibRow[]; target:
           <select className="select" value={src} onChange={(e) => setSrc(e.target.value as Src)}>
             <option value="all">All sources</option>
             <option value="checked">Hand-checked</option>
-            <option value="ai">AI-generated</option>
+            <option value="ai">AI-researched</option>
           </select>
         </label>
         <span className="grow" />
@@ -197,7 +194,7 @@ export function LibraryView({ rows, target, missing }: { rows: LibRow[]; target:
                     {g.maybe > 0 && <span className="t3"> · {g.maybe} may</span>}
                   </td>
                   <td data-l="Source">
-                    {g.generated ? <Badge tone="amb" square>AI · unverified</Badge> : <Badge tone="grn" square>Hand-checked</Badge>}
+                    {g.generated ? <Badge tone="blu" square>AI-researched</Badge> : <Badge tone="grn" square>Hand-checked</Badge>}
                     <span className="xs t3" style={{ display: "block", marginTop: 2 }}>
                       {g.checkedAt}
                       {g.spot && ` · spot-check: ${g.spot === "agrees" ? "agrees" : g.spot === "partly" ? "partly agrees" : "disagrees"}`}
@@ -213,7 +210,7 @@ export function LibraryView({ rows, target, missing }: { rows: LibRow[]; target:
         <div className="card empty">
           <span className="ic"><SearchX size={18} /></span>
           <h2>{q ? `No guide for “${q}” yet` : "No guides match these filters"}</h2>
-          <p className="t2 sm">The research agent can read the official docs and write one in 1–3 minutes.</p>
+          <p className="t2 sm">The research agent can read the official docs and write one in a few minutes.</p>
           <div className="row" style={{ marginTop: 8 }}>
             {q && (
               <Link className="btn acc" href={`/generate?${new URLSearchParams({ name: q.trim() })}`}>
@@ -225,21 +222,6 @@ export function LibraryView({ rows, target, missing }: { rows: LibRow[]; target:
         </div>
       )}
 
-      {missing.length > 0 && (
-        <section className="sec" aria-labelledby="todo-h">
-          <div className="sec-h">
-            <h2 id="todo-h">Not covered yet</h2>
-            <span className="sm t3">{missing.length} of the {target} target apps · click one to research it now</span>
-          </div>
-          <div className="row wrap" style={{ gap: 6 }}>
-            {missing.map((a) => (
-              <Link key={a.name} className="chip row" style={{ gap: 4 }} href={`/generate?${new URLSearchParams({ name: a.name, url: a.website })}`}>
-                <Sparkles size={11} /> {a.name}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
     </>
   );
 }

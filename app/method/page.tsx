@@ -57,7 +57,7 @@ export default async function MethodPage() {
       </section>
 
       <section className="sec">
-        <SectionHead title="Difficulty rules" count="from lib/agent/rules.ts" />
+        <SectionHead title="Difficulty rules" count="fixed rules, applied by code" />
         <DataTable
           cols={["Level", "Any one of these", "Example"]}
           widths={["14%", undefined, "22%"]}
@@ -108,11 +108,11 @@ export default async function MethodPage() {
           <p>
             Hand-checked guides were researched on Dec 6, 2026 by reading each provider’s OAuth, scope and app-review pages
             and probing their OAuth endpoints. <b>No provider accounts were used</b>, so no app was actually registered or
-            submitted, and a person hasn’t reviewed the AI-generated guides.
+            submitted, and a person hasn’t reviewed the AI-researched guides line by line.
           </p>
           <p>
-            Generated guides are always marked unverified, links are shown only if they’re https, and anything the agent
-            couldn’t confirm is listed under “Still unknown”. Everything runs on free tiers.
+            Guides written by the agent are always labelled AI-researched, links are shown only if they’re https, and
+            anything the docs didn’t state clearly is marked “Not yet confirmed” and listed under “To confirm”.
           </p>
         </div>
       </section>

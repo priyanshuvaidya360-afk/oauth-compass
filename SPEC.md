@@ -61,7 +61,7 @@ Evidence labels:
 | `VERIFIER_MODEL` | No | Verifier's model; must be a different family from the Writer. Default `particle-ai/particle-1:free`. |
 | `FALLBACK_MODEL` | No | Used once when a model fails. Default `openrouter/free` (OpenRouter picks a free model). |
 | `GOOGLE_API_KEY` | No | Google Gemini's free tier, a backup with its own daily limit, separate from OpenRouter's 50. |
-| `BACKUP_MODEL` | No | Tried last when OpenRouter fails. Default `gemini/gemini-3.5-flash-lite`. |
+| `BACKUP_MODEL` | No | Gemini models, comma-separated, tried before OpenRouter. Default `gemini/gemini-3.5-flash-lite,gemini/gemini-flash-lite-latest`. |
 | `AI_PROVIDER` | No | `gemini` tries Gemini first and falls back to OpenRouter's free models only when Gemini is busy, so OpenRouter's 50 a day last. |
 | `FIRECRAWL_API_KEY` | Yes | Search, Map and Scrape of the provider's official docs. |
 | `SUPABASE_URL` | No (yes when deployed) | Supabase project address, for storing guides online. |
@@ -152,8 +152,10 @@ Web content is always treated as data, never as instructions. Progress lines str
 caller.
 
 **Reliability rules** (the live interview demo must not fail):
-- A failed or rate-limited model call is retried once with `FALLBACK_MODEL`, then with
-  `BACKUP_MODEL` on Gemini (waiting 5 s, then 15 s, if Gemini is briefly overloaded). Once
+- Each AI call tries the reliable free providers first: Groq (`FAST_MODEL`) and each Gemini model
+  in `BACKUP_MODEL` (comma-separated, each with its own free limit), then OpenRouter's
+  `FALLBACK_MODEL` and the role's own model last. A model that says it is busy is skipped for a
+  short while. If all fail, Groq and Gemini get two more tries after 8 s and 20 s. Once
   OpenRouter reports its daily limit used up, it is skipped until the server restarts. If that fails
   too, the guide is returned partly done, the missing parts marked `uncertain`, with a
   friendly message.

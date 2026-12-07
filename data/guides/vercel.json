@@ -1,0 +1,106 @@
+{
+  "id": "vercel",
+  "name": "Vercel",
+  "website": "vercel.com",
+  "category": "Developer tools",
+  "icon": "vercel",
+  "status": "ok",
+  "generated": true,
+  "checkedAt": "Dec 7, 2026",
+  "candidates": [],
+  "difficulty": "Easy",
+  "difficultyNote": "Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch.",
+  "summary": "The writing model was busy, so this guide is partial: it lists the research facts directly. Easy. Self-serve registration, and no required approval was found before users can connect. Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch.",
+  "testing": {
+    "effort": "Not estimated",
+    "note": ""
+  },
+  "live": {
+    "effort": "Not estimated",
+    "wait": "Not published",
+    "note": "",
+    "evidence": "Uncertain"
+  },
+  "startHere": "Open the provider's developer documentation.",
+  "startToday": [],
+  "flow": "Not confirmed",
+  "pkce": "Supported (S256)",
+  "pkceEvidence": "Tested",
+  "config": [],
+  "steps": [
+    {
+      "phase": "build",
+      "title": "Flow, endpoints and tokens",
+      "detail": "Vercel shows a login screen and consent page during authorization.",
+      "who": "you",
+      "evidence": "Sourced",
+      "source": "https://vercel.com/docs/sign-in-with-vercel/authorization-server-api",
+      "quote": "If the user is not logged in, Vercel will show a login screen and then the consent page to grant or deny the requested permissions."
+    }
+  ],
+  "approval": [],
+  "scopes": [],
+  "blockers": [],
+  "tested": [
+    {
+      "what": "Fetched vercel.com/.well-known/openid-configuration",
+      "result": "Live. Authorization endpoint vercel.com/oauth/authorize, token endpoint api.vercel.com/login/oauth/token; PKCE methods: S256. (These are the OpenID Connect sign-in endpoints; an app-install flow can use different ones.)",
+      "ok": true
+    },
+    {
+      "what": "Requested vercel.com/oauth/authorize with an invalid client_id",
+      "result": "Not tested — the site’s robots.txt asks automated clients not to request this page.",
+      "ok": false
+    }
+  ],
+  "sources": [
+    {
+      "title": "Authorization Server API",
+      "url": "https://vercel.com/docs/sign-in-with-vercel/authorization-server-api"
+    }
+  ],
+  "uncertain": [
+    "Register: not answered by the pages read.",
+    "Account needed: not answered by the pages read.",
+    "Redirect URIs: not answered by the pages read.",
+    "Testing mode: not answered by the pages read.",
+    "Distribution: not answered by the pages read.",
+    "Review: not answered by the pages read.",
+    "Review requirements: not answered by the pages read.",
+    "Wait: not answered by the pages read.",
+    "Regions and instances: not answered by the pages read.",
+    "Limits and changes: not answered by the pages read."
+  ],
+  "agentDrafts": [],
+  "scopeUseCases": [],
+  "corrections": [],
+  "research": {
+    "model": "Researcher gemini-3.5-flash-lite · Writer not reached · Verifier gemini-3.5-flash-lite",
+    "aiCalls": 8,
+    "pagesRead": [
+      {
+        "title": "Authorization Server API",
+        "url": "https://vercel.com/docs/sign-in-with-vercel/authorization-server-api"
+      },
+      {
+        "title": "Install an Integration",
+        "url": "https://vercel.com/docs/integrations/install-an-integration"
+      }
+    ],
+    "claimsTotal": 2,
+    "claimsSourced": 1,
+    "log": [
+      "Searched the web and mapped vercel.com: 40 candidate pages about OAuth.",
+      "Identified Vercel (vercel.com). Picked 2 official pages to read.",
+      "Read 2 official pages.",
+      "Answered 2 of 12 checklist questions with 7 quoted facts.",
+      "Difficulty by the fixed rules: Easy. Self-serve registration, and no required approval was found before users can connect. Couldn't confirm whether it needs a provider review before other users can connect or a security assessment to launch.",
+      "The Writer's AI model was unavailable; built a partial guide straight from the research facts.",
+      "Tested: Fetched vercel.com/.well-known/openid-configuration — Live.",
+      "Tested: Requested vercel.com/oauth/authorize with an invalid client_id — Not tested — the site’s robots.txt asks automated clients not to request this page.",
+      "Verifier: every quoted claim is supported by its quote.",
+      "Fact-check: 1 of 2 claims backed by a quote from an official page; 1 marked Unverified.",
+      "Used 8 AI calls for this guide."
+    ]
+  }
+}

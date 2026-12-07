@@ -36,8 +36,9 @@ export async function runAgent(
   opts: { onLog?: (line: string) => void; signal?: AbortSignal; tags?: string[] } = {},
 ): Promise<AgentResult> {
   const m = agentModels();
-  const models = { researcher: m.RESEARCHER_MODEL, writer: m.WRITER_MODEL, verifier: m.VERIFIER_MODEL, fallback: m.FALLBACK_MODEL, backup: m.BACKUP_MODEL };
-  const usage: Usage = { calls: 0, models: [] };
+  const models = { researcher: m.RESEARCHER_MODEL, writer: m.WRITER_MODEL, verifier: m.VERIFIER_MODEL, fallback: m.FALLBACK_MODEL, backup: m.BACKUP_MODEL, fast: m.FAST_MODEL };
+  // The live site stops a request after 300 s: leave time after the last AI call for checks and saving.
+  const usage: Usage = { calls: 0, models: [], deadline: Date.now() + 270_000 };
   let result: AgentResult | null = null;
   const stream = await graph.stream(
     { input: { name: input.name.trim(), url: input.url?.trim() ?? "" }, models, usage },

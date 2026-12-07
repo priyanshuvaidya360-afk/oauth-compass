@@ -44,8 +44,11 @@ function openRouterWhy(status: number, message: string): string {
   return `Error ${status}: ${message || "no details"}`;
 }
 
+/** Set when Groq or Gemini answers: then OpenRouter's shared free models are only a last resort. */
+let reliableAi = false;
+
 async function checkOpenRouter() {
-  console.log("\nAI models (OpenRouter)");
+  console.log(`\nAI models (OpenRouter)${reliableAi ? " — last resort only, Groq/Gemini handle runs" : ""}`);
   const key = env("OPENROUTER_API_KEY");
   const models = modelNames();
   if (!key) {
@@ -53,7 +56,7 @@ async function checkOpenRouter() {
     return;
   }
   for (const [role, model] of Object.entries(models)) {
-    if (model.startsWith("gemini/")) continue; // checked by checkGemini
+    if (model.startsWith("gemini/") || model.startsWith("groq/")) continue; // checked by checkGemini / checkGroq
     const label = `${role.replace("_MODEL", "").toLowerCase()}: ${model}`;
     try {
       const r = await call("https://openrouter.ai/api/v1/chat/completions", {
@@ -67,32 +70,77 @@ async function checkOpenRouter() {
         ok(label, used);
       } else if (r.status === 429 && /upstream/i.test(r.text)) {
         warn(label, "Busy at the model's provider right now (a shared free pool, not your key or your limit). Your key works; during a run the fallback model covers for it.");
+      } else if (reliableAi && r.status !== 401 && r.status !== 402) {
+        warn(label, `${openRouterWhy(r.status, err || r.text)} Not needed while Groq/Gemini work.`);
       } else {
         bad(label, openRouterWhy(r.status, err || r.text));
       }
     } catch (e) {
-      bad(label, /timeout|abort/i.test(String(e)) ? "No answer within 60 seconds. The model may be overloaded; try again." : String(e));
+      const why = /timeout|abort/i.test(String(e)) ? "No answer within 60 seconds (shared free model overloaded)." : String(e);
+      if (reliableAi) warn(label, `${why} Not needed while Groq/Gemini work.`);
+      else bad(label, why);
     }
   }
 }
 
 async function checkGemini() {
-  console.log("\nBackup AI (Google Gemini, separate free limit)");
+  console.log("\nBackup AI (Google Gemini, separate free limit per model)");
   const key = env("GOOGLE_API_KEY");
-  const model = modelNames().BACKUP_MODEL;
+  const models = modelNames().BACKUP_MODEL.split(",").map((m) => m.trim()).filter(Boolean);
   if (!key) return warn("GOOGLE_API_KEY", "Not set. Optional: without it there is no backup when OpenRouter's 50 a day run out.");
+  let answered = 0;
+  const problems: [string, string][] = [];
+  for (const model of models) {
+    try {
+      const r = await call("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: model.replace(/^gemini\//, ""), messages: [{ role: "user", content: "Reply with the word OK." }], max_tokens: 20 }),
+      });
+      const body = (Array.isArray(r.body) ? r.body[0] : r.body) as { error?: { message?: string } } | undefined;
+      if (r.status === 200 && !body?.error) {
+        answered++;
+        reliableAi = true;
+        ok(`backup: ${model}`, "answered");
+      } else if (r.status === 429) problems.push([model, "Gemini's free limit for this model is used up for now."]);
+      else if (r.status === 503) problems.push([model, "Busy at Google right now (high demand). Usually clears in minutes."]);
+      else problems.push([model, `Error ${r.status}: ${(body?.error?.message ?? r.text).slice(0, 200)}`]);
+    } catch (e) {
+      problems.push([model, String(e)]);
+    }
+  }
+  // One working Gemini model is enough: the others are spares.
+  for (const [model, why] of problems) (answered ? warn : bad)(`backup: ${model}`, why);
+}
+
+async function checkGroq() {
+  console.log("\nFast AI (Groq, free plan)");
+  const key = env("GROQ_API_KEY");
+  const model = modelNames().FAST_MODEL;
+  if (!key) return warn("GROQ_API_KEY", "Not set. Optional, but without it a busy Gemini means slow, unreliable fallbacks.");
   try {
-    const r = await call("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+    // The agent forces one named tool call for structured answers, so test exactly that.
+    const r = await call("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: model.replace(/^gemini\//, ""), messages: [{ role: "user", content: "Reply with the word OK." }], max_tokens: 20 }),
+      body: JSON.stringify({
+        model: model.replace(/^groq\//, ""),
+        messages: [{ role: "user", content: "Say OK using the tool." }],
+        max_tokens: 200,
+        tools: [{ type: "function", function: { name: "reply", description: "Reply.", parameters: { type: "object", properties: { text: { type: "string" } }, required: ["text"] } } }],
+        tool_choice: { type: "function", function: { name: "reply" } },
+      }),
     });
-    const body = (Array.isArray(r.body) ? r.body[0] : r.body) as { error?: { message?: string } } | undefined;
-    if (r.status === 200 && !body?.error) ok(`backup: ${model}`, "answered");
-    else if (r.status === 429) bad(`backup: ${model}`, "Gemini's free limit for this model is used up. Try again tomorrow.");
-    else bad(`backup: ${model}`, `Error ${r.status}: ${(body?.error?.message ?? r.text).slice(0, 200)}`);
+    const body = r.body as { error?: { message?: string }; choices?: { message?: { tool_calls?: unknown[] } }[] } | undefined;
+    if (r.status === 200 && body?.choices?.[0]?.message?.tool_calls?.length) {
+      reliableAi = true;
+      ok(`fast: ${model}`, "answered with a structured (tool) reply");
+    }
+    else if (r.status === 200) bad(`fast: ${model}`, "answered, but not with the structured reply the agent needs");
+    else if (r.status === 401) bad("GROQ_API_KEY", "The key was rejected. Copy it again from https://console.groq.com/keys");
+    else bad(`fast: ${model}`, `Error ${r.status}: ${(body?.error?.message ?? r.text).slice(0, 200)}`);
   } catch (e) {
-    bad(`backup: ${model}`, String(e));
+    bad(`fast: ${model}`, String(e));
   }
 }
 
@@ -149,8 +197,9 @@ async function checkSupabase() {
 async function main() {
   console.log("Checking your keys. Key values are never printed.");
   console.log("Note: this uses about 4 of your 50 free AI requests for today, and 1 Firecrawl credit.");
-  await checkOpenRouter();
+  await checkGroq();
   await checkGemini();
+  await checkOpenRouter();
   await checkFirecrawl();
   await checkSupabase();
   console.log(failed ? `\n${failed} required check(s) failed. Fix them in .env.local and run again.` : "\nAll required keys work.");
