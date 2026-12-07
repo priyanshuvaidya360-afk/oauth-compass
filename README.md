@@ -1,6 +1,6 @@
 # OAuth Compass
 
-**Live:** _(link added after deploy)_ · **Spec:** [`SPEC.md`](SPEC.md) · **UI design:** [`docs/DESIGN.md`](docs/DESIGN.md)
+**Live:** https://oauth-compass-khaki.vercel.app · **Spec:** [`SPEC.md`](SPEC.md) · **UI design:** [`docs/DESIGN.md`](docs/DESIGN.md)
 
 Before a developer's users can click "Connect your Slack", the developer has to register an OAuth
 app with Slack and, for many providers, get it reviewed. The steps are spread across docs pages,

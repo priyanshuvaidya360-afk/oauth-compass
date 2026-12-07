@@ -1,0 +1,7 @@
+# Never upload local secrets or build leftovers (keys are set in Vercel's settings instead).
+.env*
+!.env.example
+.debug
+.next
+node_modules
+.vercel
