@@ -8,14 +8,14 @@ import {
 import { Fragment, type CSSProperties } from "react";
 import { flowLabel, pkceLabel } from "@/lib/format";
 import { guideMarkdown } from "@/lib/markdown";
-import { APPROVAL_TONE, EVIDENCE, MANAGED_SRC, TONE, host } from "@/lib/labels";
+import { APPROVAL_TONE, EVIDENCE, MANAGED_SRC, OUR_RATING, TONE, host, isOurRating } from "@/lib/labels";
+import { approvalStatus, approvalsCard, launchSentence, launchShort, pkceEvidence, shownEvidence, waitCard } from "@/lib/trust";
 import type { Evidence, Guide } from "@/lib/schema";
 import { Checklist, Rail } from "./GuideClient";
-import { CopyButton, CopyLinkButton, CopyTextButton, EvidenceChip } from "./interactive";
+import { CopyButton, CopyLinkButton, CopyTextButton, EvidenceChip, JudgmentChip } from "./interactive";
 import { Badge, DataTable, DifficultyBadge, Logo, SectionHead, vars } from "./ui";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const unpublished = (s: string) => /^(not published|unknown|not stated)/i.test(s);
 
 function sensitivityTone(s: string) {
   if (/restricted|broad/i.test(s)) return "red" as const;
@@ -44,7 +44,11 @@ function agentPrompt(g: Guide) {
 
 export function GuideView({ g }: { g: Guide }) {
   const recheck = `/generate?${new URLSearchParams({ name: g.name, url: g.website, recheck: "1" })}`;
-  const ev = (e: Evidence, src?: string, quote?: string) => <EvidenceChip ev={e} src={src} quote={quote} />;
+  // Every label passes the trust rules (lib/trust.ts): no "Tested" without a passed test, Estimate for times only.
+  const ev = (e: Evidence, src?: string, quote?: string, kind: "time" | "claim" = "claim") => (
+    <EvidenceChip ev={shownEvidence(g, e, kind)} src={src} quote={quote} />
+  );
+  const dot = (e: Evidence, src?: string, quote?: string) => <EvidenceChip ev={shownEvidence(g, e)} src={src} quote={quote} compact />;
 
   const header = (
     <>
@@ -118,6 +122,10 @@ export function GuideView({ g }: { g: Guide }) {
   }
 
   const req = g.approval.filter((a) => a.status === "Required");
+  const wait = waitCard(g);
+  const appr = approvalsCard(g);
+  // An unbacked "no review" mustn't point at a page that doesn't say it.
+  const waitSrc = wait.value === "No review found in docs" ? [undefined, undefined] as const : [g.live.source, g.live.quote] as const;
   const may = g.approval.filter((a) => a.status === "May be required");
   const nAgent = g.steps.filter((s) => s.who === "agent").length;
   const effortEv: Evidence = g.generated ? "Uncertain" : "Estimate";
@@ -132,7 +140,7 @@ export function GuideView({ g }: { g: Guide }) {
     { id: "pitfalls", label: "Pitfalls" },
     { id: "sources", label: "Sources & research" },
   ];
-  const legend = (["Tested", "Sourced", "Uncertain", "Estimate"] as Evidence[]).map((k) => (
+  const legend = (["Tested", "Sourced", "Uncertain", "Estimate", "ToTest"] as Evidence[]).map((k) => (
     <span key={k} className="row xs" style={{ gap: 8 }}>
       <span className="dot" style={vars({ "--c": TONE[EVIDENCE[k].tone][0] })} /> {EVIDENCE[k].label}
     </span>
@@ -152,18 +160,16 @@ export function GuideView({ g }: { g: Guide }) {
           <div>
             <span className="label row" style={{ gap: 6 }}><Wrench size={12} /> Your effort</span>
             <span className="v num">{g.testing.effort}</span>
-            <span className="n">to get it working · launch {g.live.effort.toLowerCase()}</span>
+            <span className="n">to get it working · {launchShort(g)}</span>
           </div>
           <div>
             <span className="label row" style={{ gap: 6 }}><Hourglass size={12} /> Provider wait</span>
-            <span className="v">{unpublished(g.live.wait) ? "Not published" : g.live.wait}</span>
-            <span className="n row wrap" style={{ gap: 6 }}>
-              {unpublished(g.live.wait) && g.live.wait !== "Not published" ? g.live.wait : "before any user can connect"}
-            </span>
+            <span className="v row" style={{ gap: 4 }}>{wait.value}{dot(wait.evidence, ...waitSrc)}</span>
+            <span className="n">{wait.note}</span>
           </div>
           <div>
             <span className="label row" style={{ gap: 6 }}><ShieldAlert size={12} /> Approvals</span>
-            <span className="v">{req.length ? `${req.length} required` : "None required"}</span>
+            <span className="v row" style={{ gap: 4 }}>{appr.value}{dot(appr.evidence)}</span>
             <span className="n">{may.length ? `${may.length} more may apply` : "No conditional approvals"}</span>
           </div>
           <p className="verdict-sum">{g.summary}</p>
@@ -172,7 +178,8 @@ export function GuideView({ g }: { g: Guide }) {
         {g.startHere && (
           <div className="callout info" style={{ marginTop: 16 }}>
             <ChevronRight size={16} />
-            <div><b>Start here.</b> {g.startHere}</div>
+            <div className="grow"><b>Start here.</b> {g.startHere}</div>
+            <JudgmentChip kind="guidance" meaning="Our suggested first move, based on the steps below. It is advice, not a provider fact." />
           </div>
         )}
 
@@ -186,7 +193,7 @@ export function GuideView({ g }: { g: Guide }) {
                   <div className="ttl" style={{ fontWeight: 450 }}>{x.item}</div>
                   <div className="side-m">
                     {x.owner && <span className="xs t3">{x.owner}</span>}
-                    {g.generated && ev(x.evidence, x.source, x.quote)}
+                    {ev(x.evidence, x.source, x.quote)}
                   </div>
                 </div>
               ))}
@@ -222,22 +229,28 @@ export function GuideView({ g }: { g: Guide }) {
           <SectionHead id="config" icon={<KeyRound size={16} className="t3" />} title="Flow & config" />
           <dl className="kv">
             <dt>OAuth flow</dt>
-            <dd><span className="mono">{flowLabel(g.flow, g.generated)}</span><CopyButton text={flowLabel(g.flow, g.generated)} label="Copy flow" /></dd>
+            <dd><span className="mono">{flowLabel(g.flow, g.generated)}</span><CopyButton text={flowLabel(g.flow, g.generated)} label="Copy flow" />{ev(g.flowEvidence ?? "Uncertain", g.flowSource, g.flowQuote)}</dd>
             <dt>PKCE</dt>
-            <dd><span>{pkceLabel(g.pkce)}</span>{g.pkceEvidence && ev(g.pkceEvidence)}</dd>
+            <dd><span>{pkceLabel(g.pkce)}</span>{ev(pkceEvidence(g), g.pkceSource, g.pkceQuote)}</dd>
+            {g.config.map((c) => (
+              <Fragment key={c.label}>
+                <dt>{c.label}</dt>
+                <dd><span>{c.value}</span>{ev(c.evidence, c.source, c.quote)}</dd>
+              </Fragment>
+            ))}
             <dt>Time to working</dt>
-            <dd><span>{g.testing.effort}{g.testing.note && <span className="t2"> — {g.testing.note}</span>}</span>{ev(effortEv)}</dd>
+            <dd><span>{g.testing.effort}{g.testing.note && <span className="t2"> — {g.testing.note}</span>}</span>{ev(effortEv, undefined, undefined, "time")}</dd>
             <dt>Launch</dt>
             <dd>
-              <span>{g.live.effort} of your work, then {unpublished(g.live.wait) ? "a wait that isn’t published" : g.live.wait.toLowerCase()}{g.live.note && <span className="t2"> — {g.live.note}</span>}</span>
-              {ev(g.live.evidence, g.live.source, g.live.quote)}
+              <span>{launchSentence(g)}{g.live.note && <span className="t2"> — {g.live.note}</span>}</span>
+              {ev(wait.evidence, ...waitSrc)}
             </dd>
             {g.tested.map((t, i) => (
               <Fragment key={i}>
                 <dt>{i === 0 ? "Live tests" : ""}</dt>
                 <dd>
-                  <span><span className="t2">{t.what}</span><br />{!t.ok && <b>Couldn’t test. </b>}{t.result}</span>
-                  {ev("Tested")}
+                  <span><span className="t2">{t.what}</span><br />{!t.ok && !/^(not tested|couldn)/i.test(t.result) && <b>Couldn’t test. </b>}{t.result}</span>
+                  {ev(t.ok ? "Tested" : "Uncertain")}
                 </dd>
               </Fragment>
             ))}
@@ -257,7 +270,10 @@ export function GuideView({ g }: { g: Guide }) {
                   <span key="n" className="scope"><code>{s.name}</code><CopyButton text={s.name.replace(/^…/, "")} label={`Copy ${s.name}`} /></span>
                 ),
                 <span key="p" className="t2">{s.purpose}</span>,
-                <Badge key="s" tone={sensitivityTone(s.sensitivity)}>{s.sensitivity}</Badge>,
+                <span key="s" className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+                  <Badge tone={sensitivityTone(s.sensitivity)}>{s.sensitivity}</Badge>
+                  {isOurRating(s.sensitivity) && <JudgmentChip kind="rating" meaning={OUR_RATING} />}
+                </span>,
                 ev(s.evidence, g.scopesSource, s.quote),
               ])}
             />
@@ -276,12 +292,15 @@ export function GuideView({ g }: { g: Guide }) {
             <DataTable
               cols={["Requirement", "Status", "Details", "Evidence"]}
               widths={["24%", "1%", undefined, "1%"]}
-              rows={g.approval.map((a) => [
-                <b key="k">{a.name}</b>,
-                <Badge key="s" tone={APPROVAL_TONE[a.status]}>{a.status}</Badge>,
-                <span key="d">{a.detail}{a.note && <><br /><span className="t3">{a.note}</span></>}</span>,
-                ev(a.evidence, a.source, a.quote),
-              ])}
+              rows={g.approval.map((a) => {
+                const shown = approvalStatus(a);
+                return [
+                  <b key="k">{a.name}</b>,
+                  <Badge key="s" tone={APPROVAL_TONE[shown.status]}>{shown.status}</Badge>,
+                  <span key="d">{a.detail}{a.note && <><br /><span className="t3">{a.note}</span></>}</span>,
+                  ev(shown.evidence, a.source, a.quote),
+                ];
+              })}
             />
           </section>
         )}

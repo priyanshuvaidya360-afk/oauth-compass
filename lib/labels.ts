@@ -31,12 +31,22 @@ export const EVIDENCE: Record<Evidence, { label: string; tone: Tone; meaning: st
   Estimate: {
     label: "Estimate",
     tone: "mute",
-    meaning: "Our estimate of your effort, based on the number of documented steps.",
+    meaning: "Our estimate of how long something takes. Used for time values only.",
+  },
+  ToTest: {
+    label: "To test",
+    tone: "mute",
+    meaning: "A step you do and check yourself. No doc page or live test backs it, so confirm it works when you get there.",
   },
 };
 
-export const APPROVAL_TONE: Record<Guide["approval"][number]["status"], Tone> = {
+/** Shown next to scope ratings that are ours (Narrow / Moderate / Broad), not the provider's. */
+export const OUR_RATING = "Rated by OAuth Compass based on what the scope allows.";
+export const isOurRating = (s: string) => /^(narrow|moderate|broad)$/i.test(s.trim());
+
+export const APPROVAL_TONE: Record<Guide["approval"][number]["status"] | "Not found in docs", Tone> = {
   Required: "red",
+  "Not found in docs": "mute",
   "May be required": "amb",
   "Not required": "grn",
   Unknown: "mute",

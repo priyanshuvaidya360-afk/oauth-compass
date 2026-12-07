@@ -10,7 +10,8 @@
     "agent": "tsx scripts/generate.ts",
     "eval": "tsx scripts/eval.ts",
     "check-keys": "tsx scripts/check-keys.ts",
-    "batch": "tsx scripts/batch.ts"
+    "batch": "tsx scripts/batch.ts",
+    "check-guides": "tsx scripts/check-guides.ts"
   },
   "dependencies": {
     "@langchain/core": "^1.5.2",

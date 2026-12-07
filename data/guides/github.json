@@ -9,7 +9,7 @@
   "checkedAt": "Dec 6, 2026",
   "candidates": [],
   "difficulty": "Easy",
-  "summary": "The fastest path in this library: register an OAuth app in minutes with no GitHub review. The catch is organizations — many restrict OAuth apps, so an org owner must approve before your agent can see that org’s repos.",
+  "summary": "The fastest path in this library: register an OAuth app in minutes, and GitHub’s docs describe no review before users can connect. The catch is organizations — many restrict OAuth apps, so an org owner must approve before your agent can see that org’s repos.",
   "testing": {
     "effort": "15–30 minutes",
     "note": "Register the app and authorize with your own account."
@@ -21,9 +21,9 @@
     "evidence": "Sourced",
     "source": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions"
   },
-  "startHere": "Decide between an OAuth app and a GitHub App first. GitHub suggests considering a GitHub App (fine-grained permissions), and switching later means every user re-authorizes.",
+  "startHere": "Decide between an OAuth app and a GitHub App first. GitHub suggests considering a GitHub App, which uses fine-grained permissions instead of scopes.",
   "flow": "Authorization code (OAuth app)",
-  "pkce": "Not checked",
+  "pkce": "Supported and recommended, not required",
   "steps": [
     {
       "phase": "build",
@@ -44,10 +44,11 @@
     {
       "phase": "build",
       "title": "Add callback URLs",
-      "detail": "Add one per environment — up to 10.",
+      "detail": "Add one per environment (local, staging, production). OAuth apps can register up to 10.",
       "who": "you",
       "evidence": "Sourced",
-      "source": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+      "source": "https://github.blog/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps",
+      "quote": "OAuth apps can now register up to 10 redirect URIs"
     },
     {
       "phase": "build",
@@ -62,7 +63,7 @@
       "title": "Store the client secret and test",
       "detail": "Generate a secret, keep it in your secrets manager, authorize with a test account and call the API.",
       "who": "you",
-      "evidence": "Estimate"
+      "evidence": "ToTest"
     },
     {
       "phase": "launch",
@@ -159,11 +160,41 @@
     {
       "title": "Approving OAuth apps for your organization",
       "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/approving-oauth-apps-for-your-organization"
+    },
+    {
+      "title": "PKCE support for OAuth and GitHub App authentication (changelog, Jul 14 2025)",
+      "url": "https://github.blog/changelog/2025-07-14-pkce-support-for-oauth-and-github-app-authentication/"
+    },
+    {
+      "title": "Multiple redirect URIs and token refresh for OAuth apps (changelog, Aug 14 2026)",
+      "url": "https://github.blog/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps"
     }
   ],
   "uncertain": [
     "Whether GitHub reviews OAuth apps at all (no review is documented)",
-    "How long org owners take to approve — outside your control",
-    "PKCE support for OAuth apps (not checked)"
+    "How long org owners take to approve — outside your control"
+  ],
+  "flowEvidence": "Sourced",
+  "flowSource": "https://github.blog/changelog/2025-07-14-pkce-support-for-oauth-and-github-app-authentication/",
+  "flowQuote": "Both GitHub Apps and OAuth apps should use PKCE with the authorization code flow.",
+  "pkceEvidence": "Sourced",
+  "pkceSource": "https://github.blog/changelog/2025-07-14-pkce-support-for-oauth-and-github-app-authentication/",
+  "pkceQuote": "PKCE (Proof Key for Code Exchange) is now supported and recommended for user authentication in OAuth and GitHub Apps.",
+  "config": [
+    {
+      "label": "Tokens",
+      "value": "Opt in to expiring tokens: an 8-hour access token plus a 6-month refresh token.",
+      "evidence": "Sourced",
+      "source": "https://github.blog/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps",
+      "quote": "If an app opts in, they get an access token that lives for eight hours and a refresh token that's valid for six months."
+    }
+  ],
+  "corrections": [
+    {
+      "was": "Earlier research (older docs) said OAuth apps allow one callback URL.",
+      "now": "GitHub’s 14 Aug 2026 changelog raised it to 10. Corrected.",
+      "at": "Dec 7, 2026",
+      "source": "https://github.blog/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps"
+    }
   ]
 }

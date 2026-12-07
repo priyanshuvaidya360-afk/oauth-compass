@@ -2,14 +2,15 @@
 import { ArrowRight, Code2, FileSearch, Gauge, PenLine, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { EVIDENCE } from "@/lib/labels";
+import { EVIDENCE, host } from "@/lib/labels";
+import { listGuides } from "@/lib/guides";
 import type { Evidence } from "@/lib/schema";
 import { Badge, DataTable, SectionHead } from "@/components/ui";
 import { EvidenceChip } from "@/components/interactive";
 
 export const metadata = { title: "How guides are checked" };
 
-const ORDER: Evidence[] = ["Tested", "Sourced", "Uncertain", "Estimate"];
+const ORDER: Evidence[] = ["Tested", "Sourced", "Uncertain", "Estimate", "ToTest"];
 
 const FLOW: { icon: ReactNode; name: string; text: string }[] = [
   { icon: <FileSearch size={16} />, name: "Researcher", text: "Reads only the provider’s official docs and answers a 12-question checklist, quoting the page for every fact." },
@@ -19,7 +20,8 @@ const FLOW: { icon: ReactNode; name: string; text: string }[] = [
   { icon: <Gauge size={16} />, name: "Rules", text: "Difficulty comes from fixed rules over the checklist signals — never an AI’s opinion." },
 ];
 
-export default function MethodPage() {
+export default async function MethodPage() {
+  const corrections = (await listGuides()).flatMap((g) => g.corrections.map((c) => ({ ...c, guide: g })));
   return (
     <div style={{ maxWidth: 980 }}>
       <div className="ph">
@@ -75,11 +77,30 @@ export default function MethodPage() {
         <ul className="bul">
           <li><b>The wait varies far more than the work.</b> Every app here takes hours to get working; the gap is in approval — none for GitHub, Marketplace-only for Slack, required for Webflow, possibly months for Google Drive.</li>
           <li><b>Notion contradicts itself</b> on whether review is needed, so the guide says so and makes finding out step one.</li>
-          <li><b>GitHub allows up to 10 callback URLs</b>, not one.</li>
           <li><b>Slack’s current docs</b> live on docs.slack.dev.</li>
           <li><b>Couldn’t test</b> GitHub’s authorize page (it blocks automated requests) or anything that needs an account.</li>
         </ul>
       </section>
+
+      {corrections.length > 0 && (
+        <section className="sec">
+          <SectionHead title="Corrections" count="claims we found wrong and fixed" />
+          <DataTable
+            cols={["Guide", "What we said", "What's right", "Result"]}
+            widths={["14%", undefined, undefined, "1%"]}
+            rows={corrections.map((c) => [
+              <Link key="g" href={`/guide/${c.guide.id}`}>{c.guide.name}</Link>,
+              <span key="w" className="t2">{c.was}</span>,
+              <span key="n">
+                {c.now}{" "}
+                <a href={c.source} target="_blank" rel="noopener noreferrer" className="xs">{host(c.source)}<span className="sr"> (opens in a new tab)</span></a>
+                <span className="t3 xs"> · {c.at}</span>
+              </span>,
+              <Badge key="r" tone="grn">Corrected</Badge>,
+            ])}
+          />
+        </section>
+      )}
 
       <section className="sec">
         <SectionHead title="Limits" />

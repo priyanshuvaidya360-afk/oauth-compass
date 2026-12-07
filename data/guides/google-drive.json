@@ -18,7 +18,7 @@
   "live": {
     "effort": "+1–2 hours",
     "wait": "Up to several months (restricted scopes)",
-    "note": "Google publishes no fixed duration and says verification can take several months depending on the data requested. With drive.file only, basic verification applies.",
+    "note": "Google publishes no fixed duration and says verification can take several months depending on the data requested. With drive.file only, basic verification applies. If you need a security assessment, its timeline isn’t published either.",
     "evidence": "Sourced",
     "source": "https://support.google.com/cloud/answer/7454865"
   },
@@ -56,7 +56,7 @@
       "title": "Create a web client and redirect URIs",
       "detail": "Register the exact redirect URI per environment; store the secret in your secrets manager.",
       "who": "you",
-      "evidence": "Estimate"
+      "evidence": "ToTest"
     },
     {
       "phase": "build",
@@ -71,7 +71,7 @@
       "title": "Prepare verification materials",
       "detail": "An agent can draft scope justifications and the consent-flow description; you submit them.",
       "who": "agent",
-      "evidence": "Estimate"
+      "evidence": "ToTest"
     },
     {
       "phase": "launch",

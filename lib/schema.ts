@@ -2,7 +2,8 @@
 // Every guide, whether hand-checked or written by the agent, must pass this schema.
 import { z } from "zod";
 
-export const Evidence = z.enum(["Tested", "Sourced", "Uncertain", "Estimate"]);
+/** "Estimate" is for time values only; "ToTest" is a step you do and check yourself (no doc or test to cite). */
+export const Evidence = z.enum(["Tested", "Sourced", "Uncertain", "Estimate", "ToTest"]);
 export const Difficulty = z.enum(["Easy", "Moderate", "Hard"]);
 export const GuideStatus = z.enum(["ok", "ambiguous", "no_oauth", "unknown"]);
 export const ApprovalStatus = z.enum([
@@ -122,8 +123,18 @@ export const Guide = z.object({
     .max(6)
     .default([]),
   flow: text(120),
+  flowEvidence: Evidence.optional(),
+  flowSource: HttpsUrl.optional(),
+  flowQuote: text(400).optional(),
   pkce: text(80),
   pkceEvidence: Evidence.optional(),
+  pkceSource: HttpsUrl.optional(),
+  pkceQuote: text(400).optional(),
+  /** Extra rows for "Flow & config", e.g. token lifetimes. */
+  config: z
+    .array(z.object({ label: text(60), value: text(300), evidence: Evidence.default("Uncertain"), source: HttpsUrl.optional(), quote: text(400).optional() }))
+    .max(6)
+    .default([]),
 
   steps: z.array(Step).max(10).default([]),
   approval: z.array(Approval).max(8).default([]),
@@ -139,6 +150,12 @@ export const Guide = z.object({
   agentDrafts: z.array(z.object({ title: text(160), why: text(300) })).max(3).default([]),
   /** A ready-to-send email asking the provider's support the open questions. */
   handoffEmail: text(1200).optional(),
+
+  /** Earlier claims found wrong and fixed, shown on "How guides are checked". */
+  corrections: z
+    .array(z.object({ was: text(300), now: text(300), at: text(40), source: HttpsUrl }))
+    .max(10)
+    .default([]),
 
   /** A person's spot-check of an agent-written guide: whether they agree, and what's off. */
   spotCheck: z
