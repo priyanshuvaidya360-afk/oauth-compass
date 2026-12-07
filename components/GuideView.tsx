@@ -267,9 +267,8 @@ export function GuideView({ g }: { g: Guide }) {
             title="Setup steps"
             count={`${g.steps.length} steps · agent can do ${nAgent}`}
           />
-          <p className="sec-lead">Tick steps as you go; progress is saved in this browser. An agent can handle drafting, scope mapping and code — the rest need your account, secrets or a submission.</p>
+          <p className="sec-lead">An agent can handle drafting, scope mapping and code — the rest need your account, secrets or a submission.</p>
           <Checklist
-            id={g.id}
             steps={g.steps.map((s, i) => ({
               title: s.title, detail: s.detail, who: s.who, phase: s.phase, evidence: ev(s.evidence, s.source, s.quote),
               extra: i === formAt ? <FormValues name={g.name} /> : undefined,
@@ -408,7 +407,7 @@ export function GuideView({ g }: { g: Guide }) {
 
         <SourcesSection g={g} />
       </div>
-      <Rail id={g.id} total={g.steps.length} sections={sections} legend={legend} />
+      <Rail sections={sections} legend={legend} />
     </div>
   );
 }
