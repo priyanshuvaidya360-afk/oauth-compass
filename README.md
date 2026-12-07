@@ -54,7 +54,7 @@ when blocked. An agent researches apps outside the library live, in a few minute
 
 The Library shows **10 featured guides** (5 hand-checked, 5 agent-written) chosen to span Easy,
 Moderate and Hard. In total **25 guides** ship with the site: 5 written and checked by hand, 20
-written by the agent, 10 of those spot-checked by a person (the guide shows the person's note,
+written by the agent, 9 of those spot-checked by a person (the guide shows the person's note,
 including where they disagree). Every guide opens at `/guide/<app>`, and guides visitors research
 on the live site are saved there too.
 
